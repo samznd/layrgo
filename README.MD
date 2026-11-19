@@ -1,4 +1,9 @@
-# Layrgo
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/layrgo-logo-dark.svg">
+    <img src="docs/assets/brand/layrgo-logo-light.svg" alt="Layrgo" width="320">
+  </picture>
+</h1>
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/samznd/layrgo.svg)](https://pkg.go.dev/github.com/samznd/layrgo)
 [![GitHub release](https://img.shields.io/github/v/release/samznd/layrgo.svg)](https://github.com/samznd/layrgo/releases)
