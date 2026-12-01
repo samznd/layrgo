@@ -1,0 +1,42 @@
+diff --git a/backend/internal/modules/notes/service.go b/backend/internal/modules/notes/service.go
+index c2817d2..c86cff7 100644
+--- a/backend/internal/modules/notes/service.go
++++ b/backend/internal/modules/notes/service.go
+@@ -37,7 +37,7 @@ func NewService(repo repository, now func() time.Time) *Service {
+ 
+ // Create validates and stores a new note.
+ func (s *Service) Create(ctx context.Context, title, body string) (contract.Note, error) {
+-	title = strings.TrimSpace(title)
++	title = collapseSpaces(strings.TrimSpace(title))
+ 	switch {
+ 	case title == "":
+ 		return contract.Note{}, fmt.Errorf("%w: title is required", contract.ErrInvalid)
+@@ -58,3 +58,8 @@ func (s *Service) Get(ctx context.Context, id int64) (contract.Note, error) {
+ func (s *Service) List(ctx context.Context) ([]contract.Note, error) {
+ 	return s.repo.List(ctx)
+ }
++
++// collapseSpaces turns every run of whitespace inside a title into one space.
++func collapseSpaces(s string) string {
++	return strings.Join(strings.Fields(s), " ")
++}
+diff --git a/backend/internal/modules/notes/service_test.go b/backend/internal/modules/notes/service_test.go
+index 6b060bd..24b5e85 100644
+--- a/backend/internal/modules/notes/service_test.go
++++ b/backend/internal/modules/notes/service_test.go
+@@ -72,3 +72,15 @@ func TestGetMissingNote(t *testing.T) {
+ 		t.Fatalf("err = %v, want ErrNotFound", err)
+ 	}
+ }
++
++func TestCreateCollapsesSpacesInTitle(t *testing.T) {
++	svc := NewService(&fakeRepo{}, fixedNow)
++
++	n, err := svc.Create(context.Background(), "Buy   milk  and    eggs", "")
++	if err != nil {
++		t.Fatalf("Create: %v", err)
++	}
++	if n.Title != "Buy milk and eggs" {
++		t.Fatalf("Title = %q, want %q", n.Title, "Buy milk and eggs")
++	}
++}
