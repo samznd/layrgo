@@ -1,0 +1,20 @@
+# How this project was set up. Skills and later layrgo commands read this file,
+# so nothing has to guess. Hand-written for the Phase 0 sample; `layrgo init`
+# writes it from Phase 1 on.
+version: 1
+name: sample
+frontend:
+  framework: vite        # vite | nextjs | none
+  preset: recommended    # recommended | minimal
+repository: monorepo     # monorepo | separate
+backend:
+  architecture: modular-monolith   # modular-monolith | microservices
+  framework: stdlib      # net/http, routed by the generated oapi-codegen server
+  database: sqlite       # Phase 0 sample: no Docker needed; the template defaults to postgres
+api:
+  contract: openapi
+  spec: api/openapi.yaml
+sdd:
+  enabled: true
+  mode: standard       # standard | guided
+agents: [codex, claude, cursor]
