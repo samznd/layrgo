@@ -14,9 +14,9 @@ Output: `specs/features/<id>/spec.md` with `status: draft`. No plan, no code.
   today; the spec describes behaviour, not implementation.
 - Pick the id: the next free number plus a short kebab-case name
   (`004-password-reset`).
-- Confirm the track (`standard` or `light`) and the scope (`backend`,
-  `frontend` or `full-stack`). If the `sdd` skill already settled them, use
-  that.
+- Choose the track (`standard` or `light`, see the `sdd` skill) and the scope
+  (`backend`, `frontend` or `full-stack`). The person approves the track with
+  the spec at gate 1.
 
 ## 2. Ask, don't invent
 
@@ -25,6 +25,9 @@ what, what happens on failure, what data is kept and for how long, defaults.
 
 - If the request doesn't settle a rule, **ask**. Don't pick a plausible value
   and write it down as if it were decided.
+- **Who may use a new action is always a business rule**, even when similar
+  actions are already open to everyone. Ask about it, especially for actions
+  that delete or change data.
 - Ask one topic at a time, each with a suggested default and a one-line reason.
 - If the person wants to move on, write the rule under **Open questions** with
   your suggested default. The spec can't be approved while a question blocks an

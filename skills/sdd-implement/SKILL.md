@@ -45,7 +45,10 @@ Stop and tell the person, instead of working around it, when:
 - **the spec turns out wrong**: an acceptance criterion contradicts another,
   can't be met as written, or a rule it relies on doesn't hold in the code.
   Propose the exact spec change, set `status: draft`, clear `approved.spec`
-  and `approved.plan`, and say "The spec needs a change; next: `sdd-specify`".
+  and `approved.plan`, add a dated entry to the spec's **Changes** section
+  saying what's wrong and what you propose (so whoever opens the spec next
+  knows why it's a draft again), and say "The spec needs a change; next:
+  `sdd-specify`".
   Don't change the behaviour to something the spec doesn't say;
 - **the plan doesn't work** (a design assumption is false) and the fix changes
   the contract, the data or the scope. Small, local adjustments are fine; note
