@@ -171,6 +171,7 @@ Results so far, from [the Phase 0 results](docs/sdd/phase-0-results.md):
 |---|---|---|---|
 | Finds the skills | yes, through `.claude/skills` | yes, natively in `.agents/skills` | not tested; `AGENTS.md` points it to the skills |
 | Pilot scenarios (1 run each) | not run yet | 10 of 10 pass | not tested |
+| Full feature, spec → done (sign-up, sign-in, private notes) | not run yet | done, 2 corrections at plan review | not tested |
 
 These are single runs from one tool, so treat them as a first signal. The plan
 and its phases are in [docs/specs/sdd-phase-0.md](docs/specs/sdd-phase-0.md).
@@ -382,7 +383,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release notes.
 - [x] `layrgo add feature` for agents and humans
 - [x] `layrgo update agents`, so older projects get the current agent instructions
 - [ ] Full-stack, spec-driven Layrgo ([plan](docs/specs/sdd-phase-0.md)), one phase at a time:
-  - [ ] Phase 0: SDD skills and a hand-made sample, tested on Claude Code and Cursor (skills and sample done; evaluation in progress; Codex not evaluated)
+  - [ ] Phase 0: SDD skills and a hand-made sample, tested on Claude Code and Cursor (Cursor: pilot and full auth feature passed; Claude Code: evaluation pending; Codex not evaluated)
   - [ ] Phase 1: `layrgo.yaml`, `specs/`, skills and agent files in today's API-only output; `--sdd=false` leaves it unchanged
   - [ ] Phase 2: React + Vite frontend, monorepo, OpenAPI generation for both sides
   - [ ] Phase 3: Next.js frontend; separate repositories with `make sync-contract`

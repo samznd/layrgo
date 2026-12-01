@@ -23,16 +23,18 @@ generate:
 	cd backend && go generate ./internal/api/
 	cd frontend && pnpm run --silent generate
 
-check-generated: generate
-	@if [ -n "$$(git ls-files --others --exclude-standard -- $(GENERATED))" ]; then \
-		echo "Generated code is not in git: commit $(GENERATED)."; \
+# Regenerates and fails if that changed the generated files. It compares the
+# files themselves, not git, so it works before a commit too; in CI's clean
+# checkout a stale or missing generated file fails the same way.
+check-generated:
+	@before=$$(cat $(GENERATED) 2>/dev/null | shasum); \
+	$(MAKE) --no-print-directory generate || exit 1; \
+	after=$$(cat $(GENERATED) | shasum); \
+	if [ "$$before" != "$$after" ]; then \
+		echo "Generated code was stale: 'make generate' just updated it. Review and commit $(GENERATED)."; \
 		exit 1; \
-	fi
-	@if ! git --no-pager diff --exit-code --stat -- $(GENERATED); then \
-		echo "Generated code is stale: run 'make generate' and commit the result."; \
-		exit 1; \
-	fi
-	@echo "Generated code is up to date."
+	fi; \
+	echo "Generated code is up to date."
 
 lint:
 	@out=$$(cd backend && gofmt -l .); if [ -n "$$out" ]; then echo "gofmt needed:"; echo "$$out"; exit 1; fi

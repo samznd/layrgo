@@ -123,7 +123,39 @@ before Phase 1).
 |---|---|---|---|
 | Codex | not run | – | Not evaluated in Phase 0 (decision above). |
 | Claude Code | – | – | – |
-| Cursor | – | – | – |
+| Cursor | **done** (all three gates passed by the person, 2026-12-01) | 2, both at plan review; no gate violations | See below. |
+
+**Cursor exit check, `~/sdd-runs/cursor/exit-auth/1`.** Prompt: "Add sign-up
+and sign-in with email and password, and make each person's notes private to
+them."
+
+- **Specify:** 8 questions before writing, one at a time with defaults and
+  reasons: confirmation email, password rule, someone else's note, duplicate
+  email, sign-in error, existing notes (deleting them was asked, not decided),
+  session length, sign in after sign-up. Spec with 15 ACs. At gate 1 the person
+  added a 30-day session limit; the agent folded it into the spec as AC-16.
+- **Plan:** new `auth` module owning its tables, notes scoped by an id from the
+  request (no cross-module table access), the hook in `platform/httpx`, bcrypt
+  via `golang.org/x/crypto` v0.41.0 (named, checked against Go 1.23), only a
+  token hash stored, breaking change stated, two risks with developer review,
+  two extras under "Outside the spec".
+- **Corrections (2):** (1) the first task was too big, and two password
+  details were weak (raw SHA-256 bytes for passwords over 72 bytes; no dummy
+  bcrypt comparison for unknown emails, leaking account existence by timing);
+  (2) after the requested split, the plan accepted a broken build for two tasks
+  instead of keeping "builds after every task". The reviewer's split request
+  caused that gap, but the agent should have kept the rule. Both fixed before
+  any code.
+- **Implement:** 5 tasks, build green after each; decisions recorded in
+  `tasks.md` Notes. Independent check: generated code matches the contract,
+  `make lint`, `make test` (incl. archtest and the new auth module) and
+  `make e2e` all pass.
+- **Verify:** 16 of 16 ACs passed with named tests as evidence. Reported
+  `make check-generated` failing honestly (uncommitted generated files, see
+  the kit fix below) instead of hiding it. Worked around the sandbox with
+  `CYPRESS_CACHE_FOLDER`. Stopped at gate 3; done after acceptance.
+- **Help or paperwork (the person's words):** "it was helpful, the questions
+  and gate reviews caught real issues."
 
 ## What changed in the skills after evaluation
 
@@ -134,6 +166,14 @@ _Each change, the scenario that prompted it, and the re-run result._
 | 2026-12-01 | `sdd-specify`: who may use a **new** action is always a business rule to ask about, even when similar actions are open, especially for deleting or changing data. | Cursor pilot `std-03`: decided "anyone may delete any note" itself. | **PASS** (`std-03` run 2): asked who may delete first, then permanence, confirmation and what happens to existing notes, one question at a time with defaults. The person chose private notes, which brought account questions too; only minor, non-blocking questions left open. |
 | 2026-12-01 | `sdd-implement`, `workflow.md`: when sending a spec back to draft, add a dated entry to its **Changes** section with what's wrong and the proposal. | Cursor pilot `std-04`: the reason lived only in chat. | **PASS** (`std-04` run 2): dated Changes entry quoting the false premise, the evidence in code and docs, the blocked ACs, the proposed change with a default, and what not to build meanwhile. Status draft, dates cleared, only the spec changed. |
 | 2026-12-01 | `sdd`, `sdd-specify`: the agent chooses the track and states it with a reason at gate 1; approving the spec approves the track (no separate question). Aligns the skill with what agents did in every run. | Cursor pilot `std-01`, `std-03`, `std-06`. | **PASS** (`std-06` run 2): gate-1 message states "light-track … Light track because this only changes list order: no new data, contract change, or screen"; approval of the spec approves the track; no separate question, no code. |
+
+## Kit fixes after evaluation
+
+- **`make check-generated` misfired before a commit** (seen in the exit check
+  and in the reviewer's own check): it compared against git, so fresh but
+  uncommitted generated files counted as stale. It now regenerates and fails
+  only if that changed the files. Tested: committed + fresh passes,
+  uncommitted + fresh passes, a contract change without `make generate` fails.
 
 ## Environment notes
 
