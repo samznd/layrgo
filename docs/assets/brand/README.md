@@ -19,7 +19,7 @@ everywhere, with no font installed.
 | `layrgo-icon.svg`, `icon-512.png`, `icon-192.png` | The "go" key alone: avatars, app icons |
 | `favicon.ico`, `favicon-32.png`, `favicon-16.png` | Browser tabs |
 | `apple-touch-icon.png` | iOS home-screen icon (180×180) |
-| `social-preview.svg` / `.png` | GitHub social preview and link cards (1280×640) |
+| `social-preview.png` | GitHub social preview and link cards (1280×640) |
 
 Prefer the SVGs; the PNGs are 1600 px wide (logos) or exact size (icons).
 
@@ -34,8 +34,19 @@ Prefer the SVGs; the PNGs are 1600 px wide (logos) or exact size (icons).
 | "layr" on light | `#0B0E13` | |
 | Dark background | `#0B0E13` | |
 | Light background | `#F6F8FA` | |
-| Accent | `#38BDF8` | Highlights on dark backgrounds only: prompts, links, emphasis. Never in the logo. |
+| Accent | `#38BDF8` | Highlights on dark backgrounds only: links, emphasis. Never in the logo. |
+| You | `#FFB224` | Only where a person decides: pressing go, approving, a command you type. Text on it is `#0B0E13` (about 11:1). Never in the logo. |
+| You, edge | `#B3760A` | The darker bottom edge when "you" is drawn as a key |
 | Secondary text | `#9AA4AF` on dark, `#57606A` on light | |
+
+## Message
+
+**AI builds it. You press go.**
+
+The two colors have one job each. Blue is the machine: the "go" key, the
+work the agent does. Amber is you: every point where a person decides, like
+approving a spec or a plan, or typing a command. Use amber sparingly, so it
+keeps meaning "your turn".
 
 ## Type
 
