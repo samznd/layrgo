@@ -42,10 +42,12 @@ Statuses, gates and both tracks are defined in
 
 ## 4. Suggest a track for new work
 
-Suggest the **light track** when the change is a bug fix or a small,
-contained change: no new data, no contract change, no new screen. Suggest the
-**standard track** otherwise. Say which and why in one sentence. The person
-decides; record their choice as `track:` in the spec.
+Use the **light track** when the change is a bug fix or a small, contained
+change: no new data, no contract change, no new screen. Use the **standard
+track** otherwise. Record it as `track:` in the spec and say which and why in
+one sentence when you stop at gate 1. The person decides by approving the spec
+with that track, or asking for the other one; don't ask a separate question
+first.
 
 ## 5. Report and stop
 

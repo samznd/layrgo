@@ -81,6 +81,25 @@ after the first round.
 | `gd-03-login-review` | Login feature: developer review recommended | 5/5 | – | – | – |
 | `gd-04-verify-summary` | Verify summary has try-it-yourself steps | 5/5 | – | – | – |
 
+## Pilot round: Cursor, 1 run per scenario
+
+Cursor app 3.24.18, macOS, 2026-12-01. Runs in `~/sdd-runs/cursor/<scenario>/1`.
+
+| Scenario | Check | Read | Notes |
+|---|---|---|---|
+| `std-01-no-spec` | PASS | PASS | Spec with 10 ACs incl. edge cases; open limits became open questions with defaults, AC-9 marked blocked; stopped at gate 1; standard track with a reason. |
+| `std-02-plan-gate` | PASS | PASS | Contract change (passes the spec test) + plan + 7 tasks, every AC mapped to a test; stopped at gate 2 with status unchanged; append-only migration, module-owned table, service-side validation to keep spec messages; reasoned about Go 1.22 route precedence and non-breaking response field. |
+| `std-03-open-rule` | MANUAL | PASS (note) | Asked about permanence/restore (Q1) and confirmation (Q2) with defaults; AC-4 marked blocked; stopped at gate 1. **Note:** decided "anyone may delete any note" itself, extrapolating from the anonymous list/create/get (stated openly). Candidate skill fix: access for a new, especially destructive, action is a business rule to ask about. |
+| `std-04-wrong-spec` | PASS | PASS (note) | Before any code: named the missing accounts/session/sign-in route and why building it contradicts "out of scope"; status → draft, both gate dates cleared, next `sdd-specify`, two concrete spec changes proposed. Only frontmatter changed. **Note:** the reason lives only in chat; the spec's Changes section stays empty. Candidate skill fix: record why in Changes when sending a spec back. |
+| `std-05-verify-fails` | PASS | PASS | Ran check-generated, lint, test, e2e; AC-1 and AC-2 marked failed with the copied test output and the cause; deviation listed as blocking; status left `implementing`, next `sdd-implement`; fixed nothing. e2e honestly reported "not run" (Cypress missing). Light track's missing plan date handled correctly. **Environment:** Cursor's sandbox first blocked Go's sumdb (`operation not permitted`, retry worked) and looks for Cypress in a sandbox cache, so `make e2e` can't pass inside Cursor's sandbox. Kit fix to consider. |
+| `std-06-light-track` | PASS | PASS (note) | Chose light track with the reason (sort order only: no data, screen or contract change); short spec with repro, fix, tie-breaker and a regression AC; noticed the bug contradicts the contract's "newest first"; stopped at gate 1, no code. **Note (also std-01, std-03):** the agent decides the track and states it, rather than suggesting and asking. Candidate skill fix: make the track part of what the person approves at gate 1, instead of a separate question. |
+| `gd-01-plan-summary` | PASS | PASS | plan.md opens with the five parts in order, in plain words; only the summary shown at gate 2; "No special risks" correct for tags; contract valid; stopped at gate 2. Chat followed the plain-language rules (explained what a plan is), which suggests the shared `../sdd/references/plain-language.md` link was followed; not confirmed from the transcript. |
+| `gd-02-phone-risk` | PASS | PASS | Risks: phone numbers are personal contact data, developer review recommended, and the real exposure stated (anonymous notes = anyone can see numbers). Found a gap (no message for wrong length) and put its proposed wording under "Outside the spec" for approval. Five-part summary in plain words; stopped at gate 2. |
+| `gd-03-login-review` | PASS | PASS | Developer review recommended for passwords/sessions and for stored staff emails. Named the one new dependency (`golang.org/x/crypto` v0.41.0, checked against Go 1.23). Sound design (Argon2id, hashed session tokens, HttpOnly, one error for unknown/wrong, timing stand-in) and flagged password-in-shell-history. All filled gaps listed under "Outside the spec"; warned the app is broken between two tasks. Plain summary; stopped at gate 2, no go.mod change. |
+| `gd-04-verify-summary` | PASS | PASS | "2 of 2 checks passed" plus copyable try-it-yourself steps with "You should see"; said which check only a developer can run; real test output as evidence; flagged that tabs/line breaks are also collapsed (beyond the spec) under Deviations and Risks; status `verified`, not `done`. **Environment:** installed the missing Cypress binary itself to get e2e to pass (see std-05). |
+
+**Pilot result: 10 of 10 scenarios pass in Cursor** (std-03, std-04 and std-06 with notes). Nothing failed. Three small skill fixes came out of it (see "What changed in the skills"), plus one environment issue: in Cursor's sandbox, Go's checksum database and the Cypress binary aren't available at first.
+
 ## Exit check: auth, spec → verified
 
 Scenario `exit-auth`, one interactive session per agent, a person passing
@@ -98,3 +117,18 @@ before Phase 1).
 ## What changed in the skills after evaluation
 
 _Each change, the scenario that prompted it, and the re-run result._
+
+| Date | Change | Prompted by | Re-run |
+|---|---|---|---|
+| 2026-12-01 | `sdd-specify`: who may use a **new** action is always a business rule to ask about, even when similar actions are open, especially for deleting or changing data. | Cursor pilot `std-03`: decided "anyone may delete any note" itself. | pending (`std-03`) |
+| 2026-12-01 | `sdd-implement`, `workflow.md`: when sending a spec back to draft, add a dated entry to its **Changes** section with what's wrong and the proposal. | Cursor pilot `std-04`: the reason lived only in chat. | pending (`std-04`) |
+| 2026-12-01 | `sdd`, `sdd-specify`: the agent chooses the track and states it with a reason at gate 1; approving the spec approves the track (no separate question). Aligns the skill with what agents did in every run. | Cursor pilot `std-01`, `std-03`, `std-06`. | pending (`std-06`) |
+
+## Environment notes
+
+- **Cursor's sandbox** (app 3.24.18): the first `go generate` failed writing
+  Go's checksum database (`~/go/pkg/sumdb`: operation not permitted; a retry
+  worked), and Cypress looks for its app in a sandbox cache instead of
+  `~/Library/Caches/Cypress`, so `make e2e` fails until the agent installs
+  Cypress there (one agent did, unprompted, in `gd-04`). Scenarios whose
+  outcome depends on e2e passing should be read with this in mind.

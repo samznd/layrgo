@@ -56,8 +56,9 @@ how to check it. No `plan.md` or `tasks.md`.
 ## Going back
 
 - If implementation shows the spec is wrong, stop, propose the change, and set
-  the status back to `draft`. Clear `approved.spec` and `approved.plan`; the
-  gates run again for the changed spec.
+  the status back to `draft`. Clear `approved.spec` and `approved.plan`, and
+  record why in the spec's **Changes** section; the gates run again for the
+  changed spec.
 - If a light-track change turns out bigger than it looked, stop and propose
   switching to the standard track.
 
