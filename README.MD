@@ -5,7 +5,7 @@
 [![CI](https://github.com/samznd/layrgo/actions/workflows/ci.yml/badge.svg)](https://github.com/samznd/layrgo/actions/workflows/ci.yml)
 
 <p align="center">
-  <img src="docs/assets/layrgo-banner.png" width="600" alt="Layrgo v1.6.0: layrgo init scaffolds a layered Go API with instructions for AI agents, then layrgo add feature order creates and wires an orders feature and runs gofmt, build, vet and tests. Next: spec-driven and full-stack.">
+  <img src="docs/assets/layrgo-banner.png" width="600" alt="AI builds it. You press go. layrgo init scaffolds a layered Go API with rules for AI agents, then layrgo add feature order creates and wires an orders feature and runs gofmt, build, vet and tests. Next: agents stop for your approval at each step.">
 </p>
 
 **Scaffold a Go API. Let AI build on it.**
