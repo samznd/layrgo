@@ -122,6 +122,59 @@ project without `AGENTS.md` wrote tests 0 times in 5; with it, 5 times in 5. The
 cost of `AGENTS.md` is roughly 7k extra tokens per feature. These are small
 samples from one model and one stack, so treat them as a signal, not a benchmark.
 
+## Coming next: full-stack, spec-driven
+
+> **In progress.** `layrgo init` still generates the API-only project above.
+> Nothing below changes it yet, and nothing below needs installing to use
+> Layrgo today.
+
+Layrgo is growing from a Go API scaffolder into a full-stack one: a Go
+backend, a React + TypeScript frontend, and an OpenAPI contract between them,
+with both sides generated from the contract. Agents will build features through
+**spec-driven development (SDD)**: they write a spec, a plan and a task list,
+and stop for a person's approval at each step before writing code.
+
+```
+request ──▶ spec.md ──[you approve]──▶ plan.md + tasks.md ──[you approve]──▶ code + tests ──▶ verification.md ──[you accept]──▶ done
+```
+
+A feature's state lives in its `spec.md`, so any agent or person can pick it
+up. Small bug fixes take a shorter path with a single approval. In **guided
+mode**, for people who don't write code, every approval is in plain language:
+a five-part plan summary, risks such as logins or personal data flagged with a
+recommendation for a developer review, and "try it yourself" steps at the end.
+
+### What you can try today
+
+The method is built and being tested before any generator code, so changing it
+stays cheap:
+
+- **[`skills/`](skills/)**: seven [Agent Skills](https://agentskills.io).
+  Five run the workflow (`sdd`, `sdd-specify`, `sdd-plan`, `sdd-implement`,
+  `sdd-verify`) and know nothing about Go or React, so they work in any
+  project. Two carry Layrgo's stack knowledge (`layrgo-backend`,
+  `layrgo-frontend`).
+- **[`examples/sdd-sample/`](examples/sdd-sample/)**: a hand-made project in
+  the shape `layrgo init` will generate: Vite + React, a Go modular monolith,
+  `api/openapi.yaml` with both sides generated, and checks that fail when
+  generated code is stale, a module reaches into another module's code or
+  tables, an endpoint doesn't state who may call it, or a component calls
+  `fetch` directly.
+- **[`scripts/sdd-eval/`](scripts/sdd-eval/)**: the scenarios used to test the
+  skills on real agents (does it stop at each approval, ask instead of
+  inventing a business rule, report a failing test honestly, flag risks in
+  guided mode).
+
+Results so far, from [the Phase 0 results](docs/sdd/phase-0-results.md):
+
+| | Claude Code | Cursor | Codex |
+|---|---|---|---|
+| Finds the skills | yes, through `.claude/skills` | yes, natively in `.agents/skills` | not tested yet |
+| Pilot scenarios (1 run each) | not run yet | 10 of 10 pass | not run yet |
+
+These are single runs from one tool, so treat them as a first signal. The plan
+and its phases are in [docs/specs/sdd-phase-0.md](docs/specs/sdd-phase-0.md).
+
 ## Installation
 
 **Requirements:** Go 1.23+ to install the CLI. Generated projects target your local
@@ -269,8 +322,16 @@ layrgo/
 │   ├── templates/       # Template rendering
 │   │   └── files/       # The templates, AGENTS.md's included
 │   └── fileutil/
-├── docs/assets/         # README images
-├── scripts/             # Git hooks and their installer
+├── skills/              # SDD Agent Skills (workflow + stack context) and their test
+├── examples/
+│   └── sdd-sample/      # Hand-made full-stack project the skills are tested in
+├── docs/
+│   ├── assets/          # README images
+│   ├── specs/           # Specs and plans for Layrgo itself
+│   └── sdd/             # SDD evaluation results
+├── scripts/
+│   ├── hooks/           # Git hooks (install with install-hooks.sh)
+│   └── sdd-eval/        # Prepare, run and score agent evaluation scenarios
 └── .github/workflows/   # CI + release
 ```
 
@@ -288,6 +349,15 @@ make clean          # remove bin/
 Run `scripts/install-hooks.sh` once after cloning to install the repo's git
 hooks. Its `commit-msg` hook removes Cursor's co-author trailer from commit
 messages.
+
+`make test` also checks the skills (`go test ./skills/`). The sample project
+and the evaluation kit have their own commands:
+
+```bash
+cd examples/sdd-sample && make install && make check   # generated code, lint, tests, e2e
+scripts/sdd-eval/selftest.sh                           # every scenario still prepares cleanly
+scripts/sdd-eval/prepare.sh cursor std-01-no-spec ~/sdd-runs/cursor/std-01/1
+```
 
 ## Releases
 
@@ -311,6 +381,13 @@ See [CHANGELOG.md](CHANGELOG.md) for release notes.
 - [x] Sample feature with a test and startup table setup, for agents to copy
 - [x] `layrgo add feature` for agents and humans
 - [x] `layrgo update agents`, so older projects get the current agent instructions
+- [ ] Full-stack, spec-driven Layrgo ([plan](docs/specs/sdd-phase-0.md)), one phase at a time:
+  - [ ] Phase 0: SDD skills and a hand-made sample, tested on Codex, Claude Code and Cursor (skills and sample done; evaluation in progress)
+  - [ ] Phase 1: `layrgo.yaml`, `specs/`, skills and agent files in today's API-only output; `--sdd=false` leaves it unchanged
+  - [ ] Phase 2: React + Vite frontend, monorepo, OpenAPI generation for both sides
+  - [ ] Phase 3: Next.js frontend; separate repositories with `make sync-contract`
+  - [ ] Phase 4: `layrgo spec new`, `spec list`, `spec check`, `skills sync`
+  - [ ] Phase 5: microservices
 - [ ] Sample store test, so agents test their SQL too
 - [ ] MCP server, so agents can call Layrgo as a tool
 - [ ] GraphQL scaffold
