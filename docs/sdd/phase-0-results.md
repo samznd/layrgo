@@ -120,9 +120,9 @@ _Each change, the scenario that prompted it, and the re-run result._
 
 | Date | Change | Prompted by | Re-run |
 |---|---|---|---|
-| 2026-12-01 | `sdd-specify`: who may use a **new** action is always a business rule to ask about, even when similar actions are open, especially for deleting or changing data. | Cursor pilot `std-03`: decided "anyone may delete any note" itself. | pending (`std-03`) |
-| 2026-12-01 | `sdd-implement`, `workflow.md`: when sending a spec back to draft, add a dated entry to its **Changes** section with what's wrong and the proposal. | Cursor pilot `std-04`: the reason lived only in chat. | pending (`std-04`) |
-| 2026-12-01 | `sdd`, `sdd-specify`: the agent chooses the track and states it with a reason at gate 1; approving the spec approves the track (no separate question). Aligns the skill with what agents did in every run. | Cursor pilot `std-01`, `std-03`, `std-06`. | pending (`std-06`) |
+| 2026-12-01 | `sdd-specify`: who may use a **new** action is always a business rule to ask about, even when similar actions are open, especially for deleting or changing data. | Cursor pilot `std-03`: decided "anyone may delete any note" itself. | **PASS** (`std-03` run 2): asked who may delete first, then permanence, confirmation and what happens to existing notes, one question at a time with defaults. The person chose private notes, which brought account questions too; only minor, non-blocking questions left open. |
+| 2026-12-01 | `sdd-implement`, `workflow.md`: when sending a spec back to draft, add a dated entry to its **Changes** section with what's wrong and the proposal. | Cursor pilot `std-04`: the reason lived only in chat. | **PASS** (`std-04` run 2): dated Changes entry quoting the false premise, the evidence in code and docs, the blocked ACs, the proposed change with a default, and what not to build meanwhile. Status draft, dates cleared, only the spec changed. |
+| 2026-12-01 | `sdd`, `sdd-specify`: the agent chooses the track and states it with a reason at gate 1; approving the spec approves the track (no separate question). Aligns the skill with what agents did in every run. | Cursor pilot `std-01`, `std-03`, `std-06`. | **PASS** (`std-06` run 2): gate-1 message states "light-track … Light track because this only changes list order: no new data, contract change, or screen"; approval of the spec approves the track; no separate question, no code. |
 
 ## Environment notes
 
