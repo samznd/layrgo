@@ -13,11 +13,13 @@
   <img src="docs/assets/layrgo-banner.png" width="600" alt="Layrgo: one command scaffolds a layered Go API, then an AI agent adds an orders feature in the same shape, with a passing test">
 </p>
 
-**Scaffold a Go API. Let AI build on it.**
+**AI builds it. You press go.**
 
-Layrgo is a CLI that generates a complete, compilable Go web project — handler, service and data layers already wired together, dependency injection, `.env` config, Docker, and pinned dependencies — so you start building features instead of wiring boilerplate.
+Layrgo scaffolds a Go project that compiles and is wired from the first command: handler, service and data layers, dependency injection, `.env` config, Docker and pinned dependencies. It also gives AI coding agents the rules to build on it in your project's shape, with tests. Claude Code, Cursor, Codex, Copilot and Gemini CLI all read them.
 
-Every project also ships with instructions for AI coding agents, so Claude Code, Cursor, Codex, Copilot and Gemini CLI add features in the same structure, with tests.
+In our test, agents followed the project's layers **0 times in 5** without those rules and **5 times in 5** with them ([how we measured](#what-we-measured)).
+
+Next, agents will stop for your approval at each step: the spec, the plan, then the code ([what's coming](#coming-next-full-stack-spec-driven)).
 
 ## Why Layrgo?
 
