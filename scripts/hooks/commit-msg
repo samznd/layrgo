@@ -1,5 +1,6 @@
 #!/bin/sh
-# Strip Cursor co-author trailers from commit messages.
+# Strip AI co-author trailers (Cursor, Claude) from commit messages, so commits
+# are attributed to their human author only.
 tmp=$(mktemp)
-grep -vi '^co-authored-by: cursor <cursoragent@cursor.com>$' "$1" > "$tmp"
+grep -viE '^co-authored-by: (cursor <cursoragent@cursor\.com>|claude[^<]*<noreply@anthropic\.com>)[[:space:]]*$' "$1" > "$tmp"
 mv "$tmp" "$1"
