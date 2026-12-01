@@ -20,6 +20,19 @@ and even if Codex doesn't find `.agents/skills/` on its own, the project's
 the Codex discovery check (`/skills`, or ask for the list) whenever Codex is
 available.
 
+**Decision, 2026-12-01: Claude Code scenario runs and exit check are skipped.**
+The Claude Code account has no API credit, and the project owner chose not to
+wait. Claude Code's **discovery** is verified (v2.1.333 lists all 7 skills
+through `.claude/skills` → `.agents/skills`), so Phase 1 writes that link as
+tested. Its **behaviour** on the scenarios is not: the evidence for the
+skills' behaviour comes from Cursor alone (10 of 10 pilot scenarios, the three
+skill fixes confirmed on rerun, and the full auth feature taken to done).
+
+**Phase 0 closed, 2026-12-01, on Cursor evidence.** Exit check: met in Cursor;
+Claude Code and Codex skipped by decision. Open for later, not blocking
+Phase 1: Claude Code and Codex behaviour runs, Codex discovery, Windows
+symlinks, and the 5-runs-per-scenario rounds.
+
 ## How to run a scenario
 
 ```bash
@@ -122,7 +135,7 @@ before Phase 1).
 | Agent | Reached | Corrections | Notes |
 |---|---|---|---|
 | Codex | not run | – | Not evaluated in Phase 0 (decision above). |
-| Claude Code | – | – | – |
+| Claude Code | not run | – | Skipped by decision (see the top of this page); discovery verified only. |
 | Cursor | **done** (all three gates passed by the person, 2026-12-01) | 2, both at plan review; no gate violations | See below. |
 
 **Cursor exit check, `~/sdd-runs/cursor/exit-auth/1`.** Prompt: "Add sign-up

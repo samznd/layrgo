@@ -1,6 +1,6 @@
 # Plan: Full-Stack SDD, Phase 0 (prove the method)
 
-Status: **approved 2026-12-01, built** (agent evaluation runs pending; see docs/sdd/phase-0-results.md) · Source: *Layrgo Full-Stack SDD — Implementation
+Status: **done 2026-12-01**: exit check met in Cursor; Claude Code and Codex evaluation skipped by decision (see docs/sdd/phase-0-results.md) · Source: *Layrgo Full-Stack SDD — Implementation
 Specification* (2026-12-01), Phase 0
 
 ## What Phase 0 delivers
