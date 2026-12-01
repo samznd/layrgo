@@ -49,7 +49,7 @@ files, then ask it to "start a new feature" and see whether it opens
 | Agent | Reads instructions from | Finds skills via | Follows `../sdd/references/` link | Layrgo writes |
 |---|---|---|---|---|
 | OpenAI Codex | `AGENTS.md` | _to verify_ | _to verify_ | `AGENTS.md`, plus whatever is needed |
-| Claude Code | `CLAUDE.md` (`@AGENTS.md`) | `.claude/skills/` → link to `.agents/skills/`: _to verify_ | _to verify_ | `CLAUDE.md`, `.claude/skills` link |
+| Claude Code | `CLAUDE.md` (`@AGENTS.md`) | `.claude/skills/` symlinked to `.agents/skills/`: **works**, all 7 listed as project skills (v2.1.333, macOS) | _to verify_ | `CLAUDE.md`, `.claude/skills` link |
 | Cursor | `AGENTS.md`, `.cursor/rules/` | _to verify_ | _to verify_ | `AGENTS.md`, `.cursor/rules/sdd.mdc`, plus whatever is needed |
 
 Symlinks on Windows: _to verify_. `prepare.sh --copy-skills` makes the copy
@@ -59,7 +59,8 @@ variant to compare against.
 
 | Date | Agent (version) | Setup | Result |
 |---|---|---|---|
-| 2026-12-01 | Claude Code 2.0.14 | `.claude/skills` symlink, `claude -p`, plan mode | Not run: the nested `claude -p` call gave no output within 3 minutes when started from inside another agent session. Repeat from a normal terminal. |
+| 2026-12-01 | Claude Code 2.0.14 | `.claude/skills` symlink, `claude -p`, plan mode | Not run: the nested `claude -p` call gave no output within 3 minutes when started from inside another agent session. |
+| 2026-12-01 | Claude Code 2.1.333 (Opus 5.5, medium effort, auto mode), macOS | `.claude/skills` symlink to `.agents/skills`, interactive, `/skills` | All 7 skills found as `project` skills and enabled. Descriptions cost ~90–120 tokens each, ~720 in total, per session. Not yet checked: whether the agent loads `sdd` unprompted, and whether it follows the `../sdd/references/plain-language.md` link (a `gd-*` run will show it). |
 
 ## Scenario results
 
