@@ -1,4 +1,9 @@
-# Layrgo
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/layrgo-logo-dark.svg">
+    <img src="docs/assets/brand/layrgo-logo-light.svg" alt="Layrgo" width="320">
+  </picture>
+</h1>
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/samznd/layrgo.svg)](https://pkg.go.dev/github.com/samznd/layrgo)
 [![GitHub release](https://img.shields.io/github/v/release/samznd/layrgo.svg)](https://github.com/samznd/layrgo/releases)
@@ -8,11 +13,13 @@
   <img src="docs/assets/layrgo-banner.png" width="600" alt="AI builds it. You press go. layrgo init scaffolds a layered Go API with rules for AI agents, then layrgo add feature order creates and wires an orders feature and runs gofmt, build, vet and tests. Next: agents stop for your approval at each step.">
 </p>
 
-**Scaffold a Go API. Let AI build on it.**
+**AI builds it. You press go.**
 
-Layrgo is a CLI that generates a complete, compilable Go web project — handler, service and data layers already wired together, dependency injection, `.env` config, Docker, and pinned dependencies — so you start building features instead of wiring boilerplate.
+Layrgo scaffolds a Go project that compiles and is wired from the first command: handler, service and data layers, dependency injection, `.env` config, Docker and pinned dependencies. It also gives AI coding agents the rules to build on it in your project's shape, with tests. Claude Code, Cursor, Codex, Copilot and Gemini CLI all read them.
 
-Every project also ships with instructions for AI coding agents, so Claude Code, Cursor, Codex, Copilot and Gemini CLI add features in the same structure, with tests.
+In our test, agents followed the project's layers **0 times in 5** without those rules and **5 times in 5** with them ([how we measured](#what-we-measured)).
+
+Next, agents will stop for your approval at each step: the spec, the plan, then the code ([what's coming](#coming-next-full-stack-spec-driven)).
 
 ## Why Layrgo?
 
