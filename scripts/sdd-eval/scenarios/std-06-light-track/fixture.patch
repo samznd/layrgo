@@ -1,0 +1,13 @@
+diff --git a/backend/internal/modules/notes/repository.go b/backend/internal/modules/notes/repository.go
+index 5caaf98..5370064 100644
+--- a/backend/internal/modules/notes/repository.go
++++ b/backend/internal/modules/notes/repository.go
+@@ -51,7 +51,7 @@ func (r *Repository) Get(ctx context.Context, id int64) (contract.Note, error) {
+ // List returns all notes, newest first.
+ func (r *Repository) List(ctx context.Context) ([]contract.Note, error) {
+ 	rows, err := r.db.QueryContext(ctx,
+-		`SELECT id, title, body, created_at FROM notes ORDER BY created_at DESC, id DESC`)
++		`SELECT id, title, body, created_at FROM notes ORDER BY created_at ASC, id ASC`)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("list notes: %w", err)
+ 	}
