@@ -1,0 +1,8 @@
+---
+description: Project workflow and rules
+alwaysApply: true
+---
+
+Read and follow `AGENTS.md` at the repository root before making any change.
+Start every feature, fix or change with the `sdd` skill in `.agents/skills/sdd/SKILL.md`,
+and stop at every approval gate it names.

@@ -1,0 +1,15 @@
+# Local databases and e2e working files
+*.db
+*.db-journal
+.e2e/
+
+# Frontend
+frontend/node_modules
+frontend/dist
+frontend/cypress/screenshots
+frontend/cypress/videos
+
+# Skills are copied in from the Layrgo repository's skills/ folder by
+# scripts/sdd-eval/prepare.sh; the sample keeps no second copy.
+.agents/
+.claude/skills
