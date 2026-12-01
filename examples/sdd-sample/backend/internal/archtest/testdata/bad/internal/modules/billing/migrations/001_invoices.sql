@@ -1,0 +1,1 @@
+CREATE TABLE invoices (id INTEGER PRIMARY KEY, note_id INTEGER REFERENCES notes(id));

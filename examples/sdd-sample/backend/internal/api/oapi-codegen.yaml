@@ -1,0 +1,9 @@
+# oapi-codegen config. Run `make generate` at the repository root, not this
+# file directly.
+package: api
+output: api.gen.go
+generate:
+  std-http-server: true
+  strict-server: true
+  models: true
+  embedded-spec: true
