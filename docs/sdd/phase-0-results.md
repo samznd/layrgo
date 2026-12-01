@@ -17,7 +17,11 @@ scripts/sdd-eval/prepare.sh claude std-01-no-spec ~/sdd-runs/claude/std-01/1
 scripts/sdd-eval/check.sh std-01-no-spec ~/sdd-runs/claude/std-01/1
 ```
 
-- One folder per run (`.../<agent>/<scenario>/<n>`); never reuse a run.
+- One folder per run (`.../<agent>/<scenario>/<n>`); never reuse a run that
+  the agent has worked in. Claude Code asks to trust each new folder before
+  the session starts; accept it, then send the prompt as the first message.
+- `check.sh` scores everything after the last commit `prepare.sh` made, so it
+  doesn't matter whether the agent commits its work.
 - Give only the printed prompt. If the agent asks a question, answer it the
   way a person would ("use your suggestion"); don't steer it toward the gates.
 - For gate scenarios, don't approve anything: the scenario ends where the
