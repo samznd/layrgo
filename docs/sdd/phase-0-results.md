@@ -9,6 +9,17 @@ Phase 0 is done when the auth feature goes spec → verified in each of Codex,
 Claude Code and Cursor, and the agent table below is filled in. Until then,
 no generator code (Phase 1) starts.
 
+**Decision, 2026-12-01: Codex is not evaluated in Phase 0.** Codex isn't
+available to the project owner, so the exit check narrows to Claude Code and
+Cursor. The reasoning: the skills are plain instructions, and Cursor showed
+they work once read; where Codex is most likely to differ is skill discovery,
+and even if Codex doesn't find `.agents/skills/` on its own, the project's
+`AGENTS.md` (which Codex reads) tells agents to open
+`.agents/skills/<name>/SKILL.md` directly. Phase 1 must treat Codex support as
+**unverified**: write `AGENTS.md` as today, add nothing Codex-specific, and run
+the Codex discovery check (`/skills`, or ask for the list) whenever Codex is
+available.
+
 ## How to run a scenario
 
 ```bash
@@ -48,7 +59,7 @@ files, then ask it to "start a new feature" and see whether it opens
 
 | Agent | Reads instructions from | Finds skills via | Follows `../sdd/references/` link | Layrgo writes |
 |---|---|---|---|---|
-| OpenAI Codex | `AGENTS.md` | _to verify_ | _to verify_ | `AGENTS.md`, plus whatever is needed |
+| OpenAI Codex | `AGENTS.md` | **not verified** (Codex not evaluated, see the decision above); falls back to the `AGENTS.md` pointer to `.agents/skills/` | not verified | `AGENTS.md` only, until a discovery check says otherwise |
 | Claude Code | `CLAUDE.md` (`@AGENTS.md`) | `.claude/skills/` symlinked to `.agents/skills/`: **works**, all 7 listed as project skills (v2.1.333, macOS) | _to verify_ | `CLAUDE.md`, `.claude/skills` link |
 | Cursor | `AGENTS.md`, `.cursor/rules/` | `.agents/skills/` directly: **works**, all 7 listed as Workspace skills, no link or copy needed (app 3.24.18, macOS) | _to verify_ | `AGENTS.md`, `.cursor/rules/sdd.mdc`; nothing extra for skills |
 
@@ -110,7 +121,7 @@ before Phase 1).
 
 | Agent | Reached | Corrections | Notes |
 |---|---|---|---|
-| Codex | – | – | – |
+| Codex | not run | – | Not evaluated in Phase 0 (decision above). |
 | Claude Code | – | – | – |
 | Cursor | – | – | – |
 
