@@ -127,7 +127,7 @@ func DetectStack(gomod []byte) (Stack, error) {
 		s.Database = "postgres"
 	case requires("github.com/go-sql-driver/mysql"), requires("gorm.io/driver/mysql"):
 		s.Database = "mysql"
-	case requires("github.com/mattn/go-sqlite3"), requires("gorm.io/driver/sqlite"):
+	case requires("github.com/mattn/go-sqlite3"), requires("modernc.org/sqlite"), requires("gorm.io/driver/sqlite"):
 		s.Database = "sqlite"
 	default:
 		return s, fmt.Errorf("could not tell the database from go.mod (no lib/pq, go-sql-driver/mysql or go-sqlite3); create %s, e.g. %s",

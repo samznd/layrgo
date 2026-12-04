@@ -30,9 +30,9 @@ var (
 // project yet, with the roadmap phase that ships them. Choosing one fails
 // before anything is written, instead of producing a half-built project.
 var Planned = map[string]map[string]string{
-	"frontend":     {"vite": "Phase 2", "nextjs": "Phase 3"},
+	"frontend":     {"nextjs": "Phase 3"},
 	"repository":   {"separate": "Phase 3"},
-	"architecture": {"modular-monolith": "Phase 2", "microservices": "Phase 5"},
+	"architecture": {"microservices": "Phase 5"},
 }
 
 // ErrNotAvailable marks a choice that is planned but not shipped yet.
@@ -107,7 +107,30 @@ func (c Config) Validate() error {
 	if err := CheckAvailable("repository", c.Repository); err != nil {
 		return err
 	}
-	return CheckAvailable("architecture", c.Backend.Architecture)
+	if err := CheckAvailable("architecture", c.Backend.Architecture); err != nil {
+		return err
+	}
+	return CheckShape(c.Frontend.Framework, c.Backend.Architecture, c.Backend.Framework, c.Backend.ORM)
+}
+
+// CheckShape reports a combination of choices that doesn't generate a
+// project: a frontend without the contract that the modular monolith brings,
+// or a framework or ORM the modular monolith doesn't support yet. Values are
+// lowercase; an empty ORM means none.
+func CheckShape(frontend, architecture, framework, orm string) error {
+	if frontend == "vite" && architecture != "modular-monolith" {
+		return fmt.Errorf(`frontend "vite" needs architecture "modular-monolith": the frontend is generated from the API contract, and the %q layout has none. Use --architecture modular-monolith`, architecture)
+	}
+	if architecture != "modular-monolith" {
+		return nil
+	}
+	if framework == "fiber" {
+		return fmt.Errorf(`framework "fiber" is %w for the modular monolith: its code generator targets Fiber v2, and Layrgo uses Fiber v3. Choose gin, echo, chi, iris or stdlib, or use fiber with --architecture layered`, ErrNotAvailable)
+	}
+	if orm != "" && orm != "none" {
+		return fmt.Errorf(`orm %q is %w for the modular monolith: its modules use database/sql. Use --orm none, or --architecture layered for an ORM`, orm, ErrNotAvailable)
+	}
+	return nil
 }
 
 // CheckAvailable returns an error wrapping ErrNotAvailable when value is a
@@ -124,11 +147,11 @@ func CheckAvailable(option, value string) error {
 func availableHint(option string) string {
 	switch option {
 	case "frontend":
-		return `Use "none" (an API-only project) for now.`
+		return `Use "vite" (React + Vite) or "none" (an API-only project) for now.`
 	case "repository":
 		return `Use "monorepo" for now.`
 	case "architecture":
-		return `Use "layered" for now.`
+		return `Use "modular-monolith" or "layered" for now.`
 	}
 	return ""
 }

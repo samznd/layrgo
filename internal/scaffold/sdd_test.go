@@ -71,7 +71,7 @@ func TestSDD_AllStacks(t *testing.T) {
 						t.Errorf("overview.md is not rendered for this project:\n%s", overview)
 					}
 
-					checkSkills(t, root, ".agents/skills")
+					checkSkills(t, root, ".agents/skills", wantSkills)
 
 					link := filepath.Join(root, ".claude", "skills")
 					if target, err := os.Readlink(link); err != nil || target != filepath.Join("..", ".agents", "skills") {
@@ -97,7 +97,7 @@ func TestSDD_AllStacks(t *testing.T) {
 }
 
 // checkSkills asserts each expected skill is installed with valid frontmatter.
-func checkSkills(t *testing.T, root, dir string) {
+func checkSkills(t *testing.T, root, dir string, wantSkills []string) {
 	t.Helper()
 	entries, err := os.ReadDir(filepath.Join(root, dir))
 	if err != nil {
@@ -179,7 +179,7 @@ func TestSDD_AgentTargets(t *testing.T) {
 	if _, err := os.Lstat(filepath.Join(cfg.ProjectPath, ".claude")); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("no Claude Code target, but .claude exists (err %v)", err)
 	}
-	checkSkills(t, cfg.ProjectPath, ".agents/skills")
+	checkSkills(t, cfg.ProjectPath, ".agents/skills", wantSkills)
 	// CLAUDE.md is written whatever the targets, as before SDD.
 	if _, err := os.Stat(filepath.Join(cfg.ProjectPath, "CLAUDE.md")); err != nil {
 		t.Errorf("CLAUDE.md missing: %v", err)
@@ -215,27 +215,36 @@ func TestSDD_GuidedMode(t *testing.T) {
 	}
 }
 
-// Planned shapes fail before anything is written, with or without SDD.
+// Shapes that don't ship fail before anything is written, with or without
+// SDD.
 func TestSDD_UnshippedShapesFailCleanly(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		name   string
-		mutate func(*scaffold.Config)
-		phase  string
+		name         string
+		mutate       func(*scaffold.Config)
+		want         string
+		notAvailable bool
 	}{
-		{"vite", func(c *scaffold.Config) { c.Frontend = "vite" }, "Phase 2"},
-		{"nextjs", func(c *scaffold.Config) { c.Frontend = "nextjs" }, "Phase 3"},
-		{"separate repos", func(c *scaffold.Config) { c.Repository = "separate" }, "Phase 3"},
-		{"modular monolith", func(c *scaffold.Config) { c.Architecture = "modular-monolith" }, "Phase 2"},
-		{"microservices", func(c *scaffold.Config) { c.Architecture = "microservices" }, "Phase 5"},
-		{"microservices without SDD", func(c *scaffold.Config) { c.Architecture = "microservices"; c.SDD = nil }, "Phase 5"},
+		{"nextjs", func(c *scaffold.Config) { c.Frontend = "nextjs" }, "Phase 3", true},
+		{"separate repos", func(c *scaffold.Config) { c.Repository = "separate" }, "Phase 3", true},
+		{"microservices", func(c *scaffold.Config) { c.Architecture = "microservices" }, "Phase 5", true},
+		{"microservices without SDD", func(c *scaffold.Config) { c.Architecture = "microservices"; c.SDD = nil }, "Phase 5", true},
+		{"vite with layered", func(c *scaffold.Config) { c.Frontend = "vite" }, `needs architecture "modular-monolith"`, false},
+		{"modular monolith with fiber", func(c *scaffold.Config) { c.Architecture = "modular-monolith"; c.Framework = "Fiber" }, "Fiber v2", true},
+		{"modular monolith with an ORM", func(c *scaffold.Config) { c.Architecture = "modular-monolith"; c.ORM = "gorm" }, `orm "gorm"`, true},
+		{"full stack with an ORM, no SDD", func(c *scaffold.Config) {
+			c.Frontend = "vite"
+			c.Architecture = "modular-monolith"
+			c.ORM = "ent"
+			c.SDD = nil
+		}, `orm "ent"`, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			cfg := sddConfig(t, "Gin", "Postgres", "none", &scaffold.SDD{Mode: "standard", Agents: allAgents})
 			tc.mutate(&cfg)
 			err := scaffold.WriteFiles(cfg)
-			if !errors.Is(err, project.ErrNotAvailable) || !strings.Contains(err.Error(), tc.phase) {
-				t.Fatalf("err = %v, want not available naming %s", err, tc.phase)
+			if err == nil || !strings.Contains(err.Error(), tc.want) || errors.Is(err, project.ErrNotAvailable) != tc.notAvailable {
+				t.Fatalf("err = %v, want one naming %s (not available: %v)", err, tc.want, tc.notAvailable)
 			}
 			if _, err := os.Stat(cfg.ProjectPath); !errors.Is(err, fs.ErrNotExist) {
 				t.Errorf("%s was created for a shape that doesn't ship", cfg.ProjectPath)

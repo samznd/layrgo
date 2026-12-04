@@ -257,3 +257,26 @@ func TestAdd_ReadsStackFromLayrgoYAML(t *testing.T) {
 		t.Error("add feature would write .layrgo.json in a project with layrgo.yaml")
 	}
 }
+
+// A modular-monolith project is refused with a pointer to the module
+// walkthrough, before anything is written.
+func TestAdd_RefusesModularMonolith(t *testing.T) {
+	root := t.TempDir()
+	for _, rel := range []string{"backend/go.mod", "api/openapi.yaml"} {
+		p := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte("x\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_, err := feature.Add(feature.Options{Root: root, Name: "order", Fields: "total:int"})
+	var fe *feature.Error
+	if !errors.As(err, &fe) || fe.Code != feature.ExitInvalid || !errors.Is(err, feature.ErrModularMonolith) {
+		t.Fatalf("err = %v, want ErrModularMonolith with the invalid exit code", err)
+	}
+	if !strings.Contains(err.Error(), "layrgo-backend/references/module.md") {
+		t.Errorf("err doesn't point to the walkthrough: %v", err)
+	}
+}

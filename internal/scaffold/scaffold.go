@@ -26,6 +26,9 @@ func Scaffold(cfg Config) error {
 	if err := WriteFiles(cfg); err != nil {
 		return err
 	}
+	if isFullStack(cfg) {
+		return installFullStack(cfg)
+	}
 	return installDependencies(cfg)
 }
 
@@ -53,6 +56,10 @@ func WriteFiles(cfg Config) error {
 		if err := layrgoYAML.Validate(); err != nil {
 			return err
 		}
+	}
+
+	if isFullStack(cfg) {
+		return writeFullStack(cfg, layrgoYAML)
 	}
 
 	for _, dir := range projectDirectories {
@@ -176,6 +183,13 @@ func validateConfig(cfg Config) error {
 		if err := project.CheckAvailable(o.option, strings.ToLower(o.value)); err != nil {
 			return err
 		}
+	}
+	if err := project.CheckShape(strings.ToLower(cfg.Frontend), strings.ToLower(cfg.Architecture),
+		strings.ToLower(cfg.Framework), strings.ToLower(cfg.ORM)); err != nil {
+		return err
+	}
+	if isFullStack(cfg) {
+		return fullStackOptions(cfg).Validate()
 	}
 	return nil
 }

@@ -101,10 +101,8 @@ func TestConfigValidate(t *testing.T) {
 		mutate func(*Config)
 		phase  string
 	}{
-		{func(c *Config) { c.Frontend.Framework = "vite" }, "Phase 2"},
 		{func(c *Config) { c.Frontend.Framework = "nextjs" }, "Phase 3"},
 		{func(c *Config) { c.Repository = "separate" }, "Phase 3"},
-		{func(c *Config) { c.Backend.Architecture = "modular-monolith" }, "Phase 2"},
 		{func(c *Config) { c.Backend.Architecture = "microservices" }, "Phase 5"},
 	} {
 		c := sampleConfig()
@@ -112,6 +110,42 @@ func TestConfigValidate(t *testing.T) {
 		err := c.Validate()
 		if !errors.Is(err, ErrNotAvailable) || !strings.Contains(err.Error(), tc.phase) {
 			t.Errorf("%+v: err = %v, want not-available naming %s", c, err, tc.phase)
+		}
+	}
+
+	// The Phase 2 shapes ship.
+	for _, fe := range []string{"vite", "none"} {
+		c := sampleConfig()
+		c.Frontend.Framework = fe
+		c.Backend.Architecture = "modular-monolith"
+		if err := c.Validate(); err != nil {
+			t.Errorf("modular monolith, frontend %s: %v", fe, err)
+		}
+	}
+}
+
+func TestCheckShape(t *testing.T) {
+	for _, tc := range []struct {
+		frontend, arch, framework, orm string
+		want                           string // "" for no error
+		notAvailable                   bool
+	}{
+		{"none", "layered", "fiber", "gorm", "", false},
+		{"none", "modular-monolith", "gin", "none", "", false},
+		{"vite", "modular-monolith", "stdlib", "", "", false},
+		{"vite", "layered", "gin", "none", `needs architecture "modular-monolith"`, false},
+		{"none", "modular-monolith", "fiber", "none", "Fiber v2", true},
+		{"vite", "modular-monolith", "gin", "gorm", `orm "gorm"`, true},
+	} {
+		err := CheckShape(tc.frontend, tc.arch, tc.framework, tc.orm)
+		if tc.want == "" {
+			if err != nil {
+				t.Errorf("%+v: %v", tc, err)
+			}
+			continue
+		}
+		if err == nil || !strings.Contains(err.Error(), tc.want) || errors.Is(err, ErrNotAvailable) != tc.notAvailable {
+			t.Errorf("%+v: err = %v", tc, err)
 		}
 	}
 }

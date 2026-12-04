@@ -53,15 +53,23 @@ Examples:
   layrgo init myapi --framework chi --database SQLite --no-orm
   layrgo init myapi --framework gin --database Postgres --no-orm --sdd-mode guided
   layrgo init myapi --framework gin --database Postgres --no-orm --sdd=false
+  layrgo init shop --framework chi --database Postgres --frontend vite
+  layrgo init shop --framework echo --database SQLite --architecture modular-monolith
 
-The project is packaged by feature: internal/message holds the sample endpoint's
-handler, service, store and routes together.
+By default the project is a layered API, packaged by feature: internal/message
+holds the sample endpoint's handler, service, store and routes together.
+
+--frontend vite makes a full-stack project: an OpenAPI contract (api/openapi.yaml),
+a modular-monolith Go backend (backend/) and a React + Vite frontend (frontend/),
+with one Makefile. --architecture modular-monolith alone gives the same backend
+and contract without the frontend. Both use database/sql, and every framework
+but Fiber.
 
 Spec-driven development is on by default: the project gets layrgo.yaml, specs/
 and the workflow skills, and coding agents write a spec and a plan and wait for
 your approval before they build. --sdd=false generates the project exactly as
-before. Frontends, separate repositories, the modular monolith and microservices
-are on the roadmap; choosing one says which phase ships it.
+before. Next.js, separate repositories and microservices are on the roadmap;
+choosing one says which phase ships it.
 
 Scaffolding refuses to write into a non-empty directory; pass --force to override.`,
 	Args: cobra.MaximumNArgs(1),
@@ -110,9 +118,9 @@ func init() {
 	InitCmd.Flags().BoolVar(&flagSDD, "sdd", true, "set up spec-driven development (layrgo.yaml, specs/, skills); --sdd=false generates the project as before")
 	InitCmd.Flags().StringVar(&flagSDDMode, "sdd-mode", "standard", "SDD mode: standard, or guided for people who aren't software developers")
 	InitCmd.Flags().StringSliceVar(&flagAgents, "agents", project.Agents, "coding agents to set up for: "+strings.Join(project.Agents, ", "))
-	InitCmd.Flags().StringVar(&flagFrontend, "frontend", "none", "frontend: none (API only); vite and nextjs are planned")
+	InitCmd.Flags().StringVar(&flagFrontend, "frontend", "none", "frontend: none (API only) or vite (React + Vite, with the modular monolith); nextjs is planned")
 	InitCmd.Flags().StringVar(&flagRepo, "repo", "monorepo", "repository layout: monorepo; separate is planned")
-	InitCmd.Flags().StringVar(&flagArchitecture, "architecture", "layered", "backend architecture: layered; modular-monolith and microservices are planned")
+	InitCmd.Flags().StringVar(&flagArchitecture, "architecture", "layered", "backend architecture: layered or modular-monolith; microservices is planned")
 }
 
 func resolveConfig(args []string) (scaffold.Config, error) {
@@ -202,6 +210,11 @@ func applySDDFlags(cfg *scaffold.Config) error {
 		{"repository", "repo", &flagRepo, "monorepo", project.Repositories, &cfg.Repository},
 		{"architecture", "architecture", &flagArchitecture, "layered", project.Architectures, &cfg.Architecture},
 	}
+	// A frontend needs the modular monolith's contract, so --frontend vite
+	// implies it unless --architecture says otherwise.
+	if strings.EqualFold(flagFrontend, "vite") && !flagChanged("architecture") {
+		flagArchitecture = "modular-monolith"
+	}
 	for _, o := range shape {
 		value := *o.value
 		if value == "" {
@@ -215,6 +228,10 @@ func applySDDFlags(cfg *scaffold.Config) error {
 			return err
 		}
 		*o.set = v
+	}
+	if err := project.CheckShape(cfg.Frontend, cfg.Architecture,
+		strings.ToLower(cfg.Framework), strings.ToLower(cfg.ORM)); err != nil {
+		return err
 	}
 
 	if !flagSDD {
@@ -277,9 +294,32 @@ func promptConfig() (scaffold.Config, error) {
 		return cfg, cancelErr(err)
 	}
 
+	frontend, err := promptFrontend()
+	if err != nil {
+		return cfg, cancelErr(err)
+	}
+	cfg.Frontend = frontend
+	cfg.Repository = "monorepo"
+
+	// A frontend needs the modular monolith, so the question is skipped.
+	cfg.Architecture = "modular-monolith"
+	if frontend == "none" {
+		arch, err := promptArchitecture()
+		if err != nil {
+			return cfg, cancelErr(err)
+		}
+		cfg.Architecture = arch
+	}
+	layered := cfg.Architecture == "layered"
+
+	frameworks := Frameworks
+	if !layered {
+		// The modular monolith's code generator doesn't support Fiber v3.
+		frameworks = slices.DeleteFunc(slices.Clone(Frameworks), func(f string) bool { return f == "Fiber" })
+	}
 	if err := ask(&survey.Select{
 		Message: "Choose your web framework:",
-		Options: Frameworks,
+		Options: frameworks,
 	}, &cfg.Framework); err != nil {
 		return cfg, cancelErr(err)
 	}
@@ -293,27 +333,22 @@ func promptConfig() (scaffold.Config, error) {
 
 	cfg.ORM = "none"
 
-	var useORM bool
-	if err := ask(&survey.Confirm{Message: "Would you like to use an ORM?"}, &useORM); err != nil {
-		return cfg, cancelErr(err)
-	}
-
-	if useORM {
-		if err := ask(&survey.Select{
-			Message: "Choose your ORM framework:",
-			Options: []string{"GORM", "XORM", "Ent"},
-		}, &cfg.ORM); err != nil {
+	// The modular monolith's modules use database/sql.
+	if layered {
+		var useORM bool
+		if err := ask(&survey.Confirm{Message: "Would you like to use an ORM?"}, &useORM); err != nil {
 			return cfg, cancelErr(err)
 		}
-	}
 
-	arch, err := promptArchitecture()
-	if err != nil {
-		return cfg, cancelErr(err)
+		if useORM {
+			if err := ask(&survey.Select{
+				Message: "Choose your ORM framework:",
+				Options: []string{"GORM", "XORM", "Ent"},
+			}, &cfg.ORM); err != nil {
+				return cfg, cancelErr(err)
+			}
+		}
 	}
-	cfg.Architecture = arch
-	cfg.Frontend = "none"
-	cfg.Repository = "monorepo"
 
 	sdd, err := promptSDD()
 	if err != nil {
@@ -327,6 +362,46 @@ func promptConfig() (scaffold.Config, error) {
 
 	cfg.ProjectPath = filepath.Join(".", cfg.ProjectName)
 	return cfg, nil
+}
+
+// frontendChoices are the wizard's frontend options, in order, with their
+// layrgo.yaml values. Planned ones name the phase that ships them.
+var frontendChoices = []struct{ label, value string }{
+	{"React + Vite (recommended)", "vite"},
+	{"None, API only", "none"},
+	{"Next.js", "nextjs"},
+}
+
+// promptFrontend asks for the frontend. Picking one that doesn't ship yet
+// explains when it does and asks again.
+func promptFrontend() (string, error) {
+	labels := make([]string, len(frontendChoices))
+	values := map[string]string{}
+	for i, c := range frontendChoices {
+		label := c.label
+		if phase, planned := project.Planned["frontend"][c.value]; planned {
+			label += " (coming in " + phase + ")"
+		}
+		labels[i] = label
+		values[label] = c.value
+	}
+	for {
+		var label string
+		if err := ask(&survey.Select{
+			Message: "Choose the frontend:",
+			Options: labels,
+			Default: labels[0],
+			Help:    "React + Vite adds a frontend generated against the same API contract as the backend.",
+		}, &label); err != nil {
+			return "", err
+		}
+		value := values[label]
+		if err := project.CheckAvailable("frontend", value); err != nil {
+			fmt.Printf("ℹ️  %v\n", err)
+			continue
+		}
+		return value, nil
+	}
 }
 
 // architectureChoices are the wizard's architecture options, in order. The
