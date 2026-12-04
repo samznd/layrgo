@@ -1,6 +1,6 @@
 # Plan: Full-Stack SDD, Phase 1 (SDD in today's Layrgo)
 
-Status: **approved 2026-12-04** · Source: *Layrgo Full-Stack SDD — Implementation
+Status: **approved 2026-12-04, built** · Source: *Layrgo Full-Stack SDD — Implementation
 Specification*, Phase 1 · Builds on: [Phase 0](sdd-phase-0.md),
 [results](../sdd/phase-0-results.md)
 

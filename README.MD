@@ -19,7 +19,7 @@ Layrgo scaffolds a Go project that compiles and is wired from the first command:
 
 In our test, agents followed the project's layers **0 times in 5** without those rules and **5 times in 5** with them ([how we measured](#what-we-measured)).
 
-Next, agents will stop for your approval at each step: the spec, the plan, then the code ([what's coming](#coming-next-full-stack-spec-driven)).
+With spec-driven development, on by default, agents also stop for your approval at each step: the spec, the plan, then the code ([how it works](#spec-driven-development)).
 
 ## Why Layrgo?
 
@@ -86,6 +86,10 @@ $ layrgo init
 ? Choose your database system: Postgres
 ? Would you like to use an ORM? Yes
 ? Choose your ORM framework: GORM
+? Choose the backend architecture: Layered (recommended)
+? Set up spec-driven development? Yes
+? Are you a software developer? Yes
+? Which coding agents will work on this project? Codex, Claude Code, Cursor
 
 ✅ Project "mywebapp" is ready (Gin + Postgres + GORM)
 
@@ -94,6 +98,10 @@ Next steps:
   go run ./cmd
   curl http://localhost:3000/api/v1/message
 ```
+
+The architecture question also lists **Modular monolith** and **Microservices**,
+each marked with the roadmap phase that ships it; picking one explains that and
+asks again.
 
 ## Works with AI coding agents
 
@@ -129,17 +137,11 @@ project without `AGENTS.md` wrote tests 0 times in 5; with it, 5 times in 5. The
 cost of `AGENTS.md` is roughly 7k extra tokens per feature. These are small
 samples from one model and one stack, so treat them as a signal, not a benchmark.
 
-## Coming next: full-stack, spec-driven
+## Spec-driven development
 
-> **In progress.** `layrgo init` still generates the API-only project above.
-> Nothing below changes it yet, and nothing below needs installing to use
-> Layrgo today.
-
-Layrgo is growing from a Go API scaffolder into a full-stack one: a Go
-backend, a React + TypeScript frontend, and an OpenAPI contract between them,
-with both sides generated from the contract. Agents will build features through
-**spec-driven development (SDD)**: they write a spec, a plan and a task list,
-and stop for a person's approval at each step before writing code.
+`layrgo init` sets up spec-driven development (SDD) by default. Agents write a
+spec, a plan and a task list, and stop for a person's approval at each step
+before writing code:
 
 ```
 request ──▶ spec.md ──[you approve]──▶ plan.md + tasks.md ──[you approve]──▶ code + tests ──▶ verification.md ──[you accept]──▶ done
@@ -147,32 +149,33 @@ request ──▶ spec.md ──[you approve]──▶ plan.md + tasks.md ──
 
 A feature's state lives in its `spec.md`, so any agent or person can pick it
 up. Small bug fixes take a shorter path with a single approval. In **guided
-mode**, for people who don't write code, every approval is in plain language:
-a five-part plan summary, risks such as logins or personal data flagged with a
-recommendation for a developer review, and "try it yourself" steps at the end.
+mode** (`--sdd-mode guided`, or answering No to "Are you a software
+developer?"), every approval is in plain language: a five-part plan summary,
+risks such as logins or personal data flagged with a recommendation for a
+developer review, and "try it yourself" steps at the end.
 
-### What you can try today
+What the project gets, on top of everything above:
 
-The method is built and being tested before any generator code, so changing it
-stays cheap:
+| Path | What it is |
+|---|---|
+| `layrgo.yaml` | How the project was set up; skills and `layrgo` commands read it. Replaces `.layrgo.json`. |
+| `specs/constitution.md` | The project's rules, which plans and verifications are checked against |
+| `specs/architecture/overview.md` | The architecture, for this exact stack |
+| `specs/features/` | One folder per feature: `spec.md`, `plan.md`, `tasks.md`, `verification.md` |
+| `.agents/skills/` | The workflow skills (`sdd`, `sdd-specify`, `sdd-plan`, `sdd-implement`, `sdd-verify`) and `layrgo-api`, this stack's context |
+| `.claude/skills` | A link to `.agents/skills`, so Claude Code finds them (with `claude` in `--agents`) |
+| `AGENTS.md` | Gains a short section: where the setup and rules are, start with the `sdd` skill, and the gate rule |
 
-- **[`skills/`](skills/)**: seven [Agent Skills](https://agentskills.io).
-  Five run the workflow (`sdd`, `sdd-specify`, `sdd-plan`, `sdd-implement`,
-  `sdd-verify`) and know nothing about Go or React, so they work in any
-  project. Two carry Layrgo's stack knowledge (`layrgo-backend`,
-  `layrgo-frontend`).
-- **[`examples/sdd-sample/`](examples/sdd-sample/)**: a hand-made project in
-  the shape `layrgo init` will generate: Vite + React, a Go modular monolith,
-  `api/openapi.yaml` with both sides generated, and checks that fail when
-  generated code is stale, a module reaches into another module's code or
-  tables, an endpoint doesn't state who may call it, or a component calls
-  `fetch` directly.
-- **[`scripts/sdd-eval/`](scripts/sdd-eval/)**: the scenarios used to test the
-  skills on real agents (does it stop at each approval, ask instead of
-  inventing a business rule, report a failing test honestly, flag risks in
-  guided mode).
+Cursor finds `.agents/skills` on its own; Codex is pointed there by
+`AGENTS.md`. **`--sdd=false` generates the project exactly as before**, byte for
+byte: a test compares every file of every stack against the output of the
+release before SDD.
 
-Results so far, from [the Phase 0 results](docs/sdd/phase-0-results.md):
+### How it was tested
+
+Before any generator code, the skills were written by hand and tested on real
+agents with [`scripts/sdd-eval/`](scripts/sdd-eval/) and a hand-made sample
+project ([Phase 0 results](docs/sdd/phase-0-results.md)):
 
 | | Claude Code | Cursor | Codex |
 |---|---|---|---|
@@ -180,8 +183,18 @@ Results so far, from [the Phase 0 results](docs/sdd/phase-0-results.md):
 | Pilot scenarios (1 run each) | not run | 10 of 10 pass | not tested |
 | Full feature, spec → done (sign-up, sign-in, private notes) | not run | done, 2 corrections at plan review | not tested |
 
-These are single runs from one tool, so treat them as a first signal. Claude Code and Codex weren't evaluated beyond skill discovery. The plan
-and its phases are in [docs/specs/sdd-phase-0.md](docs/specs/sdd-phase-0.md).
+These are single runs from one tool, so treat them as a first signal.
+
+### Coming next: full-stack
+
+Layrgo is growing into a full-stack scaffolder: a Go backend, a React +
+TypeScript frontend, and an OpenAPI contract between them, with both sides
+generated from the contract. The options are already part of `layrgo.yaml` and
+the `init` flags; each one ships when it has its own templates and tests, and
+until then choosing it says which phase ships it.
+[`examples/sdd-sample/`](examples/sdd-sample/) is a hand-made project in that
+shape: Vite + React, a Go modular monolith, and `api/openapi.yaml` with both
+sides generated. The phases are in the [roadmap](#roadmap).
 
 ## Installation
 
@@ -226,7 +239,10 @@ your-project/
 ├── .gitignore
 ├── .env.example
 ├── .env                     # gitignored; local overrides
-├── .layrgo.json             # The stack, read by `layrgo add feature`; commit it
+├── layrgo.yaml              # How the project was set up (with SDD); commit it
+├── .layrgo.json             # Instead of layrgo.yaml, with --sdd=false
+├── specs/                   # Constitution, architecture, feature specs (with SDD)
+├── .agents/skills/          # Workflow skills and layrgo-api (with SDD)
 ├── AGENTS.md                # Instructions for AI coding agents
 ├── CLAUDE.md                # Claude Code: imports AGENTS.md
 ├── GEMINI.md                # Gemini CLI: imports AGENTS.md
@@ -265,6 +281,15 @@ layrgo --help
 | `--orm`       | GORM, XORM, or Ent             |
 | `--no-orm`    | Use `database/sql` instead     |
 | `--force`     | Scaffold into a non-empty directory |
+| `--sdd`       | Set up spec-driven development (default `true`); `--sdd=false` generates the project as before |
+| `--sdd-mode`  | `standard` (default) or `guided`, for people who aren't software developers |
+| `--agents`    | Coding agents to set up for: any of `codex`, `claude`, `cursor` (default all three) |
+| `--architecture` | `layered` (default). `modular-monolith` (Phase 2) and `microservices` (Phase 5) are planned |
+| `--frontend`  | `none` (default, API only). `vite` (Phase 2) and `nextjs` (Phase 3) are planned |
+| `--repo`      | `monorepo` (default). `separate` (Phase 3) is planned |
+
+Choosing a planned option fails before anything is written, naming the phase
+that ships it.
 
 ### `add feature`
 
@@ -391,7 +416,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release notes.
 - [x] `layrgo update agents`, so older projects get the current agent instructions
 - [ ] Full-stack, spec-driven Layrgo ([plan](docs/specs/sdd-phase-0.md)), one phase at a time:
   - [x] Phase 0: SDD skills and a hand-made sample, tested on real agents (Cursor: 10/10 pilot scenarios and a full auth feature to done; Claude Code: skill discovery only; Codex not evaluated)
-  - [ ] Phase 1: `layrgo.yaml`, `specs/`, skills and agent files in today's API-only output; `--sdd=false` leaves it unchanged
+  - [x] Phase 1: `layrgo.yaml`, `specs/`, skills and agent files in today's API-only output; `--sdd=false` leaves it unchanged
   - [ ] Phase 2: React + Vite frontend, monorepo, OpenAPI generation for both sides
   - [ ] Phase 3: Next.js frontend; separate repositories with `make sync-contract`
   - [ ] Phase 4: `layrgo spec new`, `spec list`, `spec check`, `skills sync`
