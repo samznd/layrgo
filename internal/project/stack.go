@@ -68,10 +68,16 @@ func (s Stack) Validate() error {
 	return nil
 }
 
-// LoadStack reads the stack from .layrgo.json in root, or detects it from
-// gomod when the file is missing. detected reports the second case, so the
-// caller can write the file for next time.
+// LoadStack reads the stack from layrgo.yaml (projects made with SDD), then
+// .layrgo.json, or detects it from gomod when neither exists. detected
+// reports the last case, so the caller can write .layrgo.json for next time.
 func LoadStack(root string, gomod []byte) (stack Stack, detected bool, err error) {
+	if cfg, ok, err := LoadConfig(root); err != nil {
+		return Stack{}, false, err
+	} else if ok {
+		return cfg.Stack(), false, nil
+	}
+
 	b, err := os.ReadFile(filepath.Join(root, StackFile))
 	if errors.Is(err, os.ErrNotExist) {
 		stack, err := DetectStack(gomod)

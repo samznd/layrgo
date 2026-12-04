@@ -5,6 +5,7 @@ go 1.23.4
 require (
 	github.com/AlecAivazis/survey/v2 v2.3.7
 	github.com/spf13/cobra v1.8.1
+	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/term v0.29.0
 )
 
