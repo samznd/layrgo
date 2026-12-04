@@ -68,11 +68,19 @@ func TestCanonicalChoice_NormalizesCase(t *testing.T) {
 	}
 }
 
+// resetInitFlags restores every init flag to the default a user gets.
 func resetInitFlags() {
 	flagFramework = ""
 	flagDatabase = ""
 	flagORM = ""
 	flagNoORM = false
+	flagSDD = true
+	flagSDDMode = "standard"
+	flagAgents = []string{"codex", "claude", "cursor"}
+	flagFrontend = "none"
+	flagRepo = "monorepo"
+	flagArchitecture = "layered"
+	flagChanged = func(string) bool { return false }
 }
 
 func TestValidateProjectName(t *testing.T) {

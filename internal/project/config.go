@@ -1,0 +1,216 @@
+package project
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"go.yaml.in/yaml/v3"
+)
+
+// ConfigFile is the file at the project root that records how a project was
+// set up, for projects made with spec-driven development (SDD). Skills and
+// later layrgo commands read it, so nothing has to guess. Projects made
+// without SDD keep .layrgo.json (StackFile) instead.
+const ConfigFile = "layrgo.yaml"
+
+// Values each choice accepts. Not every value ships yet: see Planned.
+var (
+	Frontends     = []string{"none", "vite", "nextjs"}
+	Repositories  = []string{"monorepo", "separate"}
+	Architectures = []string{"layered", "modular-monolith", "microservices"}
+	SDDModes      = []string{"standard", "guided"}
+	Agents        = []string{"codex", "claude", "cursor"}
+)
+
+// Planned lists the values that are part of the config but don't generate a
+// project yet, with the roadmap phase that ships them. Choosing one fails
+// before anything is written, instead of producing a half-built project.
+var Planned = map[string]map[string]string{
+	"frontend":     {"vite": "Phase 2", "nextjs": "Phase 3"},
+	"repository":   {"separate": "Phase 3"},
+	"architecture": {"modular-monolith": "Phase 2", "microservices": "Phase 5"},
+}
+
+// ErrNotAvailable marks a choice that is planned but not shipped yet.
+var ErrNotAvailable = errors.New("not available yet")
+
+// Config is the content of layrgo.yaml. Values are lowercase.
+type Config struct {
+	Version    int      `yaml:"version"`
+	Name       string   `yaml:"name"`
+	Frontend   Frontend `yaml:"frontend"`
+	Repository string   `yaml:"repository"`
+	Backend    Backend  `yaml:"backend"`
+	SDD        SDD      `yaml:"sdd"`
+	Agents     []string `yaml:"agents,flow"`
+}
+
+// Frontend is the frontend choice.
+type Frontend struct {
+	Framework string `yaml:"framework"`
+}
+
+// Backend is the backend's shape and stack.
+type Backend struct {
+	Architecture string `yaml:"architecture"`
+	Framework    string `yaml:"framework"`
+	Database     string `yaml:"database"`
+	ORM          string `yaml:"orm"`
+}
+
+// SDD is the spec-driven development setting.
+type SDD struct {
+	Enabled bool   `yaml:"enabled"`
+	Mode    string `yaml:"mode"`
+}
+
+// Stack returns the backend stack in the form .layrgo.json uses.
+func (c Config) Stack() Stack {
+	return NewStack(c.Backend.Framework, c.Backend.Database, c.Backend.ORM)
+}
+
+// HasAgent reports whether agent is one of the project's agent targets.
+func (c Config) HasAgent(agent string) bool {
+	return slices.Contains(c.Agents, agent)
+}
+
+// Validate reports values Layrgo does not know, then values it knows but does
+// not ship yet (wrapping ErrNotAvailable).
+func (c Config) Validate() error {
+	var bad []string
+	check := func(name, value string, allowed []string) {
+		if !slices.Contains(allowed, value) {
+			bad = append(bad, fmt.Sprintf("%s %q (allowed: %s)", name, value, strings.Join(allowed, ", ")))
+		}
+	}
+	check("frontend.framework", c.Frontend.Framework, Frontends)
+	check("repository", c.Repository, Repositories)
+	check("backend.architecture", c.Backend.Architecture, Architectures)
+	check("sdd.mode", c.SDD.Mode, SDDModes)
+	for _, a := range c.Agents {
+		check("agent", a, Agents)
+	}
+	if err := c.Stack().Validate(); err != nil {
+		bad = append(bad, err.Error())
+	}
+	if len(bad) > 0 {
+		return fmt.Errorf("unsupported %s", strings.Join(bad, "; "))
+	}
+
+	if err := CheckAvailable("frontend", c.Frontend.Framework); err != nil {
+		return err
+	}
+	if err := CheckAvailable("repository", c.Repository); err != nil {
+		return err
+	}
+	return CheckAvailable("architecture", c.Backend.Architecture)
+}
+
+// CheckAvailable returns an error wrapping ErrNotAvailable when value is a
+// planned but unshipped choice for the named option.
+func CheckAvailable(option, value string) error {
+	phase, ok := Planned[option][value]
+	if !ok {
+		return nil
+	}
+	return fmt.Errorf("%s %q is %w: it is planned for %s of the full-stack roadmap. %s",
+		option, value, ErrNotAvailable, phase, availableHint(option))
+}
+
+func availableHint(option string) string {
+	switch option {
+	case "frontend":
+		return `Use "none" (an API-only project) for now.`
+	case "repository":
+		return `Use "monorepo" for now.`
+	case "architecture":
+		return `Use "layered" for now.`
+	}
+	return ""
+}
+
+// Marshal renders layrgo.yaml, with a comment listing each choice's values.
+// ParseConfig reads it back; the two are kept in step by a round-trip test.
+func (c Config) Marshal() string {
+	var b strings.Builder
+	// line writes "text" and, if given, a comment aligned with the others.
+	line := func(text string, choices []string) {
+		if choices == nil {
+			b.WriteString(text + "\n")
+			return
+		}
+		fmt.Fprintf(&b, "%-32s # %s\n", text, strings.Join(choices, " | "))
+	}
+	line("# How this project was set up. Skills and layrgo commands read this file.", nil)
+	line(fmt.Sprintf("version: %d", c.Version), nil)
+	line("name: "+yamlScalar(c.Name), nil)
+	line("frontend:", nil)
+	line("  framework: "+c.Frontend.Framework, Frontends)
+	line("repository: "+c.Repository, Repositories)
+	line("backend:", nil)
+	line("  architecture: "+c.Backend.Architecture, Architectures)
+	line("  framework: "+c.Backend.Framework, nil)
+	line("  database: "+c.Backend.Database, nil)
+	line("  orm: "+c.Backend.ORM, nil)
+	line("sdd:", nil)
+	line(fmt.Sprintf("  enabled: %t", c.SDD.Enabled), nil)
+	line("  mode: "+c.SDD.Mode, SDDModes)
+	line("agents: ["+strings.Join(c.Agents, ", ")+"]", Agents)
+	return b.String()
+}
+
+// yamlScalar quotes s when YAML would otherwise read it as something else.
+func yamlScalar(s string) string {
+	out, err := yaml.Marshal(s)
+	if err != nil {
+		return fmt.Sprintf("%q", s)
+	}
+	return strings.TrimSpace(string(out))
+}
+
+// ParseConfig reads layrgo.yaml content and normalizes its values.
+func ParseConfig(b []byte) (Config, error) {
+	var c Config
+	if err := yaml.Unmarshal(b, &c); err != nil {
+		return Config{}, fmt.Errorf("%s: %w", ConfigFile, err)
+	}
+	lower := func(s *string) { *s = strings.ToLower(strings.TrimSpace(*s)) }
+	lower(&c.Frontend.Framework)
+	lower(&c.Repository)
+	lower(&c.Backend.Architecture)
+	lower(&c.Backend.Framework)
+	lower(&c.Backend.Database)
+	lower(&c.Backend.ORM)
+	lower(&c.SDD.Mode)
+	if c.Backend.ORM == "" {
+		c.Backend.ORM = "none"
+	}
+	for i := range c.Agents {
+		lower(&c.Agents[i])
+	}
+	return c, nil
+}
+
+// LoadConfig reads layrgo.yaml from root. ok is false when the file doesn't
+// exist, which is normal for projects made without SDD.
+func LoadConfig(root string) (c Config, ok bool, err error) {
+	b, err := os.ReadFile(filepath.Join(root, ConfigFile))
+	if errors.Is(err, os.ErrNotExist) {
+		return Config{}, false, nil
+	}
+	if err != nil {
+		return Config{}, false, fmt.Errorf("read %s: %w", ConfigFile, err)
+	}
+	c, err = ParseConfig(b)
+	if err != nil {
+		return Config{}, false, err
+	}
+	if err := c.Stack().Validate(); err != nil {
+		return Config{}, false, fmt.Errorf("%s: %w", ConfigFile, err)
+	}
+	return c, true, nil
+}

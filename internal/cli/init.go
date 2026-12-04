@@ -4,9 +4,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/AlecAivazis/survey/v2"
+	"github.com/samznd/layrgo/internal/project"
 	"github.com/samznd/layrgo/internal/scaffold"
 	"github.com/spf13/cobra"
 )
@@ -17,7 +19,24 @@ var (
 	flagORM       string
 	flagNoORM     bool
 	flagForce     bool
+
+	flagSDD          bool
+	flagSDDMode      string
+	flagAgents       []string
+	flagFrontend     string
+	flagRepo         string
+	flagArchitecture string
+
+	// flagChanged reports whether a flag was set on the command line. RunE
+	// points it at cobra's answer; tests set it directly.
+	flagChanged = func(name string) bool { return false }
+
+	// ask asks one interactive question. Tests replace it with scripted answers.
+	ask = survey.AskOne
 )
+
+// The flags added for spec-driven development and the project's shape.
+var sddFlags = []string{"sdd", "sdd-mode", "agents", "frontend", "repo", "architecture"}
 
 // InitCmd scaffolds a new Go web application.
 var InitCmd = &cobra.Command{
@@ -32,13 +51,22 @@ Examples:
   layrgo init
   layrgo init myapi --framework gin --database Postgres --orm GORM
   layrgo init myapi --framework chi --database SQLite --no-orm
+  layrgo init myapi --framework gin --database Postgres --no-orm --sdd-mode guided
+  layrgo init myapi --framework gin --database Postgres --no-orm --sdd=false
 
 The project is packaged by feature: internal/message holds the sample endpoint's
 handler, service, store and routes together.
 
+Spec-driven development is on by default: the project gets layrgo.yaml, specs/
+and the workflow skills, and coding agents write a spec and a plan and wait for
+your approval before they build. --sdd=false generates the project exactly as
+before. Frontends, separate repositories, the modular monolith and microservices
+are on the roadmap; choosing one says which phase ships it.
+
 Scaffolding refuses to write into a non-empty directory; pass --force to override.`,
 	Args: cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		flagChanged = cmd.Flags().Changed
 		cfg, err := resolveConfig(args)
 		if err != nil {
 			return err
@@ -78,6 +106,13 @@ func init() {
 	InitCmd.Flags().StringVar(&flagORM, "orm", "", "ORM: GORM, XORM, or Ent")
 	InitCmd.Flags().BoolVar(&flagNoORM, "no-orm", false, "use database/sql instead of an ORM")
 	InitCmd.Flags().BoolVar(&flagForce, "force", false, "scaffold into a non-empty directory, overwriting existing files")
+
+	InitCmd.Flags().BoolVar(&flagSDD, "sdd", true, "set up spec-driven development (layrgo.yaml, specs/, skills); --sdd=false generates the project as before")
+	InitCmd.Flags().StringVar(&flagSDDMode, "sdd-mode", "standard", "SDD mode: standard, or guided for people who aren't software developers")
+	InitCmd.Flags().StringSliceVar(&flagAgents, "agents", project.Agents, "coding agents to set up for: "+strings.Join(project.Agents, ", "))
+	InitCmd.Flags().StringVar(&flagFrontend, "frontend", "none", "frontend: none (API only); vite and nextjs are planned")
+	InitCmd.Flags().StringVar(&flagRepo, "repo", "monorepo", "repository layout: monorepo; separate is planned")
+	InitCmd.Flags().StringVar(&flagArchitecture, "architecture", "layered", "backend architecture: layered; modular-monolith and microservices are planned")
 }
 
 func resolveConfig(args []string) (scaffold.Config, error) {
@@ -85,13 +120,21 @@ func resolveConfig(args []string) (scaffold.Config, error) {
 		return configFromFlags(args[0])
 	}
 	if hasNonInteractiveFlags() {
-		return scaffold.Config{}, fmt.Errorf("project name is required when using --framework, --database, or --orm flags")
+		return scaffold.Config{}, fmt.Errorf("project name is required when using --framework, --database, --orm or the SDD flags")
 	}
 	return promptConfig()
 }
 
 func hasNonInteractiveFlags() bool {
-	return flagFramework != "" || flagDatabase != "" || flagORM != "" || flagNoORM
+	if flagFramework != "" || flagDatabase != "" || flagORM != "" || flagNoORM {
+		return true
+	}
+	for _, name := range sddFlags {
+		if flagChanged(name) {
+			return true
+		}
+	}
+	return false
 }
 
 func configFromFlags(name string) (scaffold.Config, error) {
@@ -139,7 +182,77 @@ func configFromFlags(name string) (scaffold.Config, error) {
 		cfg.ORM = orm
 	}
 
+	if err := applySDDFlags(&cfg); err != nil {
+		return cfg, err
+	}
 	return cfg, nil
+}
+
+// applySDDFlags validates the shape and SDD flags and sets them on cfg. A
+// planned but unshipped shape fails here, before any directory is created.
+func applySDDFlags(cfg *scaffold.Config) error {
+	shape := []struct {
+		option, flag string
+		value        *string
+		dflt         string
+		allowed      []string
+		set          *string
+	}{
+		{"frontend", "frontend", &flagFrontend, "none", project.Frontends, &cfg.Frontend},
+		{"repository", "repo", &flagRepo, "monorepo", project.Repositories, &cfg.Repository},
+		{"architecture", "architecture", &flagArchitecture, "layered", project.Architectures, &cfg.Architecture},
+	}
+	for _, o := range shape {
+		value := *o.value
+		if value == "" {
+			value = o.dflt
+		}
+		v, err := canonicalChoice(o.flag, value, o.allowed)
+		if err != nil {
+			return err
+		}
+		if err := project.CheckAvailable(o.option, v); err != nil {
+			return err
+		}
+		*o.set = v
+	}
+
+	if !flagSDD {
+		if flagChanged("sdd-mode") || flagChanged("agents") {
+			return fmt.Errorf("--sdd-mode and --agents only apply with spec-driven development on; drop them, or drop --sdd=false")
+		}
+		cfg.SDD = nil
+		return nil
+	}
+
+	mode := flagSDDMode
+	if mode == "" {
+		mode = "standard"
+	}
+	mode, err := canonicalChoice("sdd-mode", mode, project.SDDModes)
+	if err != nil {
+		return err
+	}
+	agents := flagAgents
+	if !flagChanged("agents") && len(agents) == 0 {
+		agents = project.Agents
+	}
+	var canonical []string
+	for _, a := range agents {
+		a = strings.TrimSpace(a)
+		if a == "" {
+			continue
+		}
+		c, err := canonicalChoice("agent", a, project.Agents)
+		if err != nil {
+			return err
+		}
+		if !slices.Contains(canonical, c) {
+			canonical = append(canonical, c)
+		}
+	}
+	cfg.SDD = &scaffold.SDD{Mode: mode, Agents: canonical}
+	return nil
 }
 
 // Frameworks is the list of supported frameworks. The flag help, validation
@@ -160,18 +273,18 @@ func canonicalChoice(name, value string, allowed []string) (string, error) {
 func promptConfig() (scaffold.Config, error) {
 	var cfg scaffold.Config
 
-	if err := survey.AskOne(&survey.Input{Message: "What is your project name?"}, &cfg.ProjectName); err != nil {
+	if err := ask(&survey.Input{Message: "What is your project name?"}, &cfg.ProjectName); err != nil {
 		return cfg, cancelErr(err)
 	}
 
-	if err := survey.AskOne(&survey.Select{
+	if err := ask(&survey.Select{
 		Message: "Choose your web framework:",
 		Options: Frameworks,
 	}, &cfg.Framework); err != nil {
 		return cfg, cancelErr(err)
 	}
 
-	if err := survey.AskOne(&survey.Select{
+	if err := ask(&survey.Select{
 		Message: "Choose your database system:",
 		Options: []string{"Postgres", "MySQL", "SQLite"},
 	}, &cfg.Database); err != nil {
@@ -181,12 +294,12 @@ func promptConfig() (scaffold.Config, error) {
 	cfg.ORM = "none"
 
 	var useORM bool
-	if err := survey.AskOne(&survey.Confirm{Message: "Would you like to use an ORM?"}, &useORM); err != nil {
+	if err := ask(&survey.Confirm{Message: "Would you like to use an ORM?"}, &useORM); err != nil {
 		return cfg, cancelErr(err)
 	}
 
 	if useORM {
-		if err := survey.AskOne(&survey.Select{
+		if err := ask(&survey.Select{
 			Message: "Choose your ORM framework:",
 			Options: []string{"GORM", "XORM", "Ent"},
 		}, &cfg.ORM); err != nil {
@@ -194,12 +307,125 @@ func promptConfig() (scaffold.Config, error) {
 		}
 	}
 
+	arch, err := promptArchitecture()
+	if err != nil {
+		return cfg, cancelErr(err)
+	}
+	cfg.Architecture = arch
+	cfg.Frontend = "none"
+	cfg.Repository = "monorepo"
+
+	sdd, err := promptSDD()
+	if err != nil {
+		return cfg, cancelErr(err)
+	}
+	cfg.SDD = sdd
+
 	if err := validateProjectName(cfg.ProjectName); err != nil {
 		return cfg, err
 	}
 
 	cfg.ProjectPath = filepath.Join(".", cfg.ProjectName)
 	return cfg, nil
+}
+
+// architectureChoices are the wizard's architecture options, in order. The
+// labels of planned ones name the phase that ships them.
+func architectureChoices() (labels []string, values map[string]string) {
+	values = map[string]string{}
+	names := map[string]string{
+		"layered":          "Layered (recommended)",
+		"modular-monolith": "Modular monolith",
+		"microservices":    "Microservices",
+	}
+	for _, v := range project.Architectures {
+		label := names[v]
+		if phase, planned := project.Planned["architecture"][v]; planned {
+			label += " (coming in " + phase + ")"
+		}
+		labels = append(labels, label)
+		values[label] = v
+	}
+	return labels, values
+}
+
+// promptArchitecture asks for the backend architecture. Picking one that
+// doesn't ship yet explains when it does and asks again, so the wizard never
+// stops halfway or builds a partial project.
+func promptArchitecture() (string, error) {
+	labels, values := architectureChoices()
+	for {
+		var label string
+		if err := ask(&survey.Select{
+			Message: "Choose the backend architecture:",
+			Options: labels,
+			Default: labels[0],
+		}, &label); err != nil {
+			return "", err
+		}
+		value := values[label]
+		if err := project.CheckAvailable("architecture", value); err != nil {
+			fmt.Printf("ℹ️  %v\n", err)
+			continue
+		}
+		return value, nil
+	}
+}
+
+// agentChoices maps the wizard's agent labels to layrgo.yaml values.
+var agentChoices = []struct{ label, value string }{
+	{"Codex", "codex"},
+	{"Claude Code", "claude"},
+	{"Cursor", "cursor"},
+}
+
+// promptSDD asks whether to set up spec-driven development and, if so, the
+// mode and the coding agents. It returns nil when SDD is off.
+func promptSDD() (*scaffold.SDD, error) {
+	useSDD := true
+	if err := ask(&survey.Confirm{
+		Message: "Set up spec-driven development?",
+		Default: true,
+		Help:    "Adds layrgo.yaml, specs/ and the workflow skills. Coding agents write a spec and a plan, and wait for your approval before they build.",
+	}, &useSDD); err != nil {
+		return nil, err
+	}
+	if !useSDD {
+		return nil, nil
+	}
+
+	developer := true
+	if err := ask(&survey.Confirm{
+		Message: "Are you a software developer?",
+		Default: true,
+		Help:    "No: approvals come as plain-language summaries (guided mode).",
+	}, &developer); err != nil {
+		return nil, err
+	}
+	mode := "standard"
+	if !developer {
+		mode = "guided"
+	}
+
+	labels := make([]string, len(agentChoices))
+	for i, a := range agentChoices {
+		labels[i] = a.label
+	}
+	var picked []string
+	if err := ask(&survey.MultiSelect{
+		Message: "Which coding agents will work on this project?",
+		Options: labels,
+		Default: labels,
+	}, &picked); err != nil {
+		return nil, err
+	}
+	agents := []string{}
+	for _, a := range agentChoices {
+		if slices.Contains(picked, a.label) {
+			agents = append(agents, a.value)
+		}
+	}
+	return &scaffold.SDD{Mode: mode, Agents: agents}, nil
 }
 
 func cancelErr(err error) error {

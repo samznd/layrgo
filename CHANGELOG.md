@@ -3,6 +3,37 @@
 All notable changes to this project are documented here.
 This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.PATCH`).
 
+## Unreleased
+
+### Added
+- **Spec-driven development in `layrgo init`, on by default.** Projects get
+  `layrgo.yaml` (how the project was set up), `specs/` (a constitution for the
+  layered layout, an architecture overview for the stack, and a folder for
+  feature specs), the workflow skills and the new `layrgo-api` context skill
+  in `.agents/skills`, a `.claude/skills` link for Claude Code, and a short
+  section in `AGENTS.md`: start every change with the `sdd` skill, and write
+  no code before a person approves the spec and plan.
+- **`init` flags** `--sdd`, `--sdd-mode` (`standard` or `guided`), `--agents`
+  (`codex`, `claude`, `cursor`), and `--architecture`, `--frontend` and
+  `--repo`. The last three accept every option on the full-stack roadmap and
+  refuse the unshipped ones (modular monolith, microservices, Vite, Next.js,
+  separate repositories) before writing anything, naming the phase that ships
+  them.
+- **New wizard questions:** the backend architecture (layered, with the
+  planned ones listed and explained), whether to set up spec-driven
+  development, "Are you a software developer?" (No turns on guided mode), and
+  which coding agents to set up for.
+
+### Changed
+- In projects made with spec-driven development, `layrgo.yaml` replaces
+  `.layrgo.json`. `add feature` and `update agents` read it first, and still
+  fall back to `.layrgo.json` and `go.mod` for older projects.
+- `--sdd=false` generates exactly what v1.6.0 did; a test compares every file
+  of all 72 framework, database and ORM stacks against that output.
+
+### Dependencies
+- Added `go.yaml.in/yaml/v3` v3.0.6 (CLI only; generated projects don't use it).
+
 ## v1.6.0 — 2026-11-26
 
 ### Added

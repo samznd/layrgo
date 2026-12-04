@@ -23,4 +23,13 @@ func printSuccess(cfg scaffold.Config) {
 	fmt.Println("Docker:")
 	fmt.Println("  docker compose up --build")
 	fmt.Println()
+	if cfg.SDD != nil {
+		fmt.Println("Spec-driven development is on (layrgo.yaml):")
+		fmt.Println("  Ask your coding agent for a feature. It writes a spec in specs/features/")
+		fmt.Println("  and waits for your approval, then a plan, then builds and verifies it.")
+		if cfg.SDD.Mode == "guided" {
+			fmt.Println("  Guided mode: each approval comes as a plain-language summary.")
+		}
+		fmt.Println()
+	}
 }

@@ -5,6 +5,7 @@ package skills
 import (
 	"bufio"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -193,4 +194,27 @@ func stripFencedCode(s string) string {
 		}
 	}
 	return out.String()
+}
+
+// TestEmbedIncludesEverySkill fails when a skill folder exists on disk but is
+// missing from the //go:embed line, so layrgo init could never install it.
+func TestEmbedIncludesEverySkill(t *testing.T) {
+	entries, err := fs.ReadDir(FS(), ".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	embedded := map[string]bool{}
+	for _, e := range entries {
+		embedded[e.Name()] = true
+	}
+	for _, dir := range skillDirs(t) {
+		if !embedded[dir] {
+			t.Errorf("skills/%s is not in the //go:embed line in embed.go", dir)
+		}
+	}
+	for _, name := range append(append([]string{}, Workflow...), APIContext) {
+		if _, err := fs.Stat(FS(), name+"/SKILL.md"); err != nil {
+			t.Errorf("%s/SKILL.md is not embedded: %v", name, err)
+		}
+	}
 }

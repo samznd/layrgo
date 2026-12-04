@@ -227,3 +227,33 @@ func TestAdd_GeneratedPackageCompilesAndPasses(t *testing.T) {
 		}
 	}
 }
+
+// In a project made with SDD, the stack comes from layrgo.yaml, even when
+// go.mod would suggest another, and .layrgo.json is never written.
+func TestAdd_ReadsStackFromLayrgoYAML(t *testing.T) {
+	t.Parallel()
+	root := filepath.Join(t.TempDir(), "shop")
+	if err := scaffold.WriteFiles(scaffold.Config{
+		ProjectName: "shop", ProjectPath: root,
+		Framework: "Chi", Database: "SQLite", ORM: "none",
+		SDD: &scaffold.SDD{Mode: "standard", Agents: []string{"claude"}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	// go.mod names Gin and Postgres: layrgo.yaml must win.
+	gomod := "module shop\n\ngo 1.23\n\nrequire (\n\tgithub.com/gin-gonic/gin v1.10.1\n\tgithub.com/lib/pq v1.10.9\n)\n"
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte(gomod), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	res, err := add(t, root, func(o *feature.Options) { o.DryRun = true })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(res.Diff, "order.SetupRoutes(r, orderHandler)") {
+		t.Errorf("diff does not use Chi's router (from layrgo.yaml):\n%s", res.Diff)
+	}
+	if res.StackFileWritten {
+		t.Error("add feature would write .layrgo.json in a project with layrgo.yaml")
+	}
+}

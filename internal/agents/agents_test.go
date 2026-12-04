@@ -192,3 +192,39 @@ func TestUpdate_NotAProject(t *testing.T) {
 		t.Fatalf("err = %v, want a go.mod error", err)
 	}
 }
+
+// In a project made with SDD, update agents reads layrgo.yaml and keeps the
+// SDD section, so a fresh project comes back unchanged, and it never writes
+// .layrgo.json next to layrgo.yaml.
+func TestUpdateKeepsSDDSection(t *testing.T) {
+	for _, mode := range []string{"standard", "guided"} {
+		t.Run(mode, func(t *testing.T) {
+			root := filepath.Join(t.TempDir(), "shop")
+			if err := scaffold.WriteFiles(scaffold.Config{
+				ProjectName: "shop", ProjectPath: root,
+				Framework: "Gin", Database: "Postgres", ORM: "none",
+				SDD: &scaffold.SDD{Mode: mode, Agents: []string{"codex", "claude", "cursor"}},
+			}); err != nil {
+				t.Fatal(err)
+			}
+			write(t, filepath.Join(root, "go.mod"), "module shop\n\ngo 1.23\n")
+
+			res, err := agents.Update(agents.Options{Root: root})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if res.Changed() {
+				t.Errorf("a fresh SDD project should be up to date: %+v", res.Files)
+			}
+			if res.StackFileWritten {
+				t.Error("update agents wrote .layrgo.json in a project with layrgo.yaml")
+			}
+			if _, err := os.Stat(filepath.Join(root, project.StackFile)); err == nil {
+				t.Errorf("%s exists in an SDD project", project.StackFile)
+			}
+			if !strings.Contains(read(t, filepath.Join(root, "AGENTS.md")), "## How work happens here") {
+				t.Error("AGENTS.md lost its SDD section")
+			}
+		})
+	}
+}
