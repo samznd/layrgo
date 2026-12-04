@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -250,4 +251,31 @@ func readFile(t *testing.T, root, rel string) string {
 		t.Fatalf("read %s: %v", rel, err)
 	}
 	return string(b)
+}
+
+// An SDD project installs, builds, vets and passes its own tests, as a
+// project without SDD does. Skipped in short mode: it downloads modules.
+func TestSDD_ProjectBuildsAndTests(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	dir := t.TempDir()
+	cfg := scaffold.Config{
+		ProjectName: "sddapp",
+		ProjectPath: filepath.Join(dir, "sddapp"),
+		Framework:   "Gin",
+		Database:    "SQLite",
+		ORM:         "none",
+		SDD:         &scaffold.SDD{Mode: "guided", Agents: allAgents},
+	}
+	if err := scaffold.Scaffold(cfg); err != nil {
+		t.Fatalf("Scaffold() error = %v", err)
+	}
+	for _, args := range [][]string{{"vet", "./..."}, {"build", "./..."}, {"test", "./..."}} {
+		cmd := exec.Command("go", args...)
+		cmd.Dir = cfg.ProjectPath
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("go %s: %v\n%s", strings.Join(args, " "), err, out)
+		}
+	}
 }
