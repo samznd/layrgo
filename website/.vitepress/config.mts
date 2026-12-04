@@ -25,25 +25,57 @@ export default defineConfig({
     siteTitle: false,
 
     nav: [
-      { text: 'How it works', link: '/guide/how-it-works' },
-      { text: 'Guided mode', link: '/guide/guided-mode' },
+      { text: 'How it works', link: '/guide/how-it-works', activeMatch: '/guide/' },
+      { text: 'For developers', link: '/developers/', activeMatch: '/developers/' },
       { text: 'What works today', link: '/what-works-today' },
     ],
 
-    sidebar: [
-      {
-        text: 'Start here',
-        items: [
-          { text: 'How it works', link: '/guide/how-it-works' },
-          { text: 'Guided mode', link: '/guide/guided-mode' },
-          { text: 'Getting started', link: '/guide/getting-started' },
-        ],
-      },
-      {
-        text: 'Status',
-        items: [{ text: 'What works today', link: '/what-works-today' }],
-      },
-    ],
+    sidebar: {
+      '/developers/': [
+        {
+          text: 'For developers',
+          items: [{ text: 'Overview', link: '/developers/' }],
+        },
+        {
+          text: 'Commands',
+          items: [
+            { text: 'layrgo init', link: '/developers/cli/init' },
+            { text: 'layrgo add feature', link: '/developers/cli/add-feature' },
+            { text: 'layrgo update agents', link: '/developers/cli/update-agents' },
+          ],
+        },
+        {
+          text: 'Reference',
+          items: [
+            { text: 'Project layout', link: '/developers/project-layout' },
+            { text: 'layrgo.yaml', link: '/developers/layrgo-yaml' },
+            { text: 'The SDD workflow', link: '/developers/sdd-workflow' },
+            { text: 'Skills and agents', link: '/developers/skills-and-agents' },
+          ],
+        },
+        {
+          text: 'How-to',
+          items: [{ text: 'Recipes', link: '/developers/recipes' }],
+        },
+      ],
+      '/': [
+        {
+          text: 'Start here',
+          items: [
+            { text: 'How it works', link: '/guide/how-it-works' },
+            { text: 'Guided mode', link: '/guide/guided-mode' },
+            { text: 'Getting started', link: '/guide/getting-started' },
+          ],
+        },
+        {
+          text: 'More',
+          items: [
+            { text: 'What works today', link: '/what-works-today' },
+            { text: 'For developers', link: '/developers/' },
+          ],
+        },
+      ],
+    },
 
     socialLinks: [{ icon: 'github', link: 'https://github.com/samznd/layrgo' }],
 
