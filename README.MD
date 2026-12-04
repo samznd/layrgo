@@ -394,12 +394,12 @@ scripts/sdd-eval/prepare.sh cursor std-01-no-spec ~/sdd-runs/cursor/std-01/1
 
 ## Releases
 
-Versioning follows [Semantic Versioning](https://semver.org/) with `v`-prefixed git tags (`v1.0.0`, `v1.1.0`, …, `v1.6.0`).
+Versioning follows [Semantic Versioning](https://semver.org/) with `v`-prefixed git tags (`v1.0.0`, `v1.1.0`, …, `v1.7.0`).
 
 ```bash
 # tag a release (triggers GoReleaser via GitHub Actions)
-git tag -a v1.6.0 -m "v1.6.0"
-git push origin v1.6.0
+git tag -a v1.7.0 -m "v1.7.0"
+git push origin v1.7.0
 ```
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.

@@ -3,7 +3,7 @@
 All notable changes to this project are documented here.
 This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.PATCH`).
 
-## Unreleased
+## v1.7.0 — 2026-12-04
 
 ### Added
 - **Spec-driven development in `layrgo init`, on by default.** Projects get
