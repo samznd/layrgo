@@ -1,0 +1,46 @@
+[%- if .Frontend -%]
+#!/usr/bin/env bash
+# Runs Cypress against the real stack: the backend and the Vite dev server in
+# front of it. Working files go in .e2e/ (git-ignored) and are replaced on
+# every run.
+[%- if ne .Database "sqlite" %]
+# It uses the development database (DATABASE_URL, or the default from
+# docker-compose.yml): start it first with `make db`.
+[%- end %]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+mkdir -p .e2e
+rm -f .e2e/server .e2e/e2e.db .e2e/e2e.db-journal .e2e/backend.log .e2e/frontend.log
+
+pids=()
+stop() {
+  for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
+  wait 2>/dev/null || true
+}
+trap stop EXIT
+
+(cd backend && go build -o ../.e2e/server ./cmd/server)
+[%- if eq .Database "sqlite" %]
+DATABASE_URL=.e2e/e2e.db PORT=3000 .e2e/server >.e2e/backend.log 2>&1 &
+[%- else %]
+PORT=3000 .e2e/server >.e2e/backend.log 2>&1 &
+[%- end %]
+pids+=($!)
+(cd frontend && exec pnpm exec vite --port 5173 --strictPort) >.e2e/frontend.log 2>&1 &
+pids+=($!)
+
+wait_for() {
+  for _ in $(seq 1 60); do
+    if curl -fsS "$1" >/dev/null 2>&1; then return 0; fi
+    sleep 0.5
+  done
+  echo "Timed out waiting for $1"
+  cat .e2e/backend.log .e2e/frontend.log
+  exit 1
+}
+wait_for http://localhost:3000/api/v1/health
+wait_for http://localhost:5173/
+
+(cd frontend && pnpm exec cypress run)
+[%- end %]

@@ -1,0 +1,30 @@
+package app
+
+import (
+	"database/sql"
+	"log/slog"
+	"net/http"
+
+	"github.com/kataras/iris/v12"
+
+	"[% .Module %]/internal/api"
+	"[% .Module %]/internal/platform/httpx"
+)
+
+// Handler wires the modules and returns the HTTP handler for the whole API,
+// routed by Iris.
+func Handler(conn *sql.DB, log *slog.Logger) http.Handler {
+	app := iris.New()
+	app.Logger().SetLevel("disable")
+	app.UseRouter(httpx.SafeErrors(log))
+	app.OnAnyErrorCode(httpx.ErrorCodes(log))
+
+	strict := api.NewStrictHandler(newServer(conn),
+		[]api.StrictMiddlewareFunc{httpx.Auth, httpx.Errors(log)})
+	api.RegisterHandlersWithOptions(app, strict, api.IrisServerOptions{BaseURL: BaseURL})
+
+	if err := app.Build(); err != nil {
+		panic(err) // a routing mistake in generated code; caught by the tests
+	}
+	return app
+}
