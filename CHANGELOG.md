@@ -3,6 +3,46 @@
 All notable changes to this project are documented here.
 This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.PATCH`).
 
+## v1.8.0 — 2026-12-04
+
+### Added
+- **Full-stack projects.** `layrgo init --frontend vite` makes an OpenAPI
+  contract (`api/openapi.yaml`), a modular-monolith Go backend (`backend/`) and
+  a React + Vite frontend (`frontend/`: TypeScript, TanStack Router and Query,
+  React Hook Form + Zod, Tailwind, Vitest, Cypress), with one `Makefile`
+  (`install`, `db`, `dev`, `generate`, `check-generated`, `lint`, `test`,
+  `test-db`, `e2e`, `check`), `docker-compose.yml` and a CI workflow.
+- **The API-only modular monolith**, with `--architecture modular-monolith`:
+  the same backend and contract, without the frontend.
+- Both run on Gin, Echo, Chi, Iris and `stdlib`, with PostgreSQL, MySQL or
+  SQLite through `database/sql`. The Go server and the TypeScript client are
+  generated from the contract and committed; `make check-generated` fails in
+  the project's CI when they're stale.
+- Built-in checks in the generated project: module boundaries
+  (`internal/archtest`), every endpoint states its auth (a contract test),
+  components never call `fetch` directly (ESLint), and errors never leak
+  internal text, on every framework.
+- With SDD, these projects get a constitution, architecture overview and
+  ADR 0001 for their shape, and the `layrgo-backend` and `layrgo-frontend`
+  skills in place of `layrgo-api`.
+- The wizard asks for the frontend first and recommends React + Vite; that
+  answer skips the architecture and ORM questions.
+
+### Changed
+- `--frontend vite` implies `--architecture modular-monolith`. Refused before
+  anything is written: `vite` with `layered`, and Fiber or an ORM with the
+  modular monolith (not available yet).
+- `layrgo update agents` understands full-stack projects (`go.mod` in
+  `backend/`). `layrgo add feature` refuses them, pointing to the module
+  walkthrough in the `layrgo-backend` skill.
+- The default is unchanged: without these flags, `init` makes the same
+  layered API as v1.7.0, and `--sdd=false` still matches v1.6.0 byte for byte.
+
+### Dependencies
+- Generated modular-monolith projects pin oapi-codegen v2.6.0, its runtime
+  v1.2.0, kin-openapi v0.133.0 and, for SQLite, `modernc.org/sqlite` v1.38.2.
+  No new dependencies in the CLI.
+
 ## v1.7.0 — 2026-12-04
 
 ### Added

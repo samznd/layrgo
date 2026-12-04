@@ -1,0 +1,31 @@
+package app
+
+import (
+	"database/sql"
+	"log/slog"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+
+	"[% .Module %]/internal/api"
+	"[% .Module %]/internal/platform/httpx"
+)
+
+// Handler wires the modules and returns the HTTP handler for the whole API,
+// routed by Gin.
+func Handler(conn *sql.DB, log *slog.Logger) http.Handler {
+	gin.SetMode(gin.ReleaseMode)
+	r := gin.New()
+	r.Use(gin.Recovery(), httpx.SafeErrors(log))
+	r.HandleMethodNotAllowed = true
+	r.NoRoute(gin.WrapF(httpx.NotFound))
+	r.NoMethod(gin.WrapF(httpx.MethodNotAllowed))
+
+	strict := api.NewStrictHandler(newServer(conn),
+		[]api.StrictMiddlewareFunc{httpx.Auth, httpx.Errors(log)})
+	api.RegisterHandlersWithOptions(r, strict, api.GinServerOptions{
+		BaseURL:      BaseURL,
+		ErrorHandler: httpx.ParamError,
+	})
+	return r
+}

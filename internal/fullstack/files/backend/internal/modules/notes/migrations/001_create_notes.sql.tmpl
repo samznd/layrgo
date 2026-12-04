@@ -1,0 +1,22 @@
+[%- if eq .Database "postgres" -%]
+CREATE TABLE notes (
+    id         BIGSERIAL    PRIMARY KEY,
+    title      VARCHAR(200) NOT NULL,
+    body       TEXT         NOT NULL DEFAULT '',
+    created_at VARCHAR(40)  NOT NULL
+);
+[%- else if eq .Database "mysql" -%]
+CREATE TABLE notes (
+    id         BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    title      VARCHAR(200) NOT NULL,
+    body       TEXT         NOT NULL,
+    created_at VARCHAR(40)  NOT NULL
+);
+[%- else -%]
+CREATE TABLE notes (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    title      TEXT    NOT NULL,
+    body       TEXT    NOT NULL DEFAULT '',
+    created_at TEXT    NOT NULL
+);
+[%- end %]

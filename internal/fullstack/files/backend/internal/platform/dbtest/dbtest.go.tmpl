@@ -1,0 +1,83 @@
+// Package dbtest gives tests an empty database. Only tests import it.
+package dbtest
+
+import (
+	"context"
+	"database/sql"
+[%- if eq .Database "mysql" %]
+	"fmt"
+[%- end %]
+[%- if ne .Database "sqlite" %]
+	"os"
+[%- end %]
+	"testing"
+
+	"[% .Module %]/internal/platform/db"
+)
+
+// Open returns an empty database for a test, closed when it ends.
+[%- if eq .Database "sqlite" %]
+// It's an in-memory SQLite database, so tests need nothing installed.
+func Open(t *testing.T) *sql.DB {
+	t.Helper()
+	conn, err := db.Open(context.Background(), ":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { conn.Close() })
+	return conn
+}
+[%- else %]
+// It needs TEST_DATABASE_URL, a database the tests may wipe; without it the
+// test is skipped. Tests that use it must not run in parallel with each other
+// (`go test -p 1`, as the Makefile does).
+func Open(t *testing.T) *sql.DB {
+	t.Helper()
+	dsn := os.Getenv("TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("set TEST_DATABASE_URL to a database the tests may wipe (see docker-compose.yml)")
+	}
+	ctx := context.Background()
+	conn, err := db.Open(ctx, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { conn.Close() })
+	if err := wipe(ctx, conn); err != nil {
+		t.Fatalf("wipe test database: %v", err)
+	}
+	return conn
+}
+
+// wipe drops every table, so each test starts from an empty database.
+func wipe(ctx context.Context, conn *sql.DB) error {
+[%- if eq .Database "postgres" %]
+	_, err := conn.ExecContext(ctx, `DROP SCHEMA public CASCADE; CREATE SCHEMA public`)
+	return err
+[%- else %]
+	rows, err := conn.QueryContext(ctx, `SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()`)
+	if err != nil {
+		return err
+	}
+	var tables []string
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			rows.Close()
+			return err
+		}
+		tables = append(tables, name)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for _, name := range tables {
+		if _, err := conn.ExecContext(ctx, fmt.Sprintf("DROP TABLE IF EXISTS `%s`", name)); err != nil {
+			return err
+		}
+	}
+	return nil
+[%- end %]
+}
+[%- end %]

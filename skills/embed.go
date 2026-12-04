@@ -15,9 +15,15 @@ var files embed.FS
 // Workflow lists the stack-neutral workflow skills every SDD project gets.
 var Workflow = []string{"sdd", "sdd-specify", "sdd-plan", "sdd-implement", "sdd-verify"}
 
-// APIContext is the context skill for API-only projects with the layered
-// layout.
-const APIContext = "layrgo-api"
+// Context skills: one per project shape.
+const (
+	// APIContext is for API-only projects with the layered layout.
+	APIContext = "layrgo-api"
+	// BackendContext is for the modular-monolith backend.
+	BackendContext = "layrgo-backend"
+	// FrontendContext is for the React + Vite frontend.
+	FrontendContext = "layrgo-frontend"
+)
 
 // FS returns the embedded skill folders, each at its own name
 // (sdd/SKILL.md, sdd/references/workflow.md, ...).

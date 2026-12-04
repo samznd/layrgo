@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Runs the backend[% if .Frontend %] and the frontend dev server together[% end %]; Ctrl-C stops [% if .Frontend %]both[% else %]it[% end %].
+[%- if ne .Database "sqlite" %]
+# Start the database first with `make db`.
+[%- end %]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+trap 'kill 0' EXIT INT TERM
+(cd backend && go run ./cmd/server) &
+[%- if .Frontend %]
+(cd frontend && pnpm run --silent dev) &
+[%- end %]
+wait

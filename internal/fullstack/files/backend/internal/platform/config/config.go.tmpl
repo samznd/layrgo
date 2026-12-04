@@ -1,0 +1,35 @@
+// Package config reads the backend's settings from environment variables.
+package config
+
+import "os"
+
+// Config holds the backend's settings.
+type Config struct {
+	Addr        string // HTTP listen address, from PORT (default 3000)
+	DatabaseURL string // from DATABASE_URL; the default matches docker-compose.yml
+}
+
+// Load reads the settings from the environment, with defaults for local
+// development.
+func Load() Config {
+	return Config{
+		Addr:        ":" + getenv("PORT", "3000"),
+		DatabaseURL: getenv("DATABASE_URL", DefaultDatabaseURL),
+	}
+}
+
+// DefaultDatabaseURL is the local development database.
+[%- if eq .Database "postgres" %]
+const DefaultDatabaseURL = "postgres://app:app@localhost:5432/app?sslmode=disable"
+[%- else if eq .Database "mysql" %]
+const DefaultDatabaseURL = "app:app@tcp(localhost:3306)/app?parseTime=true&multiStatements=true"
+[%- else %]
+const DefaultDatabaseURL = "app.db"
+[%- end %]
+
+func getenv(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
+}

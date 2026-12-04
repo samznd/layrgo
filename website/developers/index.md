@@ -12,6 +12,8 @@ five-minute version.
   and Layrgo refuses it on older toolchains.
 - For the generated app: Postgres or MySQL running somewhere (or Docker, to
   run both with `docker compose up --build`). SQLite needs nothing extra.
+- For a full-stack project: Node 22 and pnpm 8. `make` is used by every
+  modular-monolith project.
 - An AI coding assistant if you're using the spec-driven workflow. Cursor and
   Claude Code are tested; see [What works today](../what-works-today).
 
@@ -37,6 +39,16 @@ curl http://localhost:3000/api/v1/message
 That creates a layered Go API with spec-driven development set up. Add
 `--sdd=false` for the project exactly as Layrgo generated it before v1.7.0.
 
+For a full-stack project instead:
+
+```bash
+layrgo init shop --framework chi --database SQLite --frontend vite
+cd shop
+make dev      # API on :3000, app on http://localhost:5173
+```
+
+See [Full-stack projects](./full-stack).
+
 ## In this section
 
 | Page | What's in it |
@@ -44,7 +56,8 @@ That creates a layered Go API with spec-driven development set up. Add
 | [`layrgo init`](./cli/init) | Every flag, the wizard, what happens on failure |
 | [`layrgo add feature`](./cli/add-feature) | Names, field types, wiring, exit codes, JSON output |
 | [`layrgo update agents`](./cli/update-agents) | Refreshing agent instructions after an upgrade, and `version` |
-| [Project layout](./project-layout) | Every generated file, with and without SDD |
+| [Project layout](./project-layout) | Every generated file of the layered API, with and without SDD |
+| [Full-stack projects](./full-stack) | The modular monolith, with or without React + Vite: layout, Makefile, the contract workflow, databases, adding a module |
 | [`layrgo.yaml`](./layrgo-yaml) | Each key and its allowed values |
 | [The SDD workflow](./sdd-workflow) | Statuses, tracks, the files and what goes in them |
 | [Skills and agents](./skills-and-agents) | What each skill does, how each assistant finds them, customising |

@@ -41,16 +41,21 @@ type Reader interface {
 
 ## 3. Migrations
 
-`internal/modules/orders/migrations/001_create_orders.sql`:
+`internal/modules/orders/migrations/001_create_orders.sql`, in the project's
+database's SQL (`backend.database` in `layrgo.yaml`; copy the form of
+`notes/migrations/001_create_notes.sql`). For PostgreSQL:
 
 ```sql
 CREATE TABLE orders (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    note_id    INTEGER NOT NULL,   -- no REFERENCES notes(id): that table belongs to notes
-    total      INTEGER NOT NULL,
-    created_at TEXT    NOT NULL
+    id         BIGSERIAL PRIMARY KEY,
+    note_id    BIGINT      NOT NULL, -- no REFERENCES notes(id): that table belongs to notes
+    total      BIGINT      NOT NULL,
+    created_at VARCHAR(40) NOT NULL  -- db.TimeLayout text
 );
 ```
+
+MySQL uses `BIGINT AUTO_INCREMENT PRIMARY KEY`; SQLite uses
+`INTEGER PRIMARY KEY AUTOINCREMENT` and `TEXT`.
 
 Embed them and expose them as `notes` does (`module.go`, `migrations.go`), then
 register them in `app.Migrate`:
@@ -66,7 +71,9 @@ if err := db.Migrate(ctx, conn, orders.Name, orders.MigrationFiles()); err != ni
 Copy the three files from `notes` and rename. Keep the layering:
 
 - `repository.go` is the only file with SQL, and only for this module's tables.
-  It turns `sql.ErrNoRows` into `contract.ErrNotFound`.
+  It writes `?` placeholders inside `db.Rebind(...)`, inserts with
+  `db.InsertReturningID`, stores times in `db.TimeLayout`, and turns
+  `sql.ErrNoRows` into `contract.ErrNotFound`.
 - `service.go` declares the `repository` interface it needs, holds the rules,
   and wraps validation failures with `contract.ErrInvalid`.
 - `handler.go` declares the `service` interface it needs and implements the
@@ -84,14 +91,15 @@ func New(db *sql.DB, notes notescontract.Reader) *Module { ... }
 ```
 
 ```go
-// in app.Handler
+// in newServer, internal/app/app.go
 notesModule := notes.New(conn)
 ordersModule := orders.New(conn, notesModule.Reader())
 ```
 
 ## 5. Compose
 
-Embed the handler in `internal/app/app.go`:
+Embed the handler in `internal/app/app.go` and set it in `newServer`
+(`router.go`, which mounts the server on the framework, needs no change):
 
 ```go
 type server struct {
@@ -106,8 +114,8 @@ type server struct {
 ## 6. Tests
 
 - `service_test.go`: the rules, with a fake repository (see `notes`).
-- `repository_test.go`: the SQL, against `db.Open(ctx, ":memory:")` and the
-  module's migrations.
+- `repository_test.go`: the SQL, against `dbtest.Open(t)` and the module's
+  migrations (see `notes`). On PostgreSQL or MySQL, run it with `make test-db`.
 - `internal/app/app_test.go`: one HTTP flow per new endpoint, including the
   error statuses the contract lists.
 

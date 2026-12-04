@@ -1,0 +1,49 @@
+// Package app composes the modules into one API server. It is the only
+// package, besides cmd/server, that knows every module. router.go mounts the
+// server on [% .FrameworkName %].
+package app
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+
+	"[% .Module %]/internal/api"
+	"[% .Module %]/internal/modules/notes"
+	"[% .Module %]/internal/platform/db"
+)
+
+// BaseURL is where the API is served; it matches `servers` in the contract.
+const BaseURL = "/api/v1"
+
+// server implements api.StrictServerInterface by embedding each module's
+// handler. A new module's handler is embedded here; the compiler reports any
+// operation in the contract that nobody implements.
+type server struct {
+	platformHandler
+	*notes.Handler
+}
+
+var _ api.StrictServerInterface = (*server)(nil)
+
+// newServer wires the modules together.
+func newServer(conn *sql.DB) *server {
+	notesModule := notes.New(conn)
+	return &server{Handler: notesModule.Handler}
+}
+
+// Migrate applies every module's migrations.
+func Migrate(ctx context.Context, conn *sql.DB) error {
+	if err := db.Migrate(ctx, conn, notes.Name, notes.MigrationFiles()); err != nil {
+		return fmt.Errorf("migrate %s: %w", notes.Name, err)
+	}
+	return nil
+}
+
+// platformHandler serves operations that belong to no business module.
+type platformHandler struct{}
+
+// GetHealth handles GET /health.
+func (platformHandler) GetHealth(context.Context, api.GetHealthRequestObject) (api.GetHealthResponseObject, error) {
+	return api.GetHealth200JSONResponse{Status: "ok"}, nil
+}

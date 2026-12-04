@@ -1,0 +1,74 @@
+package httpx
+
+import (
+	"log/slog"
+	"net/http"
+	"strings"
+
+	"github.com/kataras/iris/v12"
+	strictiris "github.com/oapi-codegen/runtime/strictmiddleware/iris"
+)
+
+// Auth is the auth hook. It runs before every API operation and receives the
+// contract's operationId, so it can apply the operation's `security`
+// requirement from api/openapi.yaml.
+//
+// Every operation in the contract is anonymous today (`security: []`), so the
+// hook lets every request through. Authentication is a feature to design and
+// build, not part of the template: when the first protected operation
+// arrives, its design picks the scheme (sessions, tokens, a hosted provider)
+// and this hook enforces it.
+func Auth(next strictiris.StrictIrisHandlerFunc, operationID string) strictiris.StrictIrisHandlerFunc {
+	return func(ctx iris.Context, request any) (any, error) {
+		return next(ctx, request)
+	}
+}
+
+// Errors turns an unexpected handler error into a logged 500 with a safe
+// message. The generated Iris code would otherwise answer 400 with the
+// error's text.
+func Errors(log *slog.Logger) func(strictiris.StrictIrisHandlerFunc, string) strictiris.StrictIrisHandlerFunc {
+	return func(next strictiris.StrictIrisHandlerFunc, operationID string) strictiris.StrictIrisHandlerFunc {
+		return func(ctx iris.Context, request any) (any, error) {
+			response, err := next(ctx, request)
+			if err != nil {
+				log.Error("request failed", "operation", operationID, "error", err)
+				ctx.StopWithJSON(http.StatusInternalServerError, errorBody{Message: MsgFailed})
+				return nil, nil
+			}
+			return response, nil
+		}
+	}
+}
+
+// ErrorCodes answers every error status Iris raises itself (a body that isn't
+// valid JSON, an unknown route) with a JSON message that holds no internal
+// details.
+func ErrorCodes(log *slog.Logger) iris.Handler {
+	return func(ctx iris.Context) {
+		status := ctx.GetStatusCode()
+		if err := ctx.GetErr(); err != nil {
+			log.Info("request error", "path", ctx.Path(), "status", status, "error", err)
+		}
+		_ = ctx.JSON(errorBody{Message: MessageFor(status)})
+	}
+}
+
+// SafeErrors replaces the body of a failed request that isn't JSON (a body
+// that isn't valid JSON, a path parameter of the wrong type) with a JSON
+// message. The generated Iris code writes the parser's text there, which can
+// hold internal details. Errors the handlers return are JSON already and pass
+// through unchanged.
+func SafeErrors(log *slog.Logger) iris.Handler {
+	return func(ctx iris.Context) {
+		ctx.Record()
+		ctx.Next()
+		status := ctx.GetStatusCode()
+		if status < 400 || strings.HasPrefix(ctx.GetContentType(), "application/json") {
+			return
+		}
+		log.Info("request error", "path", ctx.Path(), "status", status, "error", ctx.GetErr())
+		ctx.Recorder().ResetBody()
+		_ = ctx.JSON(errorBody{Message: MessageFor(status)})
+	}
+}

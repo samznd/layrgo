@@ -1,0 +1,92 @@
+# One entry point for the whole project. Run from the repository root.
+#
+#   make install          [% if .Frontend %]install frontend packages and [% end %]download Go modules
+[%- if ne .Database "sqlite" %]
+#   make db               start the development and test databases (docker compose)
+[%- end %]
+#   make dev              backend on :3000[% if .Frontend %] and frontend on :5173, together[% end %]
+#   make generate         regenerate code from api/openapi.yaml
+#   make check-generated  fail if generated code is stale (CI runs this)
+#   make lint             formatting, vet[% if .Frontend %], ESLint, Prettier, type check[% end %]
+#   make test             backend tests (with -race)[% if .Frontend %] and frontend unit tests[% end %]
+[%- if ne .Database "sqlite" %]
+#   make test-db          make test, including the tests that need a database
+[%- end %]
+[%- if .Frontend %]
+#   make e2e              Cypress against the real stack
+[%- end %]
+#   make check            everything CI runs, in order
+
+.PHONY: install dev generate check-generated lint test check[% if ne .Database "sqlite" %] db test-db[% end %][% if .Frontend %] e2e[% end %]
+
+GENERATED := backend/internal/api/api.gen.go[% if .Frontend %] frontend/src/api/schema.gen.ts[% end %]
+[%- if eq .Database "postgres" %]
+TEST_DATABASE_URL_LOCAL := postgres://app:app@localhost:5433/app_test?sslmode=disable
+[%- else if eq .Database "mysql" %]
+TEST_DATABASE_URL_LOCAL := app:app@tcp(localhost:3307)/app_test?parseTime=true&multiStatements=true
+[%- end %]
+
+install:
+	cd backend && go mod download
+[%- if .Frontend %]
+	cd frontend && pnpm install --frozen-lockfile
+[%- end %]
+[%- if ne .Database "sqlite" %]
+
+db:
+	docker compose up -d db db-test
+[%- end %]
+
+dev:
+	./scripts/dev.sh
+
+generate:
+	cd backend && go generate ./internal/api/
+[%- if .Frontend %]
+	cd frontend && pnpm run --silent generate
+[%- end %]
+
+# Regenerates and fails if that changed the generated files. It compares the
+# files themselves, not git, so it works before a commit too; in CI's clean
+# checkout a stale or missing generated file fails the same way.
+check-generated:
+	@before=$$(cat $(GENERATED) 2>/dev/null | shasum); \
+	$(MAKE) --no-print-directory generate || exit 1; \
+	after=$$(cat $(GENERATED) | shasum); \
+	if [ "$$before" != "$$after" ]; then \
+		echo "Generated code was stale: 'make generate' just updated it. Review and commit $(GENERATED)."; \
+		exit 1; \
+	fi; \
+	echo "Generated code is up to date."
+
+lint:
+	@out=$$(cd backend && gofmt -l .); if [ -n "$$out" ]; then echo "gofmt needed:"; echo "$$out"; exit 1; fi
+	cd backend && go vet ./...
+[%- if .Frontend %]
+	cd frontend && pnpm run --silent lint && pnpm run --silent typecheck
+[%- end %]
+
+test:
+[%- if eq .Database "sqlite" %]
+	cd backend && go test -race ./...
+[%- else %]
+	cd backend && go test -race -p 1 ./...
+[%- end %]
+[%- if .Frontend %]
+	cd frontend && pnpm run --silent test
+[%- end %]
+[%- if ne .Database "sqlite" %]
+
+# The tests that need a database use TEST_DATABASE_URL and wipe it first, so
+# it must never point at data you want to keep. `make db` starts a throwaway
+# one for them.
+test-db:
+	TEST_DATABASE_URL='$(TEST_DATABASE_URL_LOCAL)' $(MAKE) --no-print-directory test
+[%- end %]
+[%- if .Frontend %]
+
+e2e:
+	./scripts/e2e.sh
+[%- end %]
+
+check: check-generated lint test[% if .Frontend %] e2e[% end %]

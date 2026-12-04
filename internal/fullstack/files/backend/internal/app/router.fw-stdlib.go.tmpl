@@ -1,0 +1,29 @@
+package app
+
+import (
+	"database/sql"
+	"log/slog"
+	"net/http"
+
+	"[% .Module %]/internal/api"
+	"[% .Module %]/internal/platform/httpx"
+)
+
+// Handler wires the modules and returns the HTTP handler for the whole API,
+// routed by net/http.
+func Handler(conn *sql.DB, log *slog.Logger) http.Handler {
+	strict := api.NewStrictHandlerWithOptions(newServer(conn),
+		[]api.StrictMiddlewareFunc{httpx.Auth},
+		api.StrictHTTPServerOptions{
+			RequestErrorHandlerFunc:  httpx.RequestErrorHandler(log),
+			ResponseErrorHandlerFunc: httpx.ResponseErrorHandler(log),
+		})
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", httpx.NotFound)
+	return api.HandlerWithOptions(strict, api.StdHTTPServerOptions{
+		BaseURL:          BaseURL,
+		BaseRouter:       mux,
+		ErrorHandlerFunc: httpx.RequestErrorHandler(log),
+	})
+}

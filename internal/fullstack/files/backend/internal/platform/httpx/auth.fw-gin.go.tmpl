@@ -1,0 +1,63 @@
+package httpx
+
+import (
+	"log/slog"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+	strictgin "github.com/oapi-codegen/runtime/strictmiddleware/gin"
+)
+
+// Auth is the auth hook. It runs before every API operation and receives the
+// contract's operationId, so it can apply the operation's `security`
+// requirement from api/openapi.yaml.
+//
+// Every operation in the contract is anonymous today (`security: []`), so the
+// hook lets every request through. Authentication is a feature to design and
+// build, not part of the template: when the first protected operation
+// arrives, its design picks the scheme (sessions, tokens, a hosted provider)
+// and this hook enforces it.
+func Auth(next strictgin.StrictGinHandlerFunc, operationID string) strictgin.StrictGinHandlerFunc {
+	return func(ctx *gin.Context, request any) (any, error) {
+		return next(ctx, request)
+	}
+}
+
+// Errors turns an unexpected handler error into a logged 500 with a safe
+// message. Gin would otherwise answer with an empty body.
+func Errors(log *slog.Logger) func(strictgin.StrictGinHandlerFunc, string) strictgin.StrictGinHandlerFunc {
+	return func(next strictgin.StrictGinHandlerFunc, operationID string) strictgin.StrictGinHandlerFunc {
+		return func(ctx *gin.Context, request any) (any, error) {
+			response, err := next(ctx, request)
+			if err != nil {
+				log.Error("request failed", "operation", operationID, "error", err)
+				ctx.AbortWithStatusJSON(http.StatusInternalServerError, errorBody{Message: MsgFailed})
+				return nil, nil
+			}
+			return response, nil
+		}
+	}
+}
+
+// SafeErrors answers errors Gin recorded without a body (a request body that
+// isn't valid JSON, for example) with a JSON message that holds no internal
+// details.
+func SafeErrors(log *slog.Logger) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Next()
+		if len(c.Errors) == 0 || c.Writer.Written() {
+			return
+		}
+		status := c.Writer.Status()
+		if status < http.StatusBadRequest {
+			status = http.StatusInternalServerError
+		}
+		log.Info("request error", "path", c.Request.URL.Path, "status", status, "error", c.Errors.String())
+		c.JSON(status, errorBody{Message: MessageFor(status)})
+	}
+}
+
+// ParamError answers a malformed path or query parameter.
+func ParamError(c *gin.Context, err error, status int) {
+	c.JSON(status, errorBody{Message: MessageFor(status)})
+}

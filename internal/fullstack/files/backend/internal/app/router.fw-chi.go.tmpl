@@ -1,0 +1,32 @@
+package app
+
+import (
+	"database/sql"
+	"log/slog"
+	"net/http"
+
+	"github.com/go-chi/chi/v5"
+
+	"[% .Module %]/internal/api"
+	"[% .Module %]/internal/platform/httpx"
+)
+
+// Handler wires the modules and returns the HTTP handler for the whole API,
+// routed by Chi.
+func Handler(conn *sql.DB, log *slog.Logger) http.Handler {
+	strict := api.NewStrictHandlerWithOptions(newServer(conn),
+		[]api.StrictMiddlewareFunc{httpx.Auth},
+		api.StrictHTTPServerOptions{
+			RequestErrorHandlerFunc:  httpx.RequestErrorHandler(log),
+			ResponseErrorHandlerFunc: httpx.ResponseErrorHandler(log),
+		})
+
+	r := chi.NewRouter()
+	r.NotFound(httpx.NotFound)
+	r.MethodNotAllowed(httpx.MethodNotAllowed)
+	return api.HandlerWithOptions(strict, api.ChiServerOptions{
+		BaseURL:          BaseURL,
+		BaseRouter:       r,
+		ErrorHandlerFunc: httpx.RequestErrorHandler(log),
+	})
+}

@@ -1,0 +1,17 @@
+# Local databases[% if .Frontend %] and e2e working files[% end %]
+*.db
+*.db-journal
+[%- if .Frontend %]
+.e2e/
+[%- end %]
+
+# Local settings
+.env
+[%- if .Frontend %]
+
+# Frontend
+frontend/node_modules
+frontend/dist
+frontend/cypress/screenshots
+frontend/cypress/videos
+[%- end %]

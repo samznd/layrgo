@@ -1,0 +1,61 @@
+[%- if eq .Database "postgres" -%]
+# Databases for local development: `make db` starts both.
+#   db       the development database (DATABASE_URL's default), kept in a volume
+#   db-test  a throwaway database for `make test-db`; the tests wipe it
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  db-test:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app_test
+    ports:
+      - "5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+
+volumes:
+  db-data:
+[%- else if eq .Database "mysql" -%]
+# Databases for local development: `make db` starts both.
+#   db       the development database (DATABASE_URL's default), kept in a volume
+#   db-test  a throwaway database for `make test-db`; the tests wipe it
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: app
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app
+    ports:
+      - "3306:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+
+  db-test:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: app_test
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app
+    ports:
+      - "3307:3306"
+    tmpfs:
+      - /var/lib/mysql
+
+volumes:
+  db-data:
+[%- end %]

@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/samznd/layrgo/internal/agents"
+	"github.com/samznd/layrgo/internal/fullstack"
 	"github.com/samznd/layrgo/internal/project"
 	"github.com/samznd/layrgo/internal/scaffold"
 )
@@ -226,5 +227,43 @@ func TestUpdateKeepsSDDSection(t *testing.T) {
 				t.Error("AGENTS.md lost its SDD section")
 			}
 		})
+	}
+}
+
+// A full-stack project keeps go.mod in backend/; update agents finds it there
+// and renders the full-stack AGENTS.md.
+func TestUpdate_FullStack(t *testing.T) {
+	root := t.TempDir()
+	o := fullstack.Options{Name: "shop", Framework: "gin", Database: "postgres", Frontend: true}
+	if err := fullstack.Write(root, o, nil); err != nil {
+		t.Fatal(err)
+	}
+	gomod := "module shop/backend\n\ngo 1.23\n\nrequire (\n\tgithub.com/gin-gonic/gin v1.10.1\n\tgithub.com/lib/pq v1.10.9\n)\n"
+	if err := os.WriteFile(filepath.Join(root, "backend", "go.mod"), []byte(gomod), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "AGENTS.md"), []byte("old\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	res, err := agents.Update(agents.Options{Root: root})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(filepath.Join(root, "AGENTS.md"))
+	if !strings.Contains(string(b), "**shop** is a full-stack app") || !strings.Contains(string(b), "Gin, PostgreSQL") {
+		t.Errorf("AGENTS.md:\n%s", b)
+	}
+	if !res.StackFileWritten {
+		t.Error("the detected stack wasn't recorded")
+	}
+	var updated bool
+	for _, f := range res.Files {
+		if f.Path == "AGENTS.md" && f.Status == agents.Updated && f.Backup != "" {
+			updated = true
+		}
+	}
+	if !updated {
+		t.Errorf("AGENTS.md not updated with a backup: %+v", res.Files)
 	}
 }

@@ -1,5 +1,8 @@
 # Project layout
 
+This page is the layered API, Layrgo's default. Full-stack and
+modular-monolith projects have [their own layout](./full-stack).
+
 A project from `layrgo init shop --framework gin --database Postgres --no-orm`
 looks like this. The code is packaged **by feature**: everything about one
 feature lives in one folder.

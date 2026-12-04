@@ -121,6 +121,9 @@ type plan struct {
 func newPlan(opts Options) (*plan, error) {
 	invalid := func(err error) error { return &Error{Code: ExitInvalid, Err: err} }
 
+	if isModularMonolith(opts.Root) {
+		return nil, invalid(ErrModularMonolith)
+	}
 	gomod, err := os.ReadFile(filepath.Join(opts.Root, "go.mod"))
 	if err != nil {
 		return nil, invalid(fmt.Errorf("no go.mod here; run this from the root of a Layrgo project"))
@@ -256,4 +259,22 @@ func summarize(checks []Check) (*CheckSummary, map[string]string) {
 		failed = nil
 	}
 	return sum, failed
+}
+
+// ErrModularMonolith is returned for a modular-monolith project, where
+// features are modules built from the contract, not this command's layered
+// packages.
+var ErrModularMonolith = errors.New("layrgo add feature makes layered packages, and this is a modular-monolith project. " +
+	"Add a module instead: change api/openapi.yaml, run `make generate`, then follow " +
+	"the module walkthrough in .agents/skills/layrgo-backend/references/module.md (or copy backend/internal/modules/notes)")
+
+// isModularMonolith reports whether root holds a modular-monolith project:
+// the Go module in backend/ and the contract in api/.
+func isModularMonolith(root string) bool {
+	for _, rel := range []string{"backend/go.mod", "api/openapi.yaml"} {
+		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(rel))); err != nil {
+			return false
+		}
+	}
+	return true
 }

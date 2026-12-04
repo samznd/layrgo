@@ -1,0 +1,25 @@
+package app
+
+import (
+	"database/sql"
+	"log/slog"
+	"net/http"
+
+	"github.com/labstack/echo/v4"
+
+	"[% .Module %]/internal/api"
+	"[% .Module %]/internal/platform/httpx"
+)
+
+// Handler wires the modules and returns the HTTP handler for the whole API,
+// routed by Echo.
+func Handler(conn *sql.DB, log *slog.Logger) http.Handler {
+	e := echo.New()
+	e.HideBanner = true
+	e.HidePort = true
+	e.HTTPErrorHandler = httpx.ErrorHandler(log)
+
+	strict := api.NewStrictHandler(newServer(conn), []api.StrictMiddlewareFunc{httpx.Auth})
+	api.RegisterHandlersWithBaseURL(e, strict, BaseURL)
+	return e
+}

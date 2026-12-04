@@ -1,0 +1,47 @@
+package httpx
+
+import (
+	"errors"
+	"log/slog"
+	"net/http"
+
+	"github.com/labstack/echo/v4"
+	strictecho "github.com/oapi-codegen/runtime/strictmiddleware/echo"
+)
+
+// Auth is the auth hook. It runs before every API operation and receives the
+// contract's operationId, so it can apply the operation's `security`
+// requirement from api/openapi.yaml.
+//
+// Every operation in the contract is anonymous today (`security: []`), so the
+// hook lets every request through. Authentication is a feature to design and
+// build, not part of the template: when the first protected operation
+// arrives, its design picks the scheme (sessions, tokens, a hosted provider)
+// and this hook enforces it.
+func Auth(next strictecho.StrictEchoHandlerFunc, operationID string) strictecho.StrictEchoHandlerFunc {
+	return func(ctx echo.Context, request any) (any, error) {
+		return next(ctx, request)
+	}
+}
+
+// ErrorHandler is Echo's error handler: every error becomes a JSON message
+// that holds no internal details. Unexpected errors are logged and answered
+// with 500.
+func ErrorHandler(log *slog.Logger) echo.HTTPErrorHandler {
+	return func(err error, c echo.Context) {
+		if c.Response().Committed {
+			return
+		}
+		status := http.StatusInternalServerError
+		var he *echo.HTTPError
+		if errors.As(err, &he) {
+			status = he.Code
+		}
+		if status >= http.StatusInternalServerError {
+			log.Error("request failed", "path", c.Request().URL.Path, "error", err)
+		} else {
+			log.Info("request error", "path", c.Request().URL.Path, "status", status, "error", err)
+		}
+		_ = c.JSON(status, errorBody{Message: MessageFor(status)})
+	}
+}

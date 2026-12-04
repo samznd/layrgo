@@ -14,6 +14,7 @@ import (
 	"runtime"
 
 	"github.com/samznd/layrgo/internal/fileutil"
+	"github.com/samznd/layrgo/internal/fullstack"
 	"github.com/samznd/layrgo/internal/project"
 	"github.com/samznd/layrgo/internal/templates"
 	"github.com/samznd/layrgo/skills"
@@ -53,21 +54,14 @@ func Write(opts Options) error {
 		return err
 	}
 
-	constitution, err := templates.ConstitutionFile()
+	specs, err := specFiles(opts.Module, c)
 	if err != nil {
 		return err
 	}
-	overview, err := templates.OverviewFile(opts.Module, c.Backend.Framework, c.Backend.Database, c.Backend.ORM)
-	if err != nil {
-		return err
-	}
+	files := append([]templates.GeneratedFile{{Rel: project.ConfigFile, Content: c.Marshal()}}, specs...)
+	files = append(files, templates.GeneratedFile{Rel: "specs/features/.gitkeep", Content: ""})
 
-	for _, f := range []templates.GeneratedFile{
-		{Rel: project.ConfigFile, Content: c.Marshal()},
-		{Rel: "specs/constitution.md", Content: constitution},
-		{Rel: "specs/architecture/overview.md", Content: overview},
-		{Rel: "specs/features/.gitkeep", Content: ""},
-	} {
+	for _, f := range files {
 		if err := opts.write(f.Rel, f.Content); err != nil {
 			return err
 		}
@@ -89,12 +83,47 @@ func Write(opts Options) error {
 	return nil
 }
 
+// specFiles renders the constitution and architecture docs for the
+// project's shape.
+func specFiles(module string, c project.Config) ([]templates.GeneratedFile, error) {
+	if fullstack.IsFullStackShape(c.Backend.Architecture) {
+		fs, err := fullstack.SpecFiles(fullstack.OptionsFromConfig(c))
+		if err != nil {
+			return nil, err
+		}
+		out := make([]templates.GeneratedFile, 0, len(fs))
+		for _, f := range fs {
+			out = append(out, templates.GeneratedFile{Rel: f.Rel, Content: f.Content})
+		}
+		return out, nil
+	}
+
+	constitution, err := templates.ConstitutionFile()
+	if err != nil {
+		return nil, err
+	}
+	overview, err := templates.OverviewFile(module, c.Backend.Framework, c.Backend.Database, c.Backend.ORM)
+	if err != nil {
+		return nil, err
+	}
+	return []templates.GeneratedFile{
+		{Rel: "specs/constitution.md", Content: constitution},
+		{Rel: "specs/architecture/overview.md", Content: overview},
+	}, nil
+}
+
 // SkillNames lists the skills a project gets: the workflow skills, then the
-// context skill for its shape.
+// context skills for its shape.
 func SkillNames(c project.Config) []string {
 	names := append([]string{}, skills.Workflow...)
-	// Phase 1 ships one shape: API-only, layered.
-	return append(names, skills.APIContext)
+	if !fullstack.IsFullStackShape(c.Backend.Architecture) {
+		return append(names, skills.APIContext)
+	}
+	names = append(names, skills.BackendContext)
+	if c.Frontend.Framework == "vite" {
+		names = append(names, skills.FrontendContext)
+	}
+	return names
 }
 
 func (o Options) write(rel, content string) error {

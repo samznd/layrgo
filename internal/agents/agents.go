@@ -10,8 +10,10 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/samznd/layrgo/internal/fileutil"
+	"github.com/samznd/layrgo/internal/fullstack"
 	"github.com/samznd/layrgo/internal/project"
 	"github.com/samznd/layrgo/internal/templates"
 	"github.com/samznd/layrgo/internal/textdiff"
@@ -58,29 +60,7 @@ func (r *Result) Changed() bool {
 // Update renders the agent files for the project's stack and writes the ones
 // that differ, backing up the old content of each file it replaces.
 func Update(opts Options) (*Result, error) {
-	gomod, err := os.ReadFile(filepath.Join(opts.Root, "go.mod"))
-	if err != nil {
-		return nil, errors.New("no go.mod here; run this from the root of a Layrgo project")
-	}
-	module := project.ModulePath(gomod)
-	if module == "" {
-		return nil, errors.New("go.mod declares no module")
-	}
-	stack, detected, err := project.LoadStack(opts.Root, gomod)
-	if err != nil {
-		return nil, err
-	}
-
-	// An SDD project keeps the SDD section of AGENTS.md.
-	cfg, hasConfig, err := project.LoadConfig(opts.Root)
-	if err != nil {
-		return nil, err
-	}
-	sddOn := hasConfig && cfg.SDD.Enabled
-	files, err := templates.AgentFiles(module, stack.Framework, stack.Database, stack.ORM, templates.AgentOptions{
-		SDD:    sddOn,
-		Guided: sddOn && cfg.SDD.Mode == "guided",
-	})
+	files, detected, stack, err := render(opts.Root)
 	if err != nil {
 		return nil, err
 	}
@@ -101,6 +81,91 @@ func Update(opts Options) (*Result, error) {
 		res.StackFileWritten = true
 	}
 	return res, nil
+}
+
+// isFullStack reports whether root holds a modular-monolith project: the Go
+// module in backend/, the contract in api/.
+func isFullStack(root string) bool {
+	for _, rel := range []string{"backend/go.mod", "api/openapi.yaml"} {
+		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(rel))); err != nil {
+			return false
+		}
+	}
+	return true
+}
+
+// render returns the agent files for the project at root, and the stack it
+// used, with detected set when the stack came from go.mod rather than a file.
+func render(root string) ([]templates.GeneratedFile, bool, project.Stack, error) {
+	if isFullStack(root) {
+		return renderFullStack(root)
+	}
+	return renderLayered(root)
+}
+
+func renderFullStack(root string) ([]templates.GeneratedFile, bool, project.Stack, error) {
+	gomod, err := os.ReadFile(filepath.Join(root, "backend", "go.mod"))
+	if err != nil {
+		return nil, false, project.Stack{}, err
+	}
+	module := project.ModulePath(gomod)
+	name, ok := strings.CutSuffix(module, "/backend")
+	if !ok || name == "" {
+		return nil, false, project.Stack{}, fmt.Errorf("backend/go.mod declares module %q; a Layrgo full-stack project's is <name>/backend", module)
+	}
+	stack, detected, err := project.LoadStack(root, gomod)
+	if err != nil {
+		return nil, false, project.Stack{}, err
+	}
+	cfg, hasConfig, err := project.LoadConfig(root)
+	if err != nil {
+		return nil, false, project.Stack{}, err
+	}
+	_, statErr := os.Stat(filepath.Join(root, "frontend", "package.json"))
+	o := fullstack.Options{
+		Name:      name,
+		Framework: stack.Framework,
+		Database:  stack.Database,
+		Frontend:  statErr == nil,
+		SDD:       hasConfig && cfg.SDD.Enabled,
+		Guided:    hasConfig && cfg.SDD.Enabled && cfg.SDD.Mode == "guided",
+	}
+	fs, err := fullstack.AgentFiles(o)
+	if err != nil {
+		return nil, false, project.Stack{}, err
+	}
+	out := make([]templates.GeneratedFile, 0, len(fs))
+	for _, f := range fs {
+		out = append(out, templates.GeneratedFile{Rel: f.Rel, Content: f.Content})
+	}
+	return out, detected, stack, nil
+}
+
+func renderLayered(root string) ([]templates.GeneratedFile, bool, project.Stack, error) {
+	gomod, err := os.ReadFile(filepath.Join(root, "go.mod"))
+	if err != nil {
+		return nil, false, project.Stack{}, errors.New("no go.mod here; run this from the root of a Layrgo project")
+	}
+	module := project.ModulePath(gomod)
+	if module == "" {
+		return nil, false, project.Stack{}, errors.New("go.mod declares no module")
+	}
+	stack, detected, err := project.LoadStack(root, gomod)
+	if err != nil {
+		return nil, false, project.Stack{}, err
+	}
+
+	// An SDD project keeps the SDD section of AGENTS.md.
+	cfg, hasConfig, err := project.LoadConfig(root)
+	if err != nil {
+		return nil, false, project.Stack{}, err
+	}
+	sddOn := hasConfig && cfg.SDD.Enabled
+	files, err := templates.AgentFiles(module, stack.Framework, stack.Database, stack.ORM, templates.AgentOptions{
+		SDD:    sddOn,
+		Guided: sddOn && cfg.SDD.Mode == "guided",
+	})
+	return files, detected, stack, err
 }
 
 func update(opts Options, f templates.GeneratedFile) (File, error) {

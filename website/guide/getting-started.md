@@ -25,7 +25,11 @@ layrgo init
 ```
 
 Layrgo will ask you some questions. If you're unsure, the suggested answers
-work. Two of them affect what this guide describes:
+work. The first asks whether your app has screens: the suggested answer,
+**React + Vite**, gives you a website and the server behind it. That one needs
+[Node.js](https://nodejs.org) and [pnpm](https://pnpm.io/installation)
+installed; Layrgo tells you if they're missing. Two other questions affect what
+this guide describes:
 
 - **Set up spec-driven development?** Answer Yes. This is what makes the agent
   stop and ask, and it's already the default.
