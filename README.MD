@@ -8,6 +8,7 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/samznd/layrgo.svg)](https://pkg.go.dev/github.com/samznd/layrgo)
 [![GitHub release](https://img.shields.io/github/v/release/samznd/layrgo.svg)](https://github.com/samznd/layrgo/releases)
 [![CI](https://github.com/samznd/layrgo/actions/workflows/ci.yml/badge.svg)](https://github.com/samznd/layrgo/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-samznd.github.io%2Flayrgo-0284C7)](https://samznd.github.io/layrgo/)
 
 <p align="center">
   <img src="docs/assets/layrgo-banner.png" width="600" alt="AI builds it. You press go. layrgo init scaffolds a layered Go API with rules for AI agents, then layrgo add feature order creates and wires an orders feature and runs gofmt, build, vet and tests. Next: agents stop for your approval at each step.">
@@ -20,6 +21,8 @@ Layrgo scaffolds a Go project that compiles and is wired from the first command:
 In our test, agents followed the project's layers **0 times in 5** without those rules and **5 times in 5** with them ([how we measured](#what-we-measured)).
 
 With spec-driven development, on by default, agents also stop for your approval at each step: the spec, the plan, then the code ([how it works](#spec-driven-development)).
+
+📖 **Documentation: [samznd.github.io/layrgo](https://samznd.github.io/layrgo/)**. It explains the workflow for people who don't write code, and has the full reference for developers: every command and flag, the generated files, `layrgo.yaml`, and recipes.
 
 ## Why Layrgo?
 
@@ -141,7 +144,9 @@ samples from one model and one stack, so treat them as a signal, not a benchmark
 
 `layrgo init` sets up spec-driven development (SDD) by default. Agents write a
 spec, a plan and a task list, and stop for a person's approval at each step
-before writing code:
+before writing code. The docs site has [the plain-language version](https://samznd.github.io/layrgo/guide/how-it-works)
+and [the developer reference](https://samznd.github.io/layrgo/developers/sdd-workflow) (statuses, tracks,
+file formats).
 
 ```
 request ──▶ spec.md ──[you approve]──▶ plan.md + tasks.md ──[you approve]──▶ code + tests ──▶ verification.md ──[you accept]──▶ done
@@ -263,6 +268,8 @@ hand the service a fake store without a database, as the generated
 
 ## Commands
 
+Every flag, example and exit code is in the [command reference](https://samznd.github.io/layrgo/developers/cli/init) on the docs site.
+
 ```bash
 layrgo init                  # interactive wizard
 layrgo init myapp --flags    # non-interactive scaffold
@@ -362,10 +369,11 @@ layrgo/
 │   ├── assets/          # README images
 │   ├── specs/           # Specs and plans for Layrgo itself
 │   └── sdd/             # SDD evaluation results
+├── website/             # The docs site (VitePress), published at samznd.github.io/layrgo
 ├── scripts/
 │   ├── hooks/           # Git hooks (install with install-hooks.sh)
 │   └── sdd-eval/        # Prepare, run and score agent evaluation scenarios
-└── .github/workflows/   # CI + release
+└── .github/workflows/   # CI, release, and the docs site deploy
 ```
 
 ## Development
@@ -380,8 +388,8 @@ make clean          # remove bin/
 ```
 
 Run `scripts/install-hooks.sh` once after cloning to install the repo's git
-hooks. Its `commit-msg` hook removes Cursor's co-author trailer from commit
-messages.
+hooks. Its `commit-msg` hook removes the Cursor and Claude co-author trailers
+from commit messages.
 
 `make test` also checks the skills (`go test ./skills/`). The sample project
 and the evaluation kit have their own commands:
@@ -391,6 +399,17 @@ cd examples/sdd-sample && make install && make check   # generated code, lint, t
 scripts/sdd-eval/selftest.sh                           # every scenario still prepares cleanly
 scripts/sdd-eval/prepare.sh cursor std-01-no-spec ~/sdd-runs/cursor/std-01/1
 ```
+
+The docs site lives in `website/` (VitePress, pnpm):
+
+```bash
+cd website && pnpm install
+pnpm dev      # http://localhost:5173/layrgo/
+pnpm build    # fails on broken internal links
+```
+
+Merging a change under `website/` to `master` publishes it to
+[samznd.github.io/layrgo](https://samznd.github.io/layrgo/) through the `docs` workflow.
 
 ## Releases
 
