@@ -1,18 +1,18 @@
 # Getting started
 
-You need two things on your computer:
+You'll need two things installed:
 
-- **Go**, the programming language Layrgo's projects are written in. Install it
-  from [go.dev/dl](https://go.dev/dl/).
-- **An AI coding assistant**: [Cursor](https://cursor.com),
+- **Go**, the programming language Layrgo projects are written in. You can get
+  it from [go.dev/dl](https://go.dev/dl/).
+- **An AI coding assistant**, such as [Cursor](https://cursor.com),
   [Claude Code](https://claude.com/claude-code) or Codex.
 
-If you have a developer on your team, they can do the first two steps for you
-in a few minutes.
+If someone on your team writes code, they can do steps 1 and 2 for you in a few
+minutes.
 
 ## 1. Install Layrgo
 
-Open a terminal (on a Mac: the Terminal app) and run:
+Open a terminal (on a Mac, that's the Terminal app) and run:
 
 ```bash
 go install github.com/samznd/layrgo/cmd/layrgo@latest
@@ -24,36 +24,37 @@ go install github.com/samznd/layrgo/cmd/layrgo@latest
 layrgo init
 ```
 
-Layrgo asks a few questions. If you're not sure, the suggested answers are
-fine. Two of them matter for this guide:
+Layrgo will ask you some questions. If you're unsure, the suggested answers
+work. Two of them affect what this guide describes:
 
-- **Set up spec-driven development?** Answer **Yes**. That's what makes the
-  agent stop and ask (it's the default).
-- **Are you a software developer?** Answer **No** to get
+- **Set up spec-driven development?** Answer Yes. This is what makes the agent
+  stop and ask, and it's already the default.
+- **Are you a software developer?** Answer No if you'd like
   [guided mode](./guided-mode).
 
-When it finishes, there's a new folder with your project's name.
+When it finishes, you'll have a new folder named after your project.
 
-## 3. Open it in your AI assistant
+## 3. Open the project in your assistant
 
-Open that folder in your assistant, for example with *File → Open Folder* in
-Cursor. The agent reads the project's instructions by itself.
+Open that folder in your AI assistant. In Cursor, that's *File → Open Folder*.
+The agent finds the project's instructions on its own.
 
-## 4. Ask for a feature
+## 4. Ask for something
 
-Describe what you want in your own words, for example:
+Describe what you want the way you'd tell a colleague, for example:
 
 > Let customers save a phone number on their account, so we can call them back.
 
-The agent will ask you a few questions, then show you the description to
-approve. From there, follow the [steps](./how-it-works#the-steps): approve the
-description, approve the plan, then accept the result.
+The agent will probably ask a few questions first, then show you its
+description of the feature. From there, follow [the steps](./how-it-works#the-steps):
+approve the description, approve the plan, and accept the result at the end.
 
 ## If something goes wrong
 
-- **The agent starts writing code without asking.** Tell it: *"Stop. Follow
-  the project's instructions: start with the sdd skill and wait for my
-  approval."* Then check [what works today](../what-works-today) for your
-  assistant.
-- **A command fails.** Copy the full message and ask your assistant, or a
-  developer, what it means.
+If the agent starts writing code without asking you first, tell it: *"Stop.
+Follow the project's instructions: start with the sdd skill and wait for my
+approval."* The page on [what works today](../what-works-today) lists which
+assistants have been tested.
+
+If a command fails, copy the whole message and ask your assistant, or a
+developer, what it means.

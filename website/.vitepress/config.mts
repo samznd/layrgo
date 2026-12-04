@@ -8,7 +8,7 @@ export default defineConfig({
   base,
   lang: 'en',
   title: 'Layrgo',
-  description: 'AI builds it. You press go. Spec-driven development for AI coding agents, explained for people who don\'t write code.',
+  description: 'Layrgo sets up software projects where the AI assistant asks before it builds. A guide for people who don\'t write code.',
   cleanUrls: true,
   lastUpdated: true,
 
@@ -50,11 +50,6 @@ export default defineConfig({
     editLink: {
       pattern: 'https://github.com/samznd/layrgo/edit/master/website/:path',
       text: 'Suggest a change to this page',
-    },
-
-    footer: {
-      message: 'MIT licensed',
-      copyright: 'Layrgo',
     },
 
     search: { provider: 'local' },

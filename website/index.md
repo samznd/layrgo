@@ -4,7 +4,7 @@ layout: home
 hero:
   name: AI builds it.
   text: You press go.
-  tagline: Layrgo sets up software projects so that AI coding assistants explain what they plan to build, and wait for your OK, before they build it.
+  tagline: Layrgo sets up a software project so that the AI assistant building it tells you what it's about to do, and waits for your OK first.
   image:
     light: /logo-light.svg
     dark: /logo-dark.svg
@@ -18,10 +18,10 @@ hero:
       link: /what-works-today
 
 features:
-  - title: It asks before it builds
-    details: The assistant writes down what it's going to build and how you'll check it. Nothing gets built until you say yes.
-  - title: You approve in plain words
-    details: If you don't write code, every approval comes as a short summary in everyday language, with risks spelled out.
-  - title: Every step leaves a record
-    details: The description, the plan and the proof that it works are saved with the project, so anyone can see what was agreed.
+  - title: Nothing gets built until you say yes
+    details: The assistant writes down what it plans to build and how you'll check it, then stops and waits for you.
+  - title: Plain words, if you want them
+    details: Not a developer? Every approval comes as a short summary in everyday language, and anything risky is pointed out.
+  - title: A record you can go back to
+    details: Each feature's description, plan and test results stay in the project, for you or whoever works on it next.
 ---

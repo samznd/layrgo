@@ -1,64 +1,62 @@
 # How it works
 
-Layrgo is a tool that creates a new software project. It also gives the AI
-assistant that works on the project, such as Cursor, Claude Code or Codex, a
-set of instructions to follow. This guide calls that assistant **the agent**.
+Layrgo creates new software projects. Along with the code, it leaves
+instructions for the AI assistant you build with, whether that's Cursor,
+Claude Code or Codex. This guide calls the assistant **the agent**.
 
-Those instructions change one thing about how the agent works: it doesn't jump
-straight to writing code. It goes through the same steps for every feature,
-and at three of them it stops and waits for you.
+The instructions slow the agent down in one particular way. Instead of going
+straight from your request to code, it works through the same steps for every
+feature, and three times along the way it stops until you reply.
 
 ## The steps
 
-1. <span class="agent">spec</span> The agent writes a short description of the
-   feature: what it does, who can use it, and a numbered list of things you'll
-   be able to check when it's done.
-2. <span class="you">approve</span> You read it and say yes, or ask for
-   changes. If something wasn't clear in your request, the agent asks you
-   instead of guessing.
-3. <span class="agent">plan</span> The agent writes how it will build the
-   feature, what information the app will store, any risks, and a list of
-   small tasks.
+1. <span class="agent">spec</span> The agent writes a short description of
+   the feature: what it does, who can use it, and a numbered list of things
+   you'll be able to check once it's finished.
+2. <span class="you">approve</span> You read it and either approve it or ask
+   for changes. If your request left something open, the agent asks you about
+   it rather than picking an answer itself.
+3. <span class="agent">plan</span> The agent works out how to build it: what
+   the app will store, what could go wrong, and a list of small tasks.
 4. <span class="you">approve</span> You approve the plan.
-5. <span class="agent">build</span> The agent builds the feature one task at a
-   time, with automated tests for each.
-6. <span class="agent">verify</span> The agent checks every item on the list
-   from step 1 and writes down the evidence: what passed, what didn't, and
-   what it couldn't check.
-7. <span class="you">accept</span> You accept the result, and the feature is
-   done.
+5. <span class="agent">build</span> The agent builds the tasks one at a time
+   and writes automated tests as it goes.
+6. <span class="agent">verify</span> The agent goes back to the list from step
+   1 and checks each item, noting what passed, what failed and anything it
+   couldn't check.
+7. <span class="you">accept</span> You look over the results. Once you accept
+   them, the feature is done.
 
-Blue steps are the agent's work. Amber steps are yours: nothing moves on until
-you take them.
+The blue steps are the agent's. The amber ones are yours, and the work waits
+for you at each of them.
 
-## Small fixes take a shorter path
+## Small fixes
 
-A small bug fix doesn't need a full plan. The agent writes a short note with
-the problem, the fix and how to check it, you approve it once, and it goes
-straight to building and checking. The agent says which path it's taking and
-why when it asks for your first approval, and you can ask for the other one.
+A small bug fix skips the full plan. The agent writes a short note saying what's
+wrong, how it will fix it and how to check the fix. You approve that once, and
+it goes on to fix and check. When it asks for that first approval, it tells you
+which route it's taking and why, and you can ask for the full one instead.
 
-## Where everything is saved
+## Where things are kept
 
-Each feature gets its own folder in the project, under `specs/features/`. It
-holds the description, the plan, the task list and the verification. Its
-status is written at the top of the description (for example *waiting for
-approval* or *done*), so you, the agent, or a developer who joins later can
-always see where things stand.
+Every feature gets a folder in the project, under `specs/features/`, holding its
+description, plan, task list and verification. The top of the description
+records where the feature stands, for example still waiting for your approval,
+or done. You, the agent, or a developer who joins later can open it and see.
 
-## What happens if the plan turns out wrong
+## When the plan turns out wrong
 
-Sometimes the agent finds out, while building, that the description can't
-work as written. For example, it relies on a login system the app doesn't
-have. The agent stops, explains the problem, proposes a change to the
-description, and waits for you to approve it again. It doesn't quietly build
-something different.
+Sometimes the agent discovers halfway through that the description can't work
+as written. Say it assumes a login system the app doesn't have. The agent
+stops at that point, explains what it found, suggests how to change the
+description, and waits for you to approve the new version. It won't build
+something different from what you agreed without asking.
 
-## Why the stops matter
+## What the stops caught in testing
 
-When we tested this, the problems were caught **at the stops**: in one
-feature, reviewing the plan found a weakness that would have let anyone find
-out which email addresses had accounts, before any code existed. Fixing it
-there took a sentence. After launch, it would have been a security problem.
+In our tests, the problems turned up during the reviews. Reviewing the plan for
+a sign-up feature showed that the app would have revealed which email addresses
+had accounts. It was fixed with one change to the plan, before any code was
+written.
 
 Next: [Guided mode](./guided-mode), if you don't write code yourself.

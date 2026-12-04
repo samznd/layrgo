@@ -81,8 +81,15 @@
   }
 }
 
-/* The tagline's second line, "You press go.", is amber: it's the person. */
+/*
+ * The tagline's second line, "You press go.", is amber: it's the person. On
+ * the light theme bright amber is too faint against white, so it uses the
+ * darker amber edge color (about 3.8:1, enough for headline-size text).
+ */
 .VPHero .text {
+  color: var(--layrgo-you-edge);
+}
+.dark .VPHero .text {
   color: var(--layrgo-you);
 }
 
@@ -125,3 +132,22 @@
 .vp-doc .status.next { background: rgba(255, 178, 36, 0.18); color: #8a5a00; }
 .dark .vp-doc .status.next { color: var(--layrgo-you); }
 .vp-doc .status.later { background: var(--vp-c-bg-soft); color: var(--vp-c-text-2); }
+
+/*
+ * The light/dark switch stays in the navbar at every width. VitePress hides it
+ * below 1280px and moves it into the "..." menu (tablet) or the hamburger
+ * screen (phone); those copies are hidden so there's always exactly one.
+ */
+.VPNavBar .VPNavBarAppearance {
+  display: flex !important;
+  align-items: center;
+}
+@media (max-width: 1279px) {
+  .VPNavBar .VPNavBarAppearance {
+    margin-right: 4px;
+  }
+  .VPNavBarExtra .item.appearance,
+  .VPNavScreen .VPNavScreenAppearance {
+    display: none !important;
+  }
+}
