@@ -1,0 +1,127 @@
+/*
+ * Layrgo brand on top of the VitePress default theme. Colors come from
+ * docs/assets/brand/README.md: blue is the machine (the "go" key), amber is
+ * you (every point where a person decides).
+ */
+:root {
+  --layrgo-key: #0284c7;
+  --layrgo-key-edge: #075985;
+  --layrgo-accent: #38bdf8;
+  --layrgo-you: #ffb224;
+  --layrgo-you-edge: #b3760a;
+  --layrgo-ink: #0b0e13;
+
+  --vp-c-brand-1: #0369a1;
+  --vp-c-brand-2: #0284c7;
+  --vp-c-brand-3: #0284c7;
+  --vp-c-brand-soft: rgba(2, 132, 199, 0.12);
+
+  --vp-font-family-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --vp-home-hero-name-color: var(--layrgo-ink);
+  --vp-button-brand-bg: var(--layrgo-key);
+  --vp-button-brand-hover-bg: var(--layrgo-key-edge);
+  --vp-button-brand-active-bg: var(--layrgo-key-edge);
+}
+
+.dark {
+  --vp-c-bg: #0b0e13;
+  --vp-c-bg-alt: #10151c;
+  --vp-c-bg-soft: #141a22;
+  --vp-c-text-1: #f0f3f6;
+  --vp-c-text-2: #9aa4af;
+
+  --vp-c-brand-1: #38bdf8;
+  --vp-c-brand-2: #0ea5e9;
+  --vp-c-brand-3: #0284c7;
+  --vp-c-brand-soft: rgba(56, 189, 248, 0.14);
+
+  --vp-home-hero-name-color: #f0f3f6;
+}
+
+/* Headings use the brand's mono face, as the logo and images do. */
+.vp-doc h1,
+.vp-doc h2,
+.VPHero .name,
+.VPHero .text {
+  font-family: var(--vp-font-family-mono);
+  letter-spacing: -0.02em;
+}
+
+/*
+ * The hero shows the full logo, a wide wordmark, so it needs the width of
+ * the image column rather than VitePress's square default.
+ */
+.VPHero .image-container {
+  width: 100%;
+  height: auto;
+  min-height: 160px;
+  transform: none;
+}
+.VPHero .image-bg {
+  display: none;
+}
+.VPHero .image-src {
+  position: static;
+  transform: none;
+  width: 100%;
+  max-width: 280px;
+  max-height: none;
+  margin: 32px auto 8px;
+}
+@media (min-width: 640px) {
+  .VPHero .image-src {
+    max-width: 340px;
+  }
+}
+@media (min-width: 960px) {
+  .VPHero .image-src {
+    max-width: 460px;
+    margin: 0 auto;
+  }
+}
+
+/* The tagline's second line, "You press go.", is amber: it's the person. */
+.VPHero .text {
+  color: var(--layrgo-you);
+}
+
+/*
+ * <span class="you">approve</span> marks a step a person takes, drawn as an
+ * amber key like the approval keys in the brand images.
+ */
+.vp-doc .you,
+.vp-doc .agent {
+  display: inline-block;
+  padding: 0.05em 0.55em 0.1em;
+  border-radius: 7px;
+  font-family: var(--vp-font-family-mono);
+  font-weight: 700;
+  font-size: 0.88em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.vp-doc .you {
+  background: var(--layrgo-you);
+  color: var(--layrgo-ink);
+  box-shadow: 0 3px 0 var(--layrgo-you-edge);
+}
+.vp-doc .agent {
+  background: var(--layrgo-key);
+  color: #ffffff;
+  box-shadow: 0 3px 0 var(--layrgo-key-edge);
+}
+
+/* Status labels on the "What works today" page. */
+.vp-doc .status {
+  display: inline-block;
+  padding: 0 0.5em;
+  border-radius: 6px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.85em;
+  font-weight: 700;
+}
+.vp-doc .status.done { background: rgba(2, 132, 199, 0.14); color: var(--vp-c-brand-1); }
+.vp-doc .status.next { background: rgba(255, 178, 36, 0.18); color: #8a5a00; }
+.dark .vp-doc .status.next { color: var(--layrgo-you); }
+.vp-doc .status.later { background: var(--vp-c-bg-soft); color: var(--vp-c-text-2); }
