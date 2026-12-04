@@ -11,7 +11,7 @@
 [![Docs](https://img.shields.io/badge/docs-samznd.github.io%2Flayrgo-0284C7)](https://samznd.github.io/layrgo/)
 
 <p align="center">
-  <img src="docs/assets/layrgo-banner.png" width="600" alt="AI builds it. You press go. layrgo init scaffolds a layered Go API with rules for AI agents, then layrgo add feature order creates and wires an orders feature and runs gofmt, build, vet and tests. Next: agents stop for your approval at each step.">
+  <img src="docs/assets/layrgo-banner.png" width="600" alt="Layrgo v1.7.0. AI builds it. You press go. layrgo init scaffolds a layered Go API and sets up spec-driven development (layrgo.yaml, specs, agent skills); after the spec and plan are approved, the agent runs layrgo add feature order, which wires the feature and passes gofmt, build, vet and tests. Next: full-stack with React + Vite and an OpenAPI contract.">
 </p>
 
 **AI builds it. You press go.**

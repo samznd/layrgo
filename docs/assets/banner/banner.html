@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=block" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0E13; --panel: #10151C; --text: #F0F3F6; --muted: #9AA4AF; --dim: #6B7682;
+    --line: #232A33; --key: #0284C7; --accent: #38BDF8; --you: #FFB224;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 1200px; background: var(--bg); }
+  body { font-family: "JetBrains Mono", monospace; color: var(--text); padding: 64px 64px 56px; display: flex; flex-direction: column; }
+  .top { color: var(--muted); font-size: 20px; font-weight: 500; }
+  .hero { margin-top: 36px; display: flex; justify-content: space-between; align-items: center; }
+  h1 { font-size: 72px; line-height: 1.1; font-weight: 800; letter-spacing: -0.035em; }
+  h1 .you { color: var(--you); }
+  .key { width: 196px; height: 196px; }
+  .lede { margin-top: 20px; font-size: 21px; line-height: 1.5; font-weight: 500; color: var(--muted); }
+  .term { margin-top: 36px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .bar { display: flex; justify-content: space-between; padding: 12px 26px; border-bottom: 1px solid var(--line); color: var(--dim); font-size: 16px; }
+  .body { padding: 18px 26px 20px; font-size: 18.5px; line-height: 1.78; font-variant-ligatures: none; }
+  .row { white-space: pre; }
+  .p { color: var(--you); }
+  .ok { color: var(--accent); }
+  .dim { color: var(--dim); }
+  .strong { font-weight: 700; }
+  .gap { height: 12px; }
+  .next { margin-top: auto; display: flex; align-items: center; gap: 16px; font-size: 19px; font-weight: 500; color: var(--muted); }
+  .cap { padding: 4px 12px 5px; border-radius: 8px; background: var(--key); box-shadow: 0 4px 0 #075985; color: #FFFFFF; font-weight: 800; font-size: 17px; }
+  .foot { margin-top: 30px; display: flex; justify-content: space-between; color: var(--muted); font-size: 18px; font-weight: 500; }
+</style>
+</head>
+<body>
+  <div class="top">v1.7.0, open-source Go CLI</div>
+
+  <div class="hero">
+    <h1>AI builds it.<br><span class="you">You press go.</span></h1>
+    <img class="key" src="../brand/layrgo-icon.svg" alt="">
+  </div>
+  <p class="lede">Layrgo scaffolds a layered Go project that compiles from the first command, with spec-driven development set up, so AI agents ask before they build.</p>
+
+  <div class="term">
+    <div class="bar"><span>zsh</span><span>~/projects</span></div>
+    <div class="body">
+      <div class="row"><span class="p">$</span> layrgo init shop --framework gin --database Postgres --no-orm</div>
+      <div class="row"><span class="ok">✓</span> Created AGENTS.md</div>
+      <div class="row"><span class="ok">✓</span> Created internal/message/service_test.go</div>
+      <div class="row dim">… cmd/main.go, handler, store, routes, Dockerfile, .env</div>
+      <div class="row"><span class="ok">✓</span> Created layrgo.yaml</div>
+      <div class="row"><span class="ok">✓</span> Created specs/constitution.md</div>
+      <div class="row dim">… .agents/skills: sdd, sdd-specify, sdd-plan, sdd-implement, sdd-verify, layrgo-api</div>
+      <div class="row"><span class="ok">✓</span> Created .claude/skills -&gt; ../.agents/skills</div>
+      <div class="row"><span class="ok">✓</span> <span class="strong">Project "shop" is ready (Gin + Postgres + database/sql)</span></div>
+      <div class="gap"></div>
+      <div class="row dim"># your agent, once you've approved the spec and plan</div>
+      <div class="row"><span class="p">$</span> layrgo add feature order --fields "customer:string,total:int,paid:bool"</div>
+      <div class="row"><span class="ok">✓</span> Wired order in cmd/main.go (store, Migrate, service, handler, routes)</div>
+      <div class="row"><span class="ok">✓</span> <span class="strong">gofmt, go build, go vet and go test passed</span></div>
+    </div>
+  </div>
+
+  <p class="next"><span class="cap">next</span>Full-stack: a React + Vite frontend and an OpenAPI contract.</p>
+
+  <div class="foot">
+    <span>github.com/samznd/layrgo</span>
+    <span>samznd.github.io/layrgo</span>
+  </div>
+</body>
+</html>
