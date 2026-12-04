@@ -25,9 +25,16 @@ var (
 	}
 )
 
+// AgentOptions are the project settings, beyond its stack, that change what
+// the agent files say.
+type AgentOptions struct {
+	SDD    bool // the project uses spec-driven development
+	Guided bool // SDD guided mode
+}
+
 // AgentsFile renders AGENTS.md: instructions for AI coding agents, specific to
 // the project's framework, database and ORM. An empty orm means "none".
-func AgentsFile(module, framework, database, orm string) (string, error) {
+func AgentsFile(module, framework, database, orm string, opts AgentOptions) (string, error) {
 	framework = strings.ToLower(framework)
 	database = strings.ToLower(database)
 	orm = strings.ToLower(orm)
@@ -57,14 +64,16 @@ func AgentsFile(module, framework, database, orm string) (string, error) {
 		DatabaseName:  dbName,
 		ORMName:       ormName,
 		RouterVar:     fw.routerVar,
+		SDD:           opts.SDD,
+		Guided:        opts.SDD && opts.Guided,
 	})
 }
 
 // AgentFiles renders every file that gives AI coding agents their
 // instructions: AGENTS.md and the files that point other tools to it. "init"
 // writes them and "update agents" rewrites them, so both always agree.
-func AgentFiles(module, framework, database, orm string) ([]GeneratedFile, error) {
-	agents, err := AgentsFile(module, framework, database, orm)
+func AgentFiles(module, framework, database, orm string, opts AgentOptions) ([]GeneratedFile, error) {
+	agents, err := AgentsFile(module, framework, database, orm, opts)
 	if err != nil {
 		return nil, err
 	}

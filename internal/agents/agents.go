@@ -71,7 +71,16 @@ func Update(opts Options) (*Result, error) {
 		return nil, err
 	}
 
-	files, err := templates.AgentFiles(module, stack.Framework, stack.Database, stack.ORM)
+	// An SDD project keeps the SDD section of AGENTS.md.
+	cfg, hasConfig, err := project.LoadConfig(opts.Root)
+	if err != nil {
+		return nil, err
+	}
+	sddOn := hasConfig && cfg.SDD.Enabled
+	files, err := templates.AgentFiles(module, stack.Framework, stack.Database, stack.ORM, templates.AgentOptions{
+		SDD:    sddOn,
+		Guided: sddOn && cfg.SDD.Mode == "guided",
+	})
 	if err != nil {
 		return nil, err
 	}

@@ -339,7 +339,7 @@ func TestAgentsFile_AllStacks(t *testing.T) {
 	for _, fw := range []string{"Fiber", "Gin", "Echo", "Chi", "Iris", "stdlib"} {
 		for _, db := range []string{"Postgres", "MySQL", "SQLite"} {
 			for _, orm := range []string{"none", "GORM", "XORM", "Ent", ""} {
-				content, err := templates.AgentsFile("myapp", fw, db, orm)
+				content, err := templates.AgentsFile("myapp", fw, db, orm, templates.AgentOptions{})
 				if err != nil {
 					t.Fatalf("%s/%s/%s: %v", fw, db, orm, err)
 				}
@@ -374,7 +374,7 @@ func TestAgentsFile_StackSpecificGuidance(t *testing.T) {
 		{"iris", "sqlite", "ent", []string{"app.Party(\"/api/v1/bookmarks\")", "Ent was selected", "ent new"}, nil},
 	}
 	for _, c := range cases {
-		content, err := templates.AgentsFile("myapp", c.fw, c.db, c.orm)
+		content, err := templates.AgentsFile("myapp", c.fw, c.db, c.orm, templates.AgentOptions{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -493,7 +493,7 @@ func TestDatabaseFile_PostgresDSNIsAnEscapedURL(t *testing.T) {
 func TestAgentsFile_FallbackAndUpdateNotes(t *testing.T) {
 	t.Parallel()
 
-	content, err := templates.AgentsFile("shop", "gin", "postgres", "none")
+	content, err := templates.AgentsFile("shop", "gin", "postgres", "none", templates.AgentOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -511,7 +511,7 @@ func TestAgentsFile_FallbackAndUpdateNotes(t *testing.T) {
 func TestAgentFiles_ListsEveryAgentFile(t *testing.T) {
 	t.Parallel()
 
-	files, err := templates.AgentFiles("shop", "gin", "postgres", "none")
+	files, err := templates.AgentFiles("shop", "gin", "postgres", "none", templates.AgentOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}

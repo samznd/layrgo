@@ -10,6 +10,7 @@ import (
 
 	"github.com/samznd/layrgo/internal/fileutil"
 	"github.com/samznd/layrgo/internal/project"
+	"github.com/samznd/layrgo/internal/sdd"
 	"github.com/samznd/layrgo/internal/templates"
 )
 
@@ -34,8 +35,24 @@ func WriteFiles(cfg Config) error {
 	if cfg.ORM == "" {
 		cfg.ORM = "none"
 	}
+	if cfg.Frontend == "" {
+		cfg.Frontend = "none"
+	}
+	if cfg.Repository == "" {
+		cfg.Repository = "monorepo"
+	}
+	if cfg.Architecture == "" {
+		cfg.Architecture = "layered"
+	}
 	if err := validateConfig(cfg); err != nil {
 		return err
+	}
+	var layrgoYAML project.Config
+	if cfg.SDD != nil {
+		layrgoYAML = projectConfig(cfg)
+		if err := layrgoYAML.Validate(); err != nil {
+			return err
+		}
 	}
 
 	for _, dir := range projectDirectories {
@@ -55,7 +72,10 @@ func WriteFiles(cfg Config) error {
 		return err
 	}
 
-	agentFiles, err := templates.AgentFiles(cfg.ProjectName, cfg.Framework, cfg.Database, cfg.ORM)
+	agentFiles, err := templates.AgentFiles(cfg.ProjectName, cfg.Framework, cfg.Database, cfg.ORM, templates.AgentOptions{
+		SDD:    cfg.SDD != nil,
+		Guided: cfg.SDD != nil && cfg.SDD.Mode == "guided",
+	})
 	if err != nil {
 		return err
 	}
@@ -72,7 +92,10 @@ func WriteFiles(cfg Config) error {
 		{".gitignore", gitignoreFile()},
 		{"Dockerfile", dockerfile()},
 		{"docker-compose.yml", dockerComposeFile(cfg.Database)},
-		{project.StackFile, project.NewStack(cfg.Framework, cfg.Database, cfg.ORM).Marshal()},
+	}
+	// An SDD project records its stack in layrgo.yaml instead.
+	if cfg.SDD == nil {
+		files = append(files, file{project.StackFile, project.NewStack(cfg.Framework, cfg.Database, cfg.ORM).Marshal()})
 	}
 	for _, f := range agentFiles {
 		files = append(files, file{filepath.FromSlash(f.Rel), f.Content})
@@ -86,13 +109,52 @@ func WriteFiles(cfg Config) error {
 		logCreated(f.rel)
 	}
 
-	return templates.WriteFeature(templates.FeatureConfig{
+	if err := templates.WriteFeature(templates.FeatureConfig{
 		ProjectPath:   cfg.ProjectPath,
 		ProjectName:   cfg.ProjectName,
 		Framework:     cfg.Framework,
 		ORM:           cfg.ORM,
 		OnFileCreated: logCreated,
+	}); err != nil {
+		return err
+	}
+
+	if cfg.SDD == nil {
+		return nil
+	}
+	return sdd.Write(sdd.Options{
+		Root:          cfg.ProjectPath,
+		Module:        cfg.ProjectName,
+		Config:        layrgoYAML,
+		OnFileCreated: logCreated,
 	})
+}
+
+// projectConfig builds layrgo.yaml's content from the scaffold settings.
+func projectConfig(cfg Config) project.Config {
+	stack := project.NewStack(cfg.Framework, cfg.Database, cfg.ORM)
+	mode := strings.ToLower(cfg.SDD.Mode)
+	if mode == "" {
+		mode = "standard"
+	}
+	agents := make([]string, 0, len(cfg.SDD.Agents))
+	for _, a := range cfg.SDD.Agents {
+		agents = append(agents, strings.ToLower(a))
+	}
+	return project.Config{
+		Version:    1,
+		Name:       cfg.ProjectName,
+		Frontend:   project.Frontend{Framework: strings.ToLower(cfg.Frontend)},
+		Repository: strings.ToLower(cfg.Repository),
+		Backend: project.Backend{
+			Architecture: strings.ToLower(cfg.Architecture),
+			Framework:    stack.Framework,
+			Database:     stack.Database,
+			ORM:          stack.ORM,
+		},
+		SDD:    project.SDD{Enabled: true, Mode: mode},
+		Agents: agents,
+	}
 }
 
 func validateConfig(cfg Config) error {
@@ -104,6 +166,16 @@ func validateConfig(cfg Config) error {
 	}
 	if err := checkFrameworkToolchain(cfg.Framework, runtime.Version()); err != nil {
 		return err
+	}
+	// Planned shapes fail here, with or without SDD, before anything is written.
+	for _, o := range []struct{ option, value string }{
+		{"frontend", cfg.Frontend},
+		{"repository", cfg.Repository},
+		{"architecture", cfg.Architecture},
+	} {
+		if err := project.CheckAvailable(o.option, strings.ToLower(o.value)); err != nil {
+			return err
+		}
 	}
 	return nil
 }
