@@ -27,10 +27,10 @@ agents: [codex, claude, cursor]  # codex | claude | cursor
 | Key | Values | Notes |
 |---|---|---|
 | `version` | `1` | The file format's version |
-| `name` | your project's name | Also its Go module path |
-| `frontend.framework` | `none`, `vite`, `nextjs` | Only `none` generates a project today |
+| `name` | your project's name | Also its Go module path (`<name>/backend` in a modular monolith) |
+| `frontend.framework` | `none`, `vite`, `nextjs` | `vite` needs the modular monolith; `nextjs` is planned |
 | `repository` | `monorepo`, `separate` | Only `monorepo` today |
-| `backend.architecture` | `layered`, `modular-monolith`, `microservices` | Only `layered` today |
+| `backend.architecture` | `layered`, `modular-monolith`, `microservices` | `microservices` is planned |
 | `backend.framework` | `fiber`, `gin`, `echo`, `chi`, `iris`, `stdlib` | |
 | `backend.database` | `postgres`, `mysql`, `sqlite` | |
 | `backend.orm` | `none`, `gorm`, `xorm`, `ent` | `none` means `database/sql` |

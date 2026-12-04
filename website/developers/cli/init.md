@@ -24,8 +24,8 @@ question.
 | `--sdd` | set up spec-driven development | `true` |
 | `--sdd-mode` | `standard`, `guided` | `standard` |
 | `--agents` | any of `codex`, `claude`, `cursor`, comma-separated | all three |
-| `--architecture` | `layered` | `layered` |
-| `--frontend` | `none` | `none` |
+| `--architecture` | `layered`, `modular-monolith` | `layered` |
+| `--frontend` | `none`, `vite` | `none` |
 | `--repo` | `monorepo` | `monorepo` |
 
 Values aren't case-sensitive: `--framework gin` and `--framework Gin` are the
@@ -35,6 +35,26 @@ and `--sdd-mode` or `--agents`.
 `stdlib` routes with `http.ServeMux` method patterns, so it needs Go 1.22 or
 newer; on an older toolchain `init` refuses it.
 
+### Full-stack and modular-monolith projects
+
+`--frontend vite` makes a [full-stack project](../full-stack): the API contract,
+a modular-monolith Go backend and a React + Vite frontend. It implies
+`--architecture modular-monolith`. `--architecture modular-monolith` on its own
+gives the same backend and contract without the frontend.
+
+```bash
+layrgo init shop --framework chi --database Postgres --frontend vite
+layrgo init shop --framework echo --database SQLite --architecture modular-monolith
+```
+
+These combinations are refused, before anything is written:
+
+| Combination | Why |
+|---|---|
+| `--frontend vite --architecture layered` | The frontend is generated from the API contract, and the layered layout has none |
+| `--framework fiber` with the modular monolith | Its code generator targets Fiber v2; Layrgo uses Fiber v3. Not available yet |
+| `--orm` with the modular monolith | Its modules use `database/sql`. Not available yet |
+
 ### Options that aren't available yet
 
 `--architecture`, `--frontend` and `--repo` also accept values from the
@@ -43,15 +63,13 @@ ships it:
 
 | Value | Ships in |
 |---|---|
-| `--architecture modular-monolith` | Phase 2 |
-| `--frontend vite` | Phase 2 |
 | `--frontend nextjs` | Phase 3 |
 | `--repo separate` | Phase 3 |
 | `--architecture microservices` | Phase 5 |
 
 ```text
 $ layrgo init shop --framework gin --database Postgres --no-orm --architecture microservices
-architecture "microservices" is not available yet: it is planned for Phase 5 of the full-stack roadmap. Use "layered" for now.
+architecture "microservices" is not available yet: it is planned for Phase 5 of the full-stack roadmap. Use "modular-monolith" or "layered" for now.
 ```
 
 ## The wizard
@@ -59,17 +77,20 @@ architecture "microservices" is not available yet: it is planned for Phase 5 of 
 Without arguments, `layrgo init` asks, in order:
 
 1. Project name
-2. Web framework
-3. Database
-4. Whether to use an ORM, and which
-5. Backend architecture: *Layered (recommended)*, *Modular monolith (coming in
-   Phase 2)*, *Microservices (coming in Phase 5)*. Picking one that isn't
-   available explains when it ships and asks again.
-6. Set up spec-driven development? (default yes)
-7. Are you a software developer? (No turns on guided mode)
-8. Which coding agents will work on this project? (all three selected)
+2. Frontend: *React + Vite (recommended)*, *None, API only*, *Next.js (coming
+   in Phase 3)*
+3. Backend architecture: *Layered (recommended)*, *Modular monolith*,
+   *Microservices (coming in Phase 5)*. Skipped with React + Vite, which needs
+   the modular monolith.
+4. Web framework (Fiber isn't offered for the modular monolith)
+5. Database
+6. Whether to use an ORM, and which. Layered only.
+7. Set up spec-driven development? (default yes)
+8. Are you a software developer? (No turns on guided mode)
+9. Which coding agents will work on this project? (all three selected)
 
-Questions 7 and 8 are skipped when you answer No to question 6.
+Picking an option that isn't available explains when it ships and asks again.
+Questions 8 and 9 are skipped when you answer No to question 7.
 
 ## Project names
 
@@ -84,7 +105,10 @@ characters.
 2. Refuses a folder that already has files in it, unless you pass `--force`.
 3. Writes the project files ([full list](../project-layout)).
 4. Runs `go mod init` and installs pinned versions of the dependencies for
-   your stack.
+   your stack. For a modular-monolith project this happens in `backend/`, and
+   `init` also generates the Go server from `api/openapi.yaml`. With the
+   frontend, it then runs `pnpm install`; if pnpm isn't installed, it says so
+   and every file is still written, so you can run `make install` later.
 
 If a step after the folder was created fails, `init` deletes the folder it
 created. A folder that existed before is never deleted.

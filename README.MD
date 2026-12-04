@@ -61,6 +61,21 @@ Then open the project in your AI coding tool and ask it to *"add an orders featu
 It reads `AGENTS.md` and builds the feature in the project's own shape, with a test.
 See [Works with AI coding agents](#works-with-ai-coding-agents).
 
+### Full stack: React + Vite and a Go API
+
+```bash
+layrgo init shop --framework chi --database Postgres --frontend vite
+
+cd shop
+make db      # PostgreSQL in docker compose (skip this with SQLite)
+make dev     # API on :3000, app on http://localhost:5173
+make check   # what CI runs: generated code, lint, tests, Cypress
+```
+
+You get an OpenAPI contract, a modular-monolith Go backend and a React +
+TypeScript frontend, with code for both sides generated from the contract.
+Needs Node and pnpm 8 for the frontend. See [Full-stack projects](#full-stack-projects).
+
 ### Dependency-free routing (`net/http`)
 
 `--framework stdlib` generates a project that routes on the standard library, using
@@ -85,11 +100,12 @@ idle timeouts, rather than `http.ListenAndServe`, which sets none.
 ```bash
 $ layrgo init
 ? What is your project name? mywebapp
+? Choose the frontend: None, API only
+? Choose the backend architecture: Layered (recommended)
 ? Choose your web framework: Gin
 ? Choose your database system: Postgres
 ? Would you like to use an ORM? Yes
 ? Choose your ORM framework: GORM
-? Choose the backend architecture: Layered (recommended)
 ? Set up spec-driven development? Yes
 ? Are you a software developer? Yes
 ? Which coding agents will work on this project? Codex, Claude Code, Cursor
@@ -102,8 +118,9 @@ Next steps:
   curl http://localhost:3000/api/v1/message
 ```
 
-The architecture question also lists **Modular monolith** and **Microservices**,
-each marked with the roadmap phase that ships it; picking one explains that and
+The first answer, **React + Vite (recommended)**, makes a full-stack project
+and skips the architecture and ORM questions. Next.js and microservices are
+listed with the roadmap phase that ships them; picking one explains that and
 asks again.
 
 ## Works with AI coding agents
@@ -167,7 +184,7 @@ What the project gets, on top of everything above:
 | `specs/constitution.md` | The project's rules, which plans and verifications are checked against |
 | `specs/architecture/overview.md` | The architecture, for this exact stack |
 | `specs/features/` | One folder per feature: `spec.md`, `plan.md`, `tasks.md`, `verification.md` |
-| `.agents/skills/` | The workflow skills (`sdd`, `sdd-specify`, `sdd-plan`, `sdd-implement`, `sdd-verify`) and `layrgo-api`, this stack's context |
+| `.agents/skills/` | The workflow skills (`sdd`, `sdd-specify`, `sdd-plan`, `sdd-implement`, `sdd-verify`) and the stack's context: `layrgo-api` for the layered API, `layrgo-backend` (and `layrgo-frontend` with Vite) for the modular monolith |
 | `.claude/skills` | A link to `.agents/skills`, so Claude Code finds them (with `claude` in `--agents`) |
 | `AGENTS.md` | Gains a short section: where the setup and rules are, start with the `sdd` skill, and the gate rule |
 
@@ -190,16 +207,43 @@ project ([Phase 0 results](docs/sdd/phase-0-results.md)):
 
 These are single runs from one tool, so treat them as a first signal.
 
-### Coming next: full-stack
+## Full-stack projects
 
-Layrgo is growing into a full-stack scaffolder: a Go backend, a React +
-TypeScript frontend, and an OpenAPI contract between them, with both sides
-generated from the contract. The options are already part of `layrgo.yaml` and
-the `init` flags; each one ships when it has its own templates and tests, and
-until then choosing it says which phase ships it.
-[`examples/sdd-sample/`](examples/sdd-sample/) is a hand-made project in that
-shape: Vite + React, a Go modular monolith, and `api/openapi.yaml` with both
-sides generated. The phases are in the [roadmap](#roadmap).
+Since v1.8.0, Layrgo makes two more shapes besides the layered API:
+
+| Shape | Flags | What you get |
+|---|---|---|
+| **Full stack** | `--frontend vite` | `api/openapi.yaml`, a modular-monolith Go backend in `backend/`, a React + Vite frontend in `frontend/`, one root `Makefile` |
+| **API, modular monolith** | `--architecture modular-monolith` | The same backend and contract, without the frontend |
+
+```
+shop/
+├── api/openapi.yaml          the contract: change it first, then `make generate`
+├── backend/                  Go module: cmd/server, internal/{api,app,modules,platform,archtest}
+├── frontend/                 Vite, React, TypeScript, TanStack Router and Query, RHF + Zod, Tailwind
+├── Makefile                  install, db, dev, generate, check-generated, lint, test, test-db, e2e, check
+├── docker-compose.yml        the database, and a throwaway one for tests (PostgreSQL, MySQL)
+├── .github/workflows/ci.yml  check-generated, lint, test
+└── layrgo.yaml, specs/, .agents/skills/, AGENTS.md   with SDD
+```
+
+Checks built in, which fail the generated project's own CI:
+
+- **Contract drift.** `make check-generated` regenerates the Go server and the
+  TypeScript client from `api/openapi.yaml` and fails if either changed.
+- **Module boundaries.** `internal/archtest` fails on a cross-module import or
+  SQL that names another module's tables.
+- **Auth stated.** A contract test fails if an endpoint doesn't declare `security`.
+- **No direct `fetch`.** ESLint fails if a component calls `fetch` instead of
+  the generated client.
+
+Both shapes support Gin, Echo, Chi, Iris and `stdlib` with PostgreSQL, MySQL or
+SQLite, through `database/sql`. Fiber (its code generator targets Fiber v2) and
+the ORMs aren't available for the modular monolith yet, and `init` says so
+before writing anything. `layrgo add feature` is for layered projects; in a
+modular monolith, agents follow the module walkthrough in the `layrgo-backend`
+skill. [`examples/sdd-sample/`](examples/sdd-sample/) is the hand-made project
+the templates came from.
 
 ## Installation
 
@@ -291,8 +335,8 @@ layrgo --help
 | `--sdd`       | Set up spec-driven development (default `true`); `--sdd=false` generates the project as before |
 | `--sdd-mode`  | `standard` (default) or `guided`, for people who aren't software developers |
 | `--agents`    | Coding agents to set up for: any of `codex`, `claude`, `cursor` (default all three) |
-| `--architecture` | `layered` (default). `modular-monolith` (Phase 2) and `microservices` (Phase 5) are planned |
-| `--frontend`  | `none` (default, API only). `vite` (Phase 2) and `nextjs` (Phase 3) are planned |
+| `--architecture` | `layered` (default) or `modular-monolith`. `microservices` (Phase 5) is planned |
+| `--frontend`  | `none` (default, API only) or `vite` (React + Vite; implies `modular-monolith`). `nextjs` (Phase 3) is planned |
 | `--repo`      | `monorepo` (default). `separate` (Phase 3) is planned |
 
 Choosing a planned option fails before anything is written, naming the phase
@@ -436,7 +480,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release notes.
 - [ ] Full-stack, spec-driven Layrgo ([plan](docs/specs/sdd-phase-0.md)), one phase at a time:
   - [x] Phase 0: SDD skills and a hand-made sample, tested on real agents (Cursor: 10/10 pilot scenarios and a full auth feature to done; Claude Code: skill discovery only; Codex not evaluated)
   - [x] Phase 1: `layrgo.yaml`, `specs/`, skills and agent files in today's API-only output; `--sdd=false` leaves it unchanged
-  - [ ] Phase 2: React + Vite frontend, monorepo, OpenAPI generation for both sides
+  - [x] Phase 2: React + Vite frontend, modular monolith, monorepo, OpenAPI generation for both sides
   - [ ] Phase 3: Next.js frontend; separate repositories with `make sync-contract`
   - [ ] Phase 4: `layrgo spec new`, `spec list`, `spec check`, `skills sync`
   - [ ] Phase 5: microservices

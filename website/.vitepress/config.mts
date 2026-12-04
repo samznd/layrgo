@@ -48,6 +48,7 @@ export default defineConfig({
           text: 'Reference',
           items: [
             { text: 'Project layout', link: '/developers/project-layout' },
+            { text: 'Full-stack projects', link: '/developers/full-stack' },
             { text: 'layrgo.yaml', link: '/developers/layrgo-yaml' },
             { text: 'The SDD workflow', link: '/developers/sdd-workflow' },
             { text: 'Skills and agents', link: '/developers/skills-and-agents' },

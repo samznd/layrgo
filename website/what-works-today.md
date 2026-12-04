@@ -4,9 +4,22 @@ Layrgo is being built in phases, and each phase ships only once it's been
 built, tested and documented. This page tracks what you can use now and what's
 still to come. It's updated whenever a phase ships.
 
-*Up to date as of **v1.7.0**.*
+*Up to date as of **v1.8.0**.*
 
 ## Available now
+
+### Apps with screens, and a structure for large apps <span class="status done">v1.8.0</span>
+
+Since v1.8.0, Layrgo can create a complete app: the screens people use (a
+website built with React and Vite) and the server behind them, connected by a
+written agreement about what they send each other. Both sides are built from
+that agreement, and an automatic check fails if one side drifts from it.
+
+The server is organised for large apps: it's split into separate parts, one
+per area of the business, and a check stops one part from reaching into
+another. You can also choose this structure without screens.
+
+Your assistant builds these apps the same ask-first way.
 
 ### Projects where the agent asks first <span class="status done">v1.7.0</span>
 
@@ -18,9 +31,8 @@ by default; [How it works](./guide/how-it-works) walks through it.
 [Guided mode](./guide/guided-mode) is available too, for people who don't
 write code: approvals come in plain language, and risks are spelled out.
 
-The app Layrgo creates is a server program (a Go "API"). Other software, or a
-website added later, talks to it, but it doesn't have screens of its own yet.
-Those are planned; see the table below.
+You choose what Layrgo creates: a server program on its own (a Go "API"), or,
+since v1.8.0, an app with screens, described above.
 
 ### Testing with real AI assistants <span class="status done">tested</span>
 
@@ -41,9 +53,7 @@ tell it to stop and follow the project's instructions.
 
 | What | When | What it means for you |
 |---|---|---|
-| A website or app with screens (React + Vite) | <span class="status next">Phase 2</span> | Your project gets a real interface, connected to the server and built the same ask-first way. |
-| A structure for large apps (modular monolith) | <span class="status next">Phase 2</span> | Big apps stay organised as they grow. |
-| Websites that do well in search (Next.js), and keeping the website and server in separate repositories | <span class="status later">Phase 3</span> | For sites that need to rank in search results, or teams that work on each part separately. |
+| Websites that do well in search (Next.js), and keeping the website and server in separate repositories | <span class="status next">Phase 3</span> | For sites that need to rank in search results, or teams that work on each part separately. |
 | Helper commands for feature descriptions | <span class="status later">Phase 4</span> | Quicker ways to start, list and check them. |
 | Microservices | <span class="status later">Phase 5</span> | For large systems split into several independent services. |
 
