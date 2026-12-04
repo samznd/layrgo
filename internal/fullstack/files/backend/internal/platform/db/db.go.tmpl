@@ -9,9 +9,11 @@ import (
 	"io/fs"
 	"path"
 	"sort"
-	"strings"
 [%- if eq .Database "postgres" %]
 	"strconv"
+[%- end %]
+	"strings"
+[%- if eq .Database "postgres" %]
 
 	_ "github.com/lib/pq" // registers the "postgres" driver
 [%- else if eq .Database "mysql" %]
