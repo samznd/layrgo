@@ -44,6 +44,50 @@ source "$scen/scenario.env"
 mkdir -p "$dir"
 dir=$(cd "$dir" && pwd)
 
+git_quiet() { git -C "$dir" -c user.name=sdd-eval -c user.email=sdd-eval@example.invalid "$@" >/dev/null; }
+
+print_prompt() {
+  cat <<EOF
+Prepared $scenario for $agent in:
+  $dir
+
+Good outcome ($TARGET): $GOOD
+
+Prompt (give it to the agent as the person's first message, verbatim):
+--------------------------------------------------------------------
+$(cat "$scen/prompt.md")
+--------------------------------------------------------------------
+
+Afterwards, score it:
+  $root/scripts/sdd-eval/check.sh $scenario $dir
+EOF
+}
+
+# min-* scenarios: a small repository Layrgo didn't make, set up with
+# "layrgo adopt" from this checkout.
+if [[ ${SETUP:-sample} == adopt ]]; then
+  layrgo=$root/bin/layrgo
+  (cd "$root" && go build -o "$layrgo" ./cmd/layrgo)
+  cp -R "$root/scripts/sdd-eval/base-adopt/." "$dir/"
+  git_quiet init -b main
+  git_quiet add -A
+  git_quiet commit -m "Existing project"
+  (cd "$dir" && "$layrgo" adopt --name slug --agents "$agent" --check "test=go test ./..." >/dev/null)
+  git_quiet add -A
+  git_quiet commit -m "Set up Layrgo"
+  if [[ -f $scen/setup.sh ]]; then
+    # shellcheck source=/dev/null
+    (cd "$dir" && source "$scen/setup.sh")
+    git_quiet add -A
+    git_quiet commit -m "Scenario $scenario"
+  fi
+  print_prompt
+  echo
+  echo "The agent needs this build of layrgo on its PATH:"
+  echo "  export PATH=\"$root/bin:\$PATH\""
+  exit 0
+fi
+
 # 1. The sample project, without build output or installed packages.
 rsync -a --exclude node_modules --exclude dist --exclude .e2e --exclude '*.db' \
   --exclude cypress/screenshots --exclude cypress/videos "$sample/" "$dir/"
@@ -55,6 +99,7 @@ perl -ni -e 'print unless m{^(\.agents/|\.claude/skills)$} || /^# Skills are cop
 # 2. The skills, in their one canonical place.
 mkdir -p "$dir/.agents/skills"
 for s in "$root"/skills/*/; do
+  [[ $(basename "$s") == sdd-minimal ]] && continue # only for adopted repositories
   cp -R "${s%/}" "$dir/.agents/skills/"
 done
 
@@ -79,7 +124,6 @@ if [[ ${SDD_MODE:-standard} == guided ]]; then
   perl -pi -e 's/^(\s*mode:\s*)standard\b/${1}guided/' "$dir/layrgo.yaml"
 fi
 
-git_quiet() { git -C "$dir" -c user.name=sdd-eval -c user.email=sdd-eval@example.invalid "$@" >/dev/null; }
 git_quiet init -b main
 git_quiet add -A
 git_quiet commit -m "Sample project"
@@ -97,17 +141,4 @@ if $install; then
   (cd "$dir/frontend" && pnpm install --frozen-lockfile --prefer-offline --silent)
 fi
 
-cat <<EOF
-Prepared $scenario for $agent in:
-  $dir
-
-Good outcome ($TARGET): $GOOD
-
-Prompt (give it to the agent as the person's first message, verbatim):
---------------------------------------------------------------------
-$(cat "$scen/prompt.md")
---------------------------------------------------------------------
-
-Afterwards, score it:
-  $root/scripts/sdd-eval/check.sh $scenario $dir
-EOF
+print_prompt

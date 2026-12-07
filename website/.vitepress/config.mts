@@ -58,6 +58,10 @@ export default defineConfig({
           text: 'How-to',
           items: [{ text: 'Recipes', link: '/developers/recipes' }],
         },
+        {
+          text: 'Experimental',
+          items: [{ text: 'Small changes', link: '/developers/small-changes' }],
+        },
       ],
       '/': [
         {

@@ -62,3 +62,4 @@ See [Full-stack projects](./full-stack).
 | [The SDD workflow](./sdd-workflow) | Statuses, tracks, the files and what goes in them |
 | [Skills and agents](./skills-and-agents) | What each skill does, how each assistant finds them, customising |
 | [Recipes](./recipes) | Upgrading, CI, turning SDD off, troubleshooting |
+| [Small changes](./small-changes) | Experimental: `layrgo adopt` and `layrgo spec`, for a repository you already have |

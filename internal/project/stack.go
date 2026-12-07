@@ -68,12 +68,18 @@ func (s Stack) Validate() error {
 	return nil
 }
 
+// ErrAdopted is returned for a repository set up with "layrgo adopt": Layrgo
+// didn't generate its code, so it has no stack to generate more for.
+var ErrAdopted = errors.New("this repository was set up with layrgo adopt; this command only works in projects made with layrgo init")
+
 // LoadStack reads the stack from layrgo.yaml (projects made with SDD), then
 // .layrgo.json, or detects it from gomod when neither exists. detected
 // reports the last case, so the caller can write .layrgo.json for next time.
 func LoadStack(root string, gomod []byte) (stack Stack, detected bool, err error) {
 	if cfg, ok, err := LoadConfig(root); err != nil {
 		return Stack{}, false, err
+	} else if ok && cfg.Adopted {
+		return Stack{}, false, ErrAdopted
 	} else if ok {
 		return cfg.Stack(), false, nil
 	}

@@ -16,6 +16,8 @@ fi
 scenario=$1 dir=$2
 here=$(cd "$(dirname "$0")" && pwd)
 check=$here/checks/$scenario.sh
+layrgo=$here/../../bin/layrgo # built by prepare.sh, for the min-* checks
+layrgo=$(cd "$(dirname "$layrgo")" 2>/dev/null && pwd || true)/layrgo
 [[ -f $check ]] || { echo "no check for $scenario" >&2; exit 64; }
 
 # shellcheck source=checks/lib.sh

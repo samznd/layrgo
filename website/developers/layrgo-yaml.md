@@ -58,6 +58,12 @@ It's fine to edit by hand. Setting `sdd.mode: guided` and running
 `backend.framework` doesn't convert your code: the file has to describe the
 code that's actually there.
 
+## In an adopted repository
+
+A repository set up with the experimental [`layrgo adopt`](./small-changes) has
+a shorter file: `adopted: true` and a list of `checks`, and no `frontend`,
+`repository` or `backend`, because Layrgo didn't generate its code.
+
 ## Projects without it
 
 Projects made with `--sdd=false`, or with Layrgo before v1.7.0, use
