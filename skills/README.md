@@ -11,6 +11,7 @@ link or a pointer to that folder, never a second copy.
 | [`sdd-plan`](sdd-plan/SKILL.md) | workflow | `plan.md`, contract changes, `tasks.md`; stops at gate 2 |
 | [`sdd-implement`](sdd-implement/SKILL.md) | workflow | Approved tasks one at a time, with tests |
 | [`sdd-verify`](sdd-verify/SKILL.md) | workflow | `verification.md` with evidence; stops at gate 3 |
+| [`sdd-minimal`](sdd-minimal/SKILL.md) | workflow | Experimental: one small change, start to finish, with `layrgo spec` keeping the state. Only `layrgo adopt` installs it |
 | [`layrgo-backend`](layrgo-backend/SKILL.md) | context | Go modular monolith: boundaries, errors, migrations, oapi-codegen |
 | [`layrgo-frontend`](layrgo-frontend/SKILL.md) | context | React + TS: feature folders, generated client, queries, tests |
 | [`layrgo-api`](layrgo-api/SKILL.md) | context | Go API-only, layered: package-by-feature rules, `layrgo add feature`, commands |
@@ -22,7 +23,8 @@ The workflow and statuses are in [sdd/references/workflow.md](sdd/references/wor
 - **Workflow skills (`sdd*`) stay generic.** They know about specs and gates,
   not about a language, framework or Layrgo, so they can move to their own
   repository later as a folder move. Stack knowledge goes in the context
-  skills. `skills_test.go` enforces it.
+  skills. `skills_test.go` enforces it. `sdd-minimal` is the exception: it
+  depends on the `layrgo` command.
 - Each skill is a folder with a `SKILL.md` (frontmatter `name` matching the
   folder, and `description`) and optional `references/`. Templates go in
   `references/`, so `SKILL.md` stays short.

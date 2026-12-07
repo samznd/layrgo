@@ -9,11 +9,15 @@ import (
 	"io/fs"
 )
 
-//go:embed sdd sdd-specify sdd-plan sdd-implement sdd-verify layrgo-api layrgo-backend layrgo-frontend
+//go:embed sdd sdd-specify sdd-plan sdd-implement sdd-verify sdd-minimal layrgo-api layrgo-backend layrgo-frontend
 var files embed.FS
 
 // Workflow lists the stack-neutral workflow skills every SDD project gets.
 var Workflow = []string{"sdd", "sdd-specify", "sdd-plan", "sdd-implement", "sdd-verify"}
+
+// Minimal is the skill for small changes whose state the CLI keeps. Only
+// repositories set up with layrgo adopt get it.
+const Minimal = "sdd-minimal"
 
 // Context skills: one per project shape.
 const (
