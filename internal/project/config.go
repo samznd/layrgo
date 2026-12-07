@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -38,7 +39,13 @@ var Planned = map[string]map[string]string{
 // ErrNotAvailable marks a choice that is planned but not shipped yet.
 var ErrNotAvailable = errors.New("not available yet")
 
+// ConfigVersion is the layrgo.yaml format this Layrgo reads and writes.
+const ConfigVersion = 1
+
 // Config is the content of layrgo.yaml. Values are lowercase.
+//
+// A repository set up with "layrgo adopt" has Adopted set and Checks filled,
+// and no frontend, repository or backend: Layrgo didn't generate its code.
 type Config struct {
 	Version    int      `yaml:"version"`
 	Name       string   `yaml:"name"`
@@ -47,7 +54,17 @@ type Config struct {
 	Backend    Backend  `yaml:"backend"`
 	SDD        SDD      `yaml:"sdd"`
 	Agents     []string `yaml:"agents,flow"`
+	Adopted    bool     `yaml:"adopted"`
+	Checks     []Check  `yaml:"checks"`
 }
+
+// Check is a command that proves a change works, e.g. the project's tests.
+type Check struct {
+	Name string `yaml:"name"`
+	Run  string `yaml:"run"`
+}
+
+var checkName = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 
 // Frontend is the frontend choice.
 type Frontend struct {
@@ -81,6 +98,9 @@ func (c Config) HasAgent(agent string) bool {
 // Validate reports values Layrgo does not know, then values it knows but does
 // not ship yet (wrapping ErrNotAvailable).
 func (c Config) Validate() error {
+	if c.Adopted {
+		return c.validateAdopted()
+	}
 	var bad []string
 	check := func(name, value string, allowed []string) {
 		if !slices.Contains(allowed, value) {
@@ -111,6 +131,47 @@ func (c Config) Validate() error {
 		return err
 	}
 	return CheckShape(c.Frontend.Framework, c.Backend.Architecture, c.Backend.Framework, c.Backend.ORM)
+}
+
+// validateAdopted checks the config of a repository set up with "layrgo
+// adopt".
+func (c Config) validateAdopted() error {
+	if c.SDD.Mode == "guided" {
+		return fmt.Errorf(`sdd.mode "guided" is %w in an adopted repository. Use "standard"`, ErrNotAvailable)
+	}
+	if !slices.Contains(SDDModes, c.SDD.Mode) {
+		return fmt.Errorf(`unsupported sdd.mode %q (allowed: standard)`, c.SDD.Mode)
+	}
+	for _, a := range c.Agents {
+		if !slices.Contains(Agents, a) {
+			return fmt.Errorf("unsupported agent %q (allowed: %s)", a, strings.Join(Agents, ", "))
+		}
+	}
+	if len(c.Checks) == 0 {
+		return errors.New("checks is empty; list at least one command that proves a change works")
+	}
+	seen := map[string]bool{}
+	for _, check := range c.Checks {
+		switch {
+		case !checkName.MatchString(check.Name):
+			return fmt.Errorf("check name %q must be lowercase letters, digits and single hyphens", check.Name)
+		case seen[check.Name]:
+			return fmt.Errorf("check %q is listed twice", check.Name)
+		case strings.TrimSpace(check.Run) == "":
+			return fmt.Errorf("check %q has no command to run", check.Name)
+		}
+		seen[check.Name] = true
+	}
+	return nil
+}
+
+// Check returns the named check.
+func (c Config) Check(name string) (Check, bool) {
+	i := slices.IndexFunc(c.Checks, func(k Check) bool { return k.Name == name })
+	if i < 0 {
+		return Check{}, false
+	}
+	return c.Checks[i], true
 }
 
 // CheckShape reports a combination of choices that doesn't generate a
@@ -159,6 +220,9 @@ func availableHint(option string) string {
 // Marshal renders layrgo.yaml, with a comment listing each choice's values.
 // ParseConfig reads it back; the two are kept in step by a round-trip test.
 func (c Config) Marshal() string {
+	if c.Adopted {
+		return c.marshalAdopted()
+	}
 	var b strings.Builder
 	// line writes "text" and, if given, a comment aligned with the others.
 	line := func(text string, choices []string) {
@@ -186,6 +250,21 @@ func (c Config) Marshal() string {
 	return b.String()
 }
 
+func (c Config) marshalAdopted() string {
+	var b strings.Builder
+	b.WriteString("# How Layrgo works in this repository. Skills and layrgo commands read this file.\n")
+	fmt.Fprintf(&b, "version: %d\n", c.Version)
+	b.WriteString("name: " + yamlScalar(c.Name) + "\n")
+	b.WriteString("adopted: true # an existing repository, set up with layrgo adopt\n")
+	fmt.Fprintf(&b, "sdd:\n  enabled: %t\n  mode: %s\n", c.SDD.Enabled, c.SDD.Mode)
+	b.WriteString("agents: [" + strings.Join(c.Agents, ", ") + "]\n")
+	b.WriteString("# The commands \"layrgo spec verify\" runs, from this folder.\nchecks:\n")
+	for _, check := range c.Checks {
+		fmt.Fprintf(&b, "  - name: %s\n    run: %s\n", yamlScalar(check.Name), yamlScalar(check.Run))
+	}
+	return b.String()
+}
+
 // yamlScalar quotes s when YAML would otherwise read it as something else.
 func yamlScalar(s string) string {
 	out, err := yaml.Marshal(s)
@@ -209,7 +288,7 @@ func ParseConfig(b []byte) (Config, error) {
 	lower(&c.Backend.Database)
 	lower(&c.Backend.ORM)
 	lower(&c.SDD.Mode)
-	if c.Backend.ORM == "" {
+	if c.Backend.ORM == "" && !c.Adopted {
 		c.Backend.ORM = "none"
 	}
 	for i := range c.Agents {
@@ -232,7 +311,15 @@ func LoadConfig(root string) (c Config, ok bool, err error) {
 	if err != nil {
 		return Config{}, false, err
 	}
-	if err := c.Stack().Validate(); err != nil {
+	if c.Version > ConfigVersion {
+		return Config{}, false, fmt.Errorf("%s has version %d, and this Layrgo reads version %d; upgrade Layrgo", ConfigFile, c.Version, ConfigVersion)
+	}
+	if c.Adopted {
+		err = c.Validate()
+	} else {
+		err = c.Stack().Validate()
+	}
+	if err != nil {
 		return Config{}, false, fmt.Errorf("%s: %w", ConfigFile, err)
 	}
 	return c, true, nil

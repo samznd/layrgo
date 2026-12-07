@@ -197,3 +197,45 @@ func ExampleConfig_Marshal() {
 	//   mode: standard                 # standard | guided
 	// agents: [codex, claude, cursor]  # codex | claude | cursor
 }
+
+func adoptedConfig() Config {
+	return Config{
+		Version: 1, Name: "app", Adopted: true,
+		SDD:    SDD{Enabled: true, Mode: "standard"},
+		Agents: []string{"claude"},
+		Checks: []Check{{Name: "test", Run: `go test ./... && echo "a: b" # c`}, {Name: "lint", Run: "yes"}},
+	}
+}
+
+func TestAdoptedConfig(t *testing.T) {
+	want := adoptedConfig()
+	root := t.TempDir()
+	write := func(c Config) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(root, ConfigFile), []byte(c.Marshal()), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(want)
+	if got, ok, err := LoadConfig(root); err != nil || !ok || !reflect.DeepEqual(got, want) {
+		t.Errorf("round trip\n got %+v, %v, %v\nwant %+v", got, ok, err, want)
+	}
+	if _, _, err := LoadStack(root, nil); !errors.Is(err, ErrAdopted) {
+		t.Errorf("LoadStack: err = %v, want ErrAdopted", err)
+	}
+
+	for wantErr, mutate := range map[string]func(*Config){
+		"checks is empty": func(c *Config) { c.Checks = nil },
+		"listed twice":    func(c *Config) { c.Checks[1].Name = "test" },
+		"no command":      func(c *Config) { c.Checks[0].Run = " " },
+		"guided":          func(c *Config) { c.SDD.Mode = "guided" },
+		"upgrade Layrgo":  func(c *Config) { c.Version = 2 },
+	} {
+		c := adoptedConfig()
+		mutate(&c)
+		write(c)
+		if _, _, err := LoadConfig(root); err == nil || !strings.Contains(err.Error(), wantErr) {
+			t.Errorf("err = %v, want %q", err, wantErr)
+		}
+	}
+}
