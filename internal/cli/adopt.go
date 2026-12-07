@@ -20,12 +20,12 @@ func AdoptCmd() *cobra.Command {
 	)
 	cmd := &cobra.Command{
 		Use:   "adopt",
-		Short: "Set up an existing repository for small, tracked changes (experimental)",
+		Short: "Set up an existing repository for tracked changes (experimental)",
 		Long: `Set up the Git repository in the current directory, in any language, so that
-coding agents record, verify and complete small changes with "layrgo spec".
+coding agents record, verify and complete their changes with "layrgo spec".
 
-It only adds files: layrgo.yaml, specs/constitution.md and the sdd-minimal
-skill. An existing AGENTS.md or CLAUDE.md gains a marked section at the end.
+It only adds files: layrgo.yaml, specs/constitution.md, and the sdd-minimal and
+sdd-standard skills. An existing AGENTS.md or CLAUDE.md gains a marked section at the end.
 Nothing that exists is overwritten, and running it again changes nothing.
 
 Experimental: the commands and file formats can still change.
@@ -88,6 +88,6 @@ func printAdoptResult(out io.Writer, res *adopt.Result) {
 		}
 	}
 	if !res.DryRun && res.Changed() {
-		fmt.Fprintln(out, "\nNext: review and commit these files, then ask your coding agent for a small fix.")
+		fmt.Fprintln(out, "\nNext: review and commit these files, then ask your coding agent for a fix or a feature.")
 	}
 }

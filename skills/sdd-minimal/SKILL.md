@@ -21,16 +21,16 @@ layrgo spec status          # everything
 layrgo spec status <id>     # one piece of work, with its next step
 ```
 
-If the request matches work that isn't completed, read its `spec.md` and carry
-on from its **next step**. Don't redo what's already recorded. Otherwise it's
-new work.
+If the request matches work that isn't completed or cancelled, read its
+`spec.md` and carry on from its **next step**. Don't redo what's already
+recorded. If that work is `standard` (it has a `plan.md` and units), use the
+`sdd-standard` skill. Otherwise it's new work.
 
 ## 2. Is it small enough?
 
 Use this skill only when the change is contained: one behaviour, a few files,
 one sitting. If it needs a new screen, a design decision or several separate
-steps, say so and ask the person how they want to handle it. This workflow
-doesn't cover larger work yet.
+steps, use the `sdd-standard` skill.
 
 Then read `specs/constitution.md` and the code involved. If the request leaves
 open something a product owner would decide, ask; don't invent a rule.
@@ -85,7 +85,11 @@ no unrelated clean-up.
   the work until a person approves.
 - **The record turns out wrong:** correct `spec.md` and tell the person. If the
   work has risks, the changed spec needs a new approval.
-- **It's bigger than it looked:** stop and say so.
+- **It's bigger than it looked:** stop and say so. If the person agrees, cancel
+  it with `layrgo spec cancel <id> --reason "<why>"` and record it again with
+  the `sdd-standard` skill.
+- **The person doesn't want it any more:** once they've said so, cancel it the
+  same way. That leaves the code alone; ask what to do with it.
 
 ## 5. Verify and complete
 

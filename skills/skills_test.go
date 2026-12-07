@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -120,10 +121,11 @@ func TestLinksResolve(t *testing.T) {
 
 // TestWorkflowSkillsAreGeneric keeps stack names out of the sdd* skills, so
 // they can be reused outside this project and split into their own repository
-// as a folder move. sdd-minimal is the exception: it runs layrgo commands.
+// as a folder move. The Adopted skills are the exception: they run layrgo
+// commands.
 func TestWorkflowSkillsAreGeneric(t *testing.T) {
 	for _, dir := range skillDirs(t) {
-		if dir == Minimal || dir != "sdd" && !strings.HasPrefix(dir, "sdd-") {
+		if slices.Contains(Adopted, dir) || dir != "sdd" && !strings.HasPrefix(dir, "sdd-") {
 			continue
 		}
 		err := filepath.WalkDir(dir, func(path string, d os.DirEntry, err error) error {
