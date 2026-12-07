@@ -51,10 +51,9 @@ tell it to stop and follow the project's instructions.
 
 ## Still to come
 
-The plan changed in December 2026. Layrgo is growing from setting up projects
-into helping with the whole life of a project: deciding what to build, building
-it, checking it and looking after it. There are no dates yet, and the order can
-change.
+Layrgo is growing from setting up projects into helping with the whole life of
+a project: deciding what to build, building it, checking it and looking after
+it. There are no dates yet, and the order can change.
 
 | Step | What it means for you |
 |---|---|
@@ -64,13 +63,3 @@ change.
 | **New projects, and search-friendly websites** | The new way of working in the projects Layrgo creates, and websites that do well in search (Next.js). |
 | **Releasing and looking after your app** | Help getting ready to release, and a plain-language handbook of what your app does. |
 | **A direct connection for assistants** | Assistants can use Layrgo as a built-in tool (MCP). |
-
-### Put off for now
-
-Two things this page used to promise have no date any more:
-
-- keeping the website and server in separate repositories;
-- microservices, for large systems split into several independent services.
-
-`layrgo init` still knows about these and Next.js. If you choose one, it tells
-you it isn't available yet, and nothing gets half-built.
