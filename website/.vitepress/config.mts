@@ -60,7 +60,10 @@ export default defineConfig({
         },
         {
           text: 'Experimental',
-          items: [{ text: 'Small changes', link: '/developers/small-changes' }],
+          items: [
+            { text: 'Small changes', link: '/developers/small-changes' },
+            { text: 'Larger work', link: '/developers/larger-work' },
+          ],
         },
       ],
       '/': [

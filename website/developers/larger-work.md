@@ -1,0 +1,98 @@
+# Larger work in an existing repository
+
+::: warning Experimental, and not in a release yet
+The commands and file formats can still change. To try it, build Layrgo from
+source.
+:::
+
+Some work is too big for [one small change](./small-changes): it needs a design
+decision, or several steps that build on each other. For that, `layrgo spec` has
+a **standard** depth. Your agent writes a plan, you approve it, and the work is
+done one **unit** at a time, in the right order.
+
+Set the repository up with [`layrgo adopt`](./small-changes#set-up-a-repository)
+first. Your agent then uses the `sdd-standard` skill for this kind of work.
+
+## From request to done
+
+```bash
+layrgo spec new note-tags --depth standard \
+  --problem "Notes can't be grouped" \
+  --fix "Notes have tags, and the list can be filtered by one" \
+  --ac "A note saved with tags has them when it's read again" \
+  --ac "Filtering by a tag returns only the notes that have it"
+# the agent writes specs/features/001-note-tags/plan.md
+layrgo spec approve 1 --by "Ana"
+
+layrgo spec start 1 U1
+# the agent changes the code, adds tests, and commits
+layrgo spec verify 1 U1
+layrgo spec complete 1 U1
+# the same for U2, and then for the whole
+layrgo spec complete 1
+```
+
+`layrgo spec status 1` shows every unit and the next step, so a new session can
+pick the work up halfway.
+
+## The plan
+
+`plan.md` is for you to read and for Layrgo to enforce. Its **Units** section
+has a fixed format:
+
+```markdown
+## Units
+
+### U1: Store tags with a note
+
+- Criteria: AC-1
+- Checks: test
+
+### U2: Filter the list by tag
+
+- Criteria: AC-1, AC-2
+- Depends on: U1
+```
+
+| Field | Meaning |
+|---|---|
+| `Criteria` | Required: the acceptance criteria in `spec.md` that the unit works towards. Every criterion needs at least one unit |
+| `Depends on` | Units that must be completed first. Default: none |
+| `Checks` | Names of checks in `layrgo.yaml`. Default: all of them |
+
+A plan can't be approved if a dependency is missing or circular, or if it leaves
+a criterion out.
+
+## Approval
+
+This work always needs your approval before any code, with or without
+[risks](./small-changes#when-you-re-asked-to-approve). One approval covers the
+spec, the plan and the risks as they are then. If any of them changes, nothing
+more can be started or completed until you approve again.
+
+Approving a changed plan keeps completed units, unless their criteria,
+dependencies or listed checks changed. Those are reopened.
+
+## What the rules guarantee
+
+- A unit starts only after the units it depends on are completed.
+- One unit is active at a time.
+- A unit completes only when its checks passed on committed code.
+- The whole work completes only when every unit is completed, and every check
+  passed on the **final** code. A result from before a later change doesn't
+  count.
+
+As with small changes, passing checks don't prove that a criterion is met.
+That's still for you to review.
+
+## When something goes wrong
+
+| Situation | Command |
+|---|---|
+| A new risk turns up | `layrgo spec start 1 --risk logins` stops the work until it's approved. Then start the same unit again |
+| A completed unit isn't right | `layrgo spec reopen 1 U1 --reason "Misses empty tags"`. Units started on top of it go back too |
+| You don't want the work any more | `layrgo spec cancel 1 --reason "Not needed"`. This is final, and leaves the code alone |
+| A crash left the work locked | `layrgo spec unlock 1`. It refuses while the lock is less than 10 seconds old, because another command may be using it |
+
+`cancel` and `unlock` work for small changes too. Completed work can't be
+reopened: record further changes as new work.

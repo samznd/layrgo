@@ -63,3 +63,4 @@ See [Full-stack projects](./full-stack).
 | [Skills and agents](./skills-and-agents) | What each skill does, how each assistant finds them, customising |
 | [Recipes](./recipes) | Upgrading, CI, turning SDD off, troubleshooting |
 | [Small changes](./small-changes) | Experimental: `layrgo adopt` and `layrgo spec`, for a repository you already have |
+| [Larger work](./larger-work) | Experimental: the same for work in several dependent steps, with a plan you approve |
