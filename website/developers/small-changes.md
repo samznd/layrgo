@@ -1,0 +1,125 @@
+# Small changes in an existing repository
+
+::: warning Experimental, and not in a release yet
+This is the first step of a new workflow. The commands and file formats can
+still change. To try it, build Layrgo from source.
+:::
+
+`layrgo adopt` sets up a Git repository you already have, in any language.
+After that, your coding agent records each small change before making it, and
+`layrgo spec` keeps track of where it stands, runs your checks, and only lets
+it be completed when they pass on committed code.
+
+It covers **small, contained changes**. It isn't available in projects made
+with `layrgo init`, which have [their own workflow](./sdd-workflow).
+
+## Set up a repository
+
+From the repository's root, say which commands prove that a change works:
+
+```bash
+layrgo adopt --check "lint=npm run lint" --check "test=npm test" --dry-run
+layrgo adopt --check "lint=npm run lint" --check "test=npm test"
+```
+
+| Path | What happens |
+|---|---|
+| `layrgo.yaml` | Created, with your checks. Edit it to change them |
+| `specs/constitution.md` | Created, unless you have one. Your team's rules go here |
+| `.agents/skills/sdd-minimal/` | Created: the skill that agents follow |
+| `AGENTS.md` | Created, or a marked section is added at the end |
+| `CLAUDE.md`, `.claude/skills/sdd-minimal` | Only with the `claude` agent. `CLAUDE.md` is created or gains the same section, unless it already imports `AGENTS.md` |
+
+Nothing you have is overwritten, and running it again changes nothing more.
+Other flags are `--name`, `--agents` and `--json`.
+
+## From request to done
+
+Ask your agent for a fix as usual. These are the commands it runs:
+
+```bash
+layrgo spec new fix-note-order \
+  --problem "The oldest note comes first" \
+  --fix "Sort by creation time, newest first" \
+  --ac "Listing notes returns the newest one first"
+layrgo spec start 1
+# the agent changes the code, adds a test, and commits
+layrgo spec verify 1
+layrgo spec complete 1
+```
+
+`layrgo spec status` shows where everything stands and the next step. It reads
+only the files, so a new session, or another agent, can pick the work up.
+
+## When you're asked to approve
+
+Most small changes don't stop for approval. These do, before any code is
+written:
+
+| Risk | The change touches |
+|---|---|
+| `logins` | sign-in, passwords, sessions or permissions |
+| `payments` | payments or financial data |
+| `personal-data` | personal data, contact details included |
+| `data-change` | deleting, moving or converting existing data |
+| `api-contract` | an API or file format others rely on |
+| `dependency` | a new or upgraded dependency or outside service |
+
+The agent decides which risks apply, so check that when it tells you what it
+recorded. An approval covers the spec as it is then; changing the spec or
+finding another risk needs a new one.
+
+```bash
+layrgo spec approve 1 --by "Ana"
+layrgo spec approve 1 --by "Ana" --reject --reason "Ask support first"
+```
+
+This is a record, not proof: Layrgo can't tell who typed the command. Where
+proof matters, use your Git host's pull request reviews.
+
+## What counts as verified
+
+`verify` runs the commands in `layrgo.yaml` and records the result and the
+commit. Their output is shown, but not saved, because it could contain secrets.
+`complete` refuses when a check:
+
+- failed, couldn't run, or never ran;
+- ran with uncommitted changes, which makes its result provisional;
+- is out of date, because the code, the spec or its command changed.
+
+Passing checks don't prove that a criterion is met. Whether a test really
+covers it is still for you to review.
+
+## The files
+
+Each change has a folder, such as `specs/features/001-fix-note-order/`:
+
+- **`spec.md`**: the problem, the fix, and the acceptance criteria. You can
+  edit it.
+- **`state.yaml`**: status, risks, approvals, check results and history. Only
+  `layrgo spec` should change it. Commit it with your code.
+
+| Status | Meaning |
+|---|---|
+| `draft` | Waiting for an approval |
+| `ready` | Can be started |
+| `active` | Being worked on |
+| `blocked` | Was active, and now needs an approval |
+| `completed` | Done. Further changes are a new piece of work |
+
+## In scripts and CI
+
+`layrgo spec check` finds state files that are broken or contradict their spec,
+such as work marked completed without a passing check. It can't detect a
+carefully forged file.
+
+Every `spec` command takes `--json`. The ones that change existing work also
+take `--revision`, which refuses if the state has changed since you read it.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Done |
+| 1 | Invalid input, or files that can't be used |
+| 2 | Something else changed the state first; look again, then retry |
+| 3 | The workflow's rules don't allow it now |
+| 4 | A check didn't pass (`verify`), or problems were found (`check`) |

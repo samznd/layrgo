@@ -3,6 +3,22 @@
 All notable changes to this project are documented here.
 This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.PATCH`).
 
+## Unreleased
+
+### Added
+- **Experimental: small changes in a repository you already have.**
+  `layrgo adopt` sets up any Git repository without overwriting anything, and
+  `layrgo spec` (`new`, `status`, `approve`, `start`, `verify`, `complete`,
+  `check`) keeps each change's state in `specs/features/<id>/state.yaml`. Work
+  with a recorded risk needs an approval before it starts, and completing needs
+  every check to have passed on committed code. The commands and file formats
+  can still change.
+- The `sdd-minimal` skill, installed only by `layrgo adopt`.
+
+### Changed
+- A `layrgo.yaml` with a newer format version is refused with a message to
+  upgrade Layrgo. What `layrgo init` generates is unchanged.
+
 ## v1.8.0 — 2026-12-04
 
 ### Added
