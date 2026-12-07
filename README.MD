@@ -499,5 +499,6 @@ MIT — see [LICENSE](LICENSE).
 
 ## Acknowledgments
 
+- [AI-DLC](https://github.com/awslabs/aidlc-workflows) from AWS Labs, whose ideas shaped Layrgo's development lifecycle. Layrgo is an independent project, not affiliated with or endorsed by AWS.
 - [Standard Go Project Layout](https://github.com/golang-standards/project-layout)
 - [Cobra](https://github.com/spf13/cobra) · [Survey](https://github.com/AlecAivazis/survey)
