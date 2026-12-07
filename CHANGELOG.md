@@ -14,13 +14,9 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
   every check to have passed on committed code. The commands and file formats
   can still change.
 - The `sdd-minimal` skill, installed only by `layrgo adopt`.
-
-### Changed
-- A `layrgo.yaml` with a newer format version is refused with a message to
-  upgrade Layrgo. What `layrgo init` generates is unchanged.
-- `layrgo init` no longer names roadmap phases for options that aren't
-  available. Next.js is planned; separate repositories and microservices are
-  deferred. None of them has a date.
+- Clearer messages: a `layrgo.yaml` from a newer Layrgo asks you to upgrade, and
+  `layrgo init` says which options aren't available yet. The projects it
+  generates are the same as in v1.8.0.
 
 ## v1.8.0 — 2026-12-04
 
