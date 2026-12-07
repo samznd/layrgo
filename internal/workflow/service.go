@@ -45,21 +45,31 @@ func Open(root string) (*Service, error) {
 // NewOptions describe a new piece of work.
 type NewOptions struct {
 	Name     string // short-name, for the id
+	Depth    string // defaults to minimal
 	Title    string // defaults to the name in words
 	Problem  string
 	Fix      string
 	Criteria []string
 	Risks    []string
-	Checks   []string // defaults to every check in layrgo.yaml
+	Checks   []string // Minimal only; defaults to every check in layrgo.yaml
 }
 
 var validName = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 
-// New records a piece of work. Without risks it's ready to start; with any, it
-// waits for an approval.
+// New records a piece of work. Minimal work without risks is ready to start;
+// anything else waits for an approval.
 func (s *Service) New(o NewOptions) (*Report, error) {
 	for _, p := range []*string{&o.Title, &o.Problem, &o.Fix} {
 		*p = strings.TrimSpace(*p)
+	}
+	if o.Depth == "" {
+		o.Depth = DepthMinimal
+	}
+	if !slices.Contains(Depths, o.Depth) {
+		return nil, invalid("unknown depth %q (allowed: %s)", o.Depth, strings.Join(Depths, ", "))
+	}
+	if o.Depth == DepthStandard && len(o.Checks) > 0 {
+		return nil, invalid("%s work lists the checks for each unit in %s; leave out --check", o.Depth, planFile)
 	}
 	if !validName.MatchString(o.Name) || len(o.Name) > 60 {
 		return nil, invalid("name %q must be lowercase words joined by hyphens, like fix-note-order", o.Name)
@@ -88,9 +98,7 @@ func (s *Service) New(o NewOptions) (*Report, error) {
 		return nil, err
 	}
 	if len(o.Checks) == 0 {
-		for _, c := range s.cfg.Checks {
-			o.Checks = append(o.Checks, c.Name)
-		}
+		o.Checks = s.configChecks()
 	}
 	for _, c := range o.Checks {
 		if _, ok := s.cfg.Check(c); !ok {
@@ -115,17 +123,23 @@ func (s *Service) New(o NewOptions) (*Report, error) {
 	}
 
 	status := Ready
-	if len(risks) > 0 {
+	if len(risks) > 0 || o.Depth == DepthStandard {
 		status = Draft
 	}
 	st := &State{
-		Version: StateVersion, ID: id, Revision: 1, Depth: DepthMinimal, Status: status, Risks: risks,
+		Version: StateVersion, ID: id, Revision: 1, Depth: o.Depth, Status: status, Risks: risks,
 		Units: []Unit{{
 			ID: "U1", Title: o.Title, Status: unitStatus[status],
 			DependsOn: []string{}, Criteria: sp.criteria, Checks: o.Checks,
 		}},
 		Approvals: []Approval{}, Evidence: []Evidence{},
 		History: []Event{{At: s.now(), By: s.repo.User(), To: status, Reason: "created"}},
+	}
+	if o.Depth == DepthStandard {
+		st.Units = []Unit{} // they come from the plan
+		if sp.plan, err = s.loadPlan(id, sp); err != nil {
+			return nil, err
+		}
 	}
 	if err := st.validate(); err != nil {
 		return nil, invalid("%v", err)
@@ -134,6 +148,16 @@ func (s *Service) New(o NewOptions) (*Report, error) {
 		return nil, err
 	}
 	return s.report(st, sp)
+}
+
+// configChecks lists the names of the checks in layrgo.yaml, sorted.
+func (s *Service) configChecks() []string {
+	var out []string
+	for _, c := range s.cfg.Checks {
+		out = append(out, c.Name)
+	}
+	slices.Sort(out)
+	return out
 }
 
 // checkRisks adds the new risks to the known ones, in a fixed order.
@@ -166,11 +190,13 @@ func (s *Service) open(ref string, revision int) (*State, spec, error) {
 	if revision != 0 && revision != st.Revision {
 		return nil, spec{}, stale("%s is at revision %d, not %d; look at it again before changing it", id, st.Revision, revision)
 	}
-	if st.Status == Completed {
-		return nil, spec{}, refuse("%s is completed; record further changes as new work", id)
+	if st.Status.final() {
+		return nil, spec{}, refuse("%s is %s; record further changes as new work", id, st.Status)
 	}
-	// Minimal depth has one unit, so it covers whatever the spec asks for.
-	st.Units[0].Criteria = sp.criteria
+	if st.Depth == DepthMinimal {
+		// Its one unit covers whatever the spec asks for.
+		st.Units[0].Criteria = sp.criteria
+	}
 	return st, sp, nil
 }
 
@@ -182,7 +208,8 @@ type ApproveOptions struct {
 	Reason   string
 }
 
-// Approve records a person's decision on the spec as it is now.
+// Approve records a person's decision on the spec, and for Standard work the
+// plan, as they are now.
 func (s *Service) Approve(ref string, o ApproveOptions) (*Report, error) {
 	o.By, o.Reason = strings.TrimSpace(o.By), strings.TrimSpace(o.Reason)
 	if o.By == "" {
@@ -196,13 +223,24 @@ func (s *Service) Approve(ref string, o ApproveOptions) (*Report, error) {
 		return nil, err
 	}
 
-	decision := Approved
+	decision, gate := Approved, "spec"
 	if o.Reject {
 		decision = Rejected
 	}
+	if st.Depth == DepthStandard {
+		gate = "plan"
+		if !o.Reject {
+			if sp.plan.err != nil {
+				return nil, refuse("%s can't be approved, because of its %s: %v", st.ID, planFile, sp.plan.err)
+			}
+			if err := st.takePlan(sp.plan, s.configChecks(), o.By, s.now()); err != nil {
+				return nil, err
+			}
+		}
+	}
 	st.Approvals = append(st.Approvals, Approval{
-		Gate: "spec", Decision: decision, By: o.By, At: s.now(), Reason: o.Reason,
-		Risks: append([]string{}, st.Risks...), SpecHash: sp.hash,
+		Gate: gate, Decision: decision, By: o.By, At: s.now(), Reason: o.Reason,
+		Risks: append([]string{}, st.Risks...), SpecHash: sp.hash, PlanHash: sp.plan.hash,
 	})
 
 	to := st.Status
@@ -215,7 +253,13 @@ func (s *Service) Approve(ref string, o ApproveOptions) (*Report, error) {
 		to = Blocked
 	}
 	if to != st.Status {
-		if err := st.move(to, o.By, "spec "+decision, s.now()); err != nil {
+		if err := st.move(to, o.By, gate+" "+decision, s.now()); err != nil {
+			return nil, err
+		}
+	}
+	// With every unit completed there's none to start; only finishing is left.
+	if st.Depth == DepthStandard && st.Status == Ready && len(st.openUnits()) == 0 {
+		if err := st.move(Active, o.By, "every unit is completed", s.now()); err != nil {
 			return nil, err
 		}
 	}
@@ -225,9 +269,9 @@ func (s *Service) Approve(ref string, o ApproveOptions) (*Report, error) {
 	return s.report(st, sp)
 }
 
-// Start begins work. Any risks given are recorded first; a risk found while
+// Start begins work, on one unit if it's Standard. Any risks given are recorded first; a risk found while
 // the work is active stops it until it's approved.
-func (s *Service) Start(ref string, revision int, newRisks []string) (*Report, error) {
+func (s *Service) Start(ref, unit string, revision int, newRisks []string) (*Report, error) {
 	st, sp, err := s.open(ref, revision)
 	if err != nil {
 		return nil, err
@@ -257,14 +301,26 @@ func (s *Service) Start(ref string, revision int, newRisks []string) (*Report, e
 		return nil, refuse("recorded the risk on %s. It needs an approval before work goes on", st.ID)
 	}
 
-	if st.Status == Active {
+	if unit != "" {
+		if err := needsUnits(st); err != nil {
+			return nil, err
+		}
+	}
+	if st.Depth == DepthMinimal && st.Status == Active {
 		return nil, refuse("work on %s has already started", st.ID)
 	}
-	if ok, why := st.approval(sp.hash); !ok {
+	if ok, why := st.approval(sp); !ok {
 		return nil, refuse("%s needs an approval before work starts: %s", st.ID, why)
 	}
-	if err := st.move(Active, by, "work started", s.now()); err != nil {
-		return nil, err
+	if st.Depth == DepthStandard {
+		if err := s.startUnit(st, unit, by); err != nil {
+			return nil, err
+		}
+	}
+	if st.Status != Active {
+		if err := st.move(Active, by, "work started", s.now()); err != nil {
+			return nil, err
+		}
 	}
 	if err := s.save(st); err != nil {
 		return nil, err
@@ -272,9 +328,59 @@ func (s *Service) Start(ref string, revision int, newRisks []string) (*Report, e
 	return s.report(st, sp)
 }
 
-// Verify runs the unit's checks and records how each went. The report comes
-// back even when a check fails.
-func (s *Service) Verify(ref string, revision int, output io.Writer) (*Report, error) {
+func (s *Service) startUnit(st *State, id, by string) error {
+	if id == "" {
+		if can := st.eligible(); len(can) > 0 {
+			return invalid("say which unit to start; %s can be", strings.Join(can, ", "))
+		}
+		return refuse("%s has no unit to start now", st.ID)
+	}
+	u, err := st.unit(id)
+	if err != nil {
+		return err
+	}
+	if a := st.activeUnit(); a != nil && a.ID != u.ID {
+		return refuse("%s is active; complete it before starting %s", a.ID, u.ID)
+	}
+	switch {
+	case u.Status == Completed:
+		return refuse("%s is completed; to change it, run \"layrgo spec reopen %s --reason ...\"", u.ID, target(st.ID, u.ID))
+	case u.Status == Active && st.Status == Active:
+		return refuse("work on %s has already started", u.ID)
+	case u.Status == Active:
+		return nil // it was stopped, and goes on
+	}
+	if waits := st.waitsFor(*u); len(waits) > 0 {
+		return refuse("%s can't start yet: it depends on %s", u.ID, strings.Join(waits, ", "))
+	}
+	return st.moveUnit(u, Active, by, "work started", s.now())
+}
+
+// scope returns the checks that verify and complete are about: a unit's, or
+// the whole feature's.
+func (s *Service) scope(st *State, unit string) (*Unit, []string, error) {
+	if unit == "" {
+		if open := st.openUnits(); st.Depth == DepthStandard && len(open) > 0 {
+			return nil, nil, refuse("%s still has units to complete: %s. Name the unit you mean, or complete them first", st.ID, strings.Join(open, ", "))
+		}
+		return nil, st.allChecks(), nil
+	}
+	if err := needsUnits(st); err != nil {
+		return nil, nil, err
+	}
+	u, err := st.unit(unit)
+	if err != nil {
+		return nil, nil, err
+	}
+	if u.Status != Active {
+		return nil, nil, refuse("%s is %s; only an active unit can be verified or completed", u.ID, u.Status)
+	}
+	return u, u.Checks, nil
+}
+
+// Verify runs the checks of a unit, or of the whole feature, and records how
+// each went. The report comes back even when a check fails.
+func (s *Service) Verify(ref, unit string, revision int, output io.Writer) (*Report, error) {
 	st, sp, err := s.open(ref, revision)
 	if err != nil {
 		return nil, err
@@ -282,15 +388,21 @@ func (s *Service) Verify(ref string, revision int, output io.Writer) (*Report, e
 	if st.Status != Active {
 		return nil, refuse("%s is %s; only active work can be verified", st.ID, st.Status)
 	}
-	unit := st.Units[0]
-	for _, name := range unit.Checks {
+	_, checks, err := s.scope(st, unit)
+	if err != nil {
+		return nil, err
+	}
+	if st.Depth == DepthMinimal {
+		unit = st.Units[0].ID
+	}
+	for _, name := range checks {
 		if _, ok := s.cfg.Check(name); !ok {
 			return nil, invalid("%s needs the check %q, which isn't in %s", st.ID, name, project.ConfigFile)
 		}
 	}
 
 	allPassed := true
-	for _, name := range unit.Checks {
+	for _, name := range checks {
 		check, _ := s.cfg.Check(name)
 		head, cleanBefore, err := s.snapshot()
 		if err != nil {
@@ -304,7 +416,7 @@ func (s *Service) Verify(ref string, revision int, output io.Writer) (*Report, e
 		}
 		allPassed = allPassed && result == Passed
 		st.Evidence = append(st.Evidence, Evidence{
-			Unit: unit.ID, Check: name, Command: check.Run, Result: result, Commit: head,
+			Unit: unit, Check: name, Command: check.Run, Result: result, Commit: head,
 			// A check that changes files or commits didn't test one fixed version.
 			Clean:    cleanBefore && cleanAfter && head == headAfter,
 			SpecHash: sp.hash, At: s.now(),
@@ -333,8 +445,9 @@ func (s *Service) snapshot() (head string, clean bool, err error) {
 	return head, len(dirty) == 0, err
 }
 
-// Complete finishes the work, if every check passed on the code as it is now.
-func (s *Service) Complete(ref string, revision int) (*Report, error) {
+// Complete finishes a unit, or the whole feature, if every check it needs
+// passed on the code as it is now.
+func (s *Service) Complete(ref, unit string, revision int) (*Report, error) {
 	st, sp, err := s.open(ref, revision)
 	if err != nil {
 		return nil, err
@@ -342,26 +455,36 @@ func (s *Service) Complete(ref string, revision int) (*Report, error) {
 	if st.Status != Active {
 		return nil, refuse("%s is %s; only active work can be completed", st.ID, st.Status)
 	}
-	if ok, why := st.approval(sp.hash); !ok {
+	if ok, why := st.approval(sp); !ok {
 		return nil, refuse("%s needs an approval before it can be completed: %s", st.ID, why)
 	}
+	u, _, err := s.scope(st, unit)
+	if err != nil {
+		return nil, err
+	}
+	what := target(st.ID, unit)
 	dirty, err := s.repo.Dirty()
 	if err != nil {
 		return nil, err
 	}
 	if len(dirty) > 0 {
-		return nil, refuse("there are uncommitted changes (%s); commit them, then run \"layrgo spec verify %s\"", list(dirty), st.ID)
+		return nil, refuse("there are uncommitted changes (%s); commit them, then run \"layrgo spec verify %s\"", list(dirty), what)
 	}
-	checks, err := s.checkReports(st, sp)
+	checks, err := s.checkReports(st, u, sp)
 	if err != nil {
 		return nil, err
 	}
 	for _, c := range checks {
 		if c.State != Passed {
-			return nil, refuse("%s can't be completed: the check %q %s", st.ID, c.Name, c.Why)
+			return nil, refuse("%s can't be completed: the check %q %s", what, c.Name, c.Why)
 		}
 	}
-	if err := st.move(Completed, s.repo.User(), "every check passed", s.now()); err != nil {
+	if u != nil {
+		err = st.moveUnit(u, Completed, s.repo.User(), "every check passed", s.now())
+	} else {
+		err = st.move(Completed, s.repo.User(), "every check passed", s.now())
+	}
+	if err != nil {
 		return nil, err
 	}
 	if err := s.save(st); err != nil {

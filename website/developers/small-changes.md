@@ -10,8 +10,9 @@ After that, your coding agent records each small change before making it, and
 `layrgo spec` keeps track of where it stands, runs your checks, and only lets
 it be completed when they pass on committed code.
 
-It covers **small, contained changes**. It isn't available in projects made
-with `layrgo init`, which have [their own workflow](./sdd-workflow).
+This page is about **small, contained changes**. For features and other work in
+several steps, see [Larger work](./larger-work). Neither is available in projects
+made with `layrgo init`, which have [their own workflow](./sdd-workflow).
 
 ## Set up a repository
 
@@ -26,9 +27,9 @@ layrgo adopt --check "lint=npm run lint" --check "test=npm test"
 |---|---|
 | `layrgo.yaml` | Created, with your checks. Edit it to change them |
 | `specs/constitution.md` | Created, unless you have one. Your team's rules go here |
-| `.agents/skills/sdd-minimal/` | Created: the skill that agents follow |
+| `.agents/skills/` | Created: the skills that agents follow, `sdd-minimal` for small changes and `sdd-standard` for larger work |
 | `AGENTS.md` | Created, or a marked section is added at the end |
-| `CLAUDE.md`, `.claude/skills/sdd-minimal` | Only with the `claude` agent. `CLAUDE.md` is created or gains the same section, unless it already imports `AGENTS.md` |
+| `CLAUDE.md`, `.claude/skills/` | Only with the `claude` agent. `CLAUDE.md` is created or gains the same section, unless it already imports `AGENTS.md`. The skills are linked |
 
 Nothing you have is overwritten, and running it again changes nothing more.
 Other flags are `--name`, `--agents` and `--json`.
@@ -106,6 +107,10 @@ Each change has a folder, such as `specs/features/001-fix-note-order/`:
 | `active` | Being worked on |
 | `blocked` | Was active, and now needs an approval |
 | `completed` | Done. Further changes are a new piece of work |
+| `cancelled` | Ended without being finished, with the reason in its history |
+
+To end work you don't want any more, run
+`layrgo spec cancel 1 --reason "Not needed"`. It leaves the code alone.
 
 ## In scripts and CI
 

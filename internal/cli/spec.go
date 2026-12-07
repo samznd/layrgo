@@ -18,15 +18,22 @@ var exitCodes = map[workflow.Kind]int{
 	workflow.KindChecks:  4,
 }
 
-// SpecCmd groups the commands that keep the state of small changes.
+// SpecCmd groups the commands that keep the state of tracked work.
 func SpecCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "spec",
-		Short: "Record, verify and complete small changes (experimental)",
-		Long: `Keep track of small changes in a repository set up with "layrgo adopt". Each
-one has a folder in specs/features/ with its spec.md and its state.yaml.
+		Short: "Record, verify and complete changes (experimental)",
+		Long: `Keep track of changes in a repository set up with "layrgo adopt". Each one has a
+folder in specs/features/ with its spec.md and its state.yaml.
 
+A small change (minimal depth):
   new → (approve, when there's a risk) → start → verify → complete
+
+Larger work (standard depth) has a plan.md that splits it into units:
+  new --depth standard → write plan.md → approve
+  → start, verify and complete each unit → verify and complete the whole
+
+When something goes wrong: cancel, reopen and unlock.
 
 Exit codes:
   0  done
@@ -38,7 +45,7 @@ Exit codes:
 Experimental: the commands and file formats can still change.`,
 	}
 	cmd.AddCommand(specNewCmd(), specStatusCmd(), specApproveCmd(), specStartCmd(),
-		specVerifyCmd(), specCompleteCmd(), specCheckCmd())
+		specVerifyCmd(), specCompleteCmd(), specCancelCmd(), specReopenCmd(), specUnlockCmd(), specCheckCmd())
 	return cmd
 }
 
@@ -75,18 +82,19 @@ func specNewCmd() *cobra.Command {
 	var o workflow.NewOptions
 	cmd := &cobra.Command{
 		Use:   "new <short-name>",
-		Short: "Record a small change, before its code is written",
+		Short: "Record a change, before its code is written",
 		Example: `  layrgo spec new fix-note-order --problem "Oldest note comes first" \
     --fix "Sort newest first" --ac "Listing notes returns the newest one first"`,
 		Args: cobra.ExactArgs(1),
 	}
 	f := cmd.Flags()
+	f.StringVar(&o.Depth, "depth", workflow.DepthMinimal, "minimal for a small change, standard for work in several units")
 	f.StringVar(&o.Title, "title", "", "a one-line title (default: the name, in words)")
 	f.StringVar(&o.Problem, "problem", "", "what's wrong or missing today")
 	f.StringVar(&o.Fix, "fix", "", "what will change")
 	f.StringArrayVar(&o.Criteria, "ac", nil, "an acceptance criterion (repeatable)")
 	f.StringSliceVar(&o.Risks, "risk", nil, "a risk that needs approval: "+strings.Join(workflow.Risks, ", "))
-	f.StringSliceVar(&o.Checks, "check", nil, "a check from layrgo.yaml that must pass (default: all of them)")
+	f.StringSliceVar(&o.Checks, "check", nil, "a check from layrgo.yaml that must pass (default: all of them; minimal depth only)")
 	return specCommand(cmd, func(_ *cobra.Command, args []string, s *workflow.Service) (any, error) {
 		o.Name = args[0]
 		return orNil(s.New(o))
@@ -111,9 +119,12 @@ func specApproveCmd() *cobra.Command {
 	var o workflow.ApproveOptions
 	cmd := &cobra.Command{
 		Use:   "approve <id>",
-		Short: "Record a person's decision on the spec as it is now",
-		Long: `Record a person's decision on the spec as it is now, and on its risks. Changing
-the spec or adding a risk afterwards needs a new approval.
+		Short: "Record a person's decision on the spec and plan as they are now",
+		Long: `Record a person's decision on the spec as it is now, on its risks, and on the
+plan if it's standard work. Changing any of them afterwards needs a new approval.
+
+Approving a plan makes its units the ones to work on. A completed unit stays
+completed, unless its criteria, dependencies or checks changed.
 
 This is a record, not proof: Layrgo can't tell who typed the command. Where
 proof matters, use your Git host's pull request reviews.`,
@@ -135,49 +146,111 @@ func specStartCmd() *cobra.Command {
 		risks    []string
 	)
 	cmd := &cobra.Command{
-		Use:   "start <id>",
+		Use:   "start <id> [unit]",
 		Short: "Start the work, or record a risk found on the way",
-		Long: `Start the work. Work with risks needs an approval first.
+		Long: `Start the work. Work with risks needs an approval first. Standard work always
+does, and starts one unit at a time, after the units it depends on.
 
 With --risk, record a risk found on the way instead. That stops the work until
 it's approved, so the command ends with exit code 3.`,
-		Args: cobra.ExactArgs(1),
+		Args: cobra.RangeArgs(1, 2),
 	}
 	cmd.Flags().StringSliceVar(&risks, "risk", nil, "a newly found risk: "+strings.Join(workflow.Risks, ", "))
 	revisionFlag(cmd, &revision)
 	return specCommand(cmd, func(_ *cobra.Command, args []string, s *workflow.Service) (any, error) {
-		return orNil(s.Start(args[0], revision, risks))
+		return orNil(s.Start(args[0], unitArg(args), revision, risks))
 	})
 }
 
 func specVerifyCmd() *cobra.Command {
 	var revision int
 	cmd := &cobra.Command{
-		Use:   "verify <id>",
+		Use:   "verify <id> [unit]",
 		Short: "Run the work's checks and record the results",
 		Long: `Run the work's checks, the commands in layrgo.yaml, and record how each went and
 on which commit. Their output is shown but not saved. With uncommitted changes
-the results are provisional: they don't count for completing.`,
-		Args: cobra.ExactArgs(1),
+the results are provisional: they don't count for completing.
+
+In standard work, name the active unit. Without one, it runs every check the
+whole work needs, once all units are completed.`,
+		Args: cobra.RangeArgs(1, 2),
 	}
 	revisionFlag(cmd, &revision)
 	return specCommand(cmd, func(cmd *cobra.Command, args []string, s *workflow.Service) (any, error) {
 		// On stderr, so --json output stays clean.
-		return orNil(s.Verify(args[0], revision, cmd.ErrOrStderr()))
+		return orNil(s.Verify(args[0], unitArg(args), revision, cmd.ErrOrStderr()))
 	})
 }
 
 func specCompleteCmd() *cobra.Command {
 	var revision int
 	cmd := &cobra.Command{
-		Use:   "complete <id>",
-		Short: "Complete the work, if every check passed on the committed code",
-		Args:  cobra.ExactArgs(1),
+		Use:   "complete <id> [unit]",
+		Short: "Complete the work or a unit, if every check passed on the committed code",
+		Args:  cobra.RangeArgs(1, 2),
 	}
 	revisionFlag(cmd, &revision)
 	return specCommand(cmd, func(_ *cobra.Command, args []string, s *workflow.Service) (any, error) {
-		return orNil(s.Complete(args[0], revision))
+		return orNil(s.Complete(args[0], unitArg(args), revision))
 	})
+}
+
+func specCancelCmd() *cobra.Command {
+	var (
+		revision int
+		reason   string
+	)
+	cmd := &cobra.Command{
+		Use:   "cancel <id>",
+		Short: "End work that won't be finished",
+		Long: `End work that won't be finished, and record why. This is final: to take it up
+again, record new work. The code stays as it is; undo it with Git if you need to.`,
+		Args: cobra.ExactArgs(1),
+	}
+	cmd.Flags().StringVar(&reason, "reason", "", "why (required)")
+	revisionFlag(cmd, &revision)
+	return specCommand(cmd, func(_ *cobra.Command, args []string, s *workflow.Service) (any, error) {
+		return orNil(s.Cancel(args[0], revision, reason))
+	})
+}
+
+func specReopenCmd() *cobra.Command {
+	var (
+		revision int
+		reason   string
+	)
+	cmd := &cobra.Command{
+		Use:   "reopen <id> <unit>",
+		Short: "Take back a unit's completion, while its work isn't completed",
+		Long: `Take back a unit's completion, when it turns out not to be right. Units that
+were started or completed on top of it go back too. The whole work must not be
+completed or cancelled.`,
+		Args: cobra.ExactArgs(2),
+	}
+	cmd.Flags().StringVar(&reason, "reason", "", "why (required)")
+	revisionFlag(cmd, &revision)
+	return specCommand(cmd, func(_ *cobra.Command, args []string, s *workflow.Service) (any, error) {
+		return orNil(s.Reopen(args[0], args[1], revision, reason))
+	})
+}
+
+func specUnlockCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "unlock <id>",
+		Short: "Remove a lock that a crashed command left behind",
+		Args:  cobra.ExactArgs(1),
+	}
+	return specCommand(cmd, func(_ *cobra.Command, args []string, s *workflow.Service) (any, error) {
+		return orNil(s.Unlock(args[0]))
+	})
+}
+
+// unitArg returns the optional unit after the id.
+func unitArg(args []string) string {
+	if len(args) > 1 {
+		return args[1]
+	}
+	return ""
 }
 
 func specCheckCmd() *cobra.Command {
@@ -259,12 +332,23 @@ func printReport(out io.Writer, r *workflow.Report) {
 	if len(r.Risks) > 0 {
 		fmt.Fprintf(out, "  Risks:   %s\n", strings.Join(r.Risks, ", "))
 	}
-	for _, c := range r.Checks {
-		line := strings.ReplaceAll(c.State, "_", " ")
-		if c.Commit != "" {
-			line += " at " + c.Commit[:min(7, len(c.Commit))]
+	if r.Plan != "" {
+		fmt.Fprintf(out, "  Plan:    %s\n", r.Plan)
+	}
+	unitsOpen := false
+	for _, u := range r.Units {
+		line := string(u.Status)
+		if len(u.DependsOn) > 0 {
+			line += ", after " + strings.Join(u.DependsOn, ", ")
 		}
-		fmt.Fprintf(out, "  Check:   %s: %s\n", c.Name, line)
+		fmt.Fprintf(out, "  Unit:    %s %s (%s)\n", u.ID, u.Title, line)
+		if u.Status == workflow.Active {
+			printChecks(out, u.Checks)
+		}
+		unitsOpen = unitsOpen || u.Status != workflow.Completed
+	}
+	if !unitsOpen { // until then, the whole work can't be verified
+		printChecks(out, r.Checks)
 	}
 	next := r.Next.Action
 	if r.Next.Who == "person" {
@@ -273,5 +357,15 @@ func printReport(out io.Writer, r *workflow.Report) {
 	fmt.Fprintf(out, "  Next:    %s: %s\n", next, r.Next.Why)
 	if r.Next.Command != "" {
 		fmt.Fprintf(out, "           %s\n", r.Next.Command)
+	}
+}
+
+func printChecks(out io.Writer, checks []workflow.CheckReport) {
+	for _, c := range checks {
+		line := strings.ReplaceAll(c.State, "_", " ")
+		if c.Commit != "" {
+			line += " at " + c.Commit[:min(7, len(c.Commit))]
+		}
+		fmt.Fprintf(out, "  Check:   %s: %s\n", c.Name, line)
 	}
 }

@@ -3,7 +3,8 @@
 // that it's done. The CLI is one way in; the rules live here, so every way in
 // follows the same ones.
 //
-// Milestone 1 covers Minimal depth: one unit of work per feature.
+// Minimal depth has one unit of work per feature. Standard depth has several,
+// defined in plan.md, which can depend on each other.
 package workflow
 
 import (
@@ -22,33 +23,43 @@ import (
 // StateVersion is the state.yaml format this Layrgo reads and writes.
 const StateVersion = 1
 
-// DepthMinimal is the only workflow depth so far.
-const DepthMinimal = "minimal"
+// Workflow depths: how much process a piece of work gets.
+const (
+	DepthMinimal  = "minimal"
+	DepthStandard = "standard"
+)
+
+// Depths lists the supported ones.
+var Depths = []string{DepthMinimal, DepthStandard}
 
 // Status is where a feature, or a unit of work in it, stands.
 type Status string
 
 const (
 	Draft     Status = "draft"   // features only: waiting for an approval
-	Pending   Status = "pending" // units only: the feature isn't ready
+	Pending   Status = "pending" // units only: not started
 	Ready     Status = "ready"
 	Active    Status = "active"
 	Blocked   Status = "blocked" // was active, now waiting for an approval
 	Completed Status = "completed"
+	Cancelled Status = "cancelled"
 )
 
-// transitions lists every allowed change of a feature's status. Completed is
-// final: further changes are a new feature.
+// final reports whether the work is over.
+func (s Status) final() bool { return s == Completed || s == Cancelled }
+
+// transitions lists every allowed change of a feature's status. Completed
+// and Cancelled are final: further changes are a new feature.
 var transitions = map[Status][]Status{
-	Draft:   {Ready},
-	Ready:   {Active, Draft},
-	Active:  {Completed, Blocked},
-	Blocked: {Ready},
+	Draft:   {Ready, Cancelled},
+	Ready:   {Active, Draft, Cancelled},
+	Active:  {Completed, Blocked, Cancelled},
+	Blocked: {Ready, Cancelled},
 }
 
 // unitStatus is the status of the one unit in a Minimal feature.
 var unitStatus = map[Status]Status{
-	Draft: Pending, Ready: Ready, Active: Active, Blocked: Blocked, Completed: Completed,
+	Draft: Pending, Ready: Ready, Active: Active, Blocked: Blocked, Completed: Completed, Cancelled: Cancelled,
 }
 
 // Risks are the kinds of change that need an approval before work starts.
@@ -86,9 +97,12 @@ type Unit struct {
 	DependsOn []string `yaml:"depends_on,flow" json:"depends_on"`
 	Criteria  []string `yaml:"criteria,flow" json:"criteria"` // defined in spec.md
 	Checks    []string `yaml:"checks,flow" json:"checks"`     // defined in layrgo.yaml
+	// Definition identifies what a Standard unit has to deliver.
+	Definition string `yaml:"definition,omitempty" json:"-"`
 }
 
-// Approval is a decision on one version of the spec and the risks known then.
+// Approval is a decision on one version of the spec, the plan if there is one,
+// and the risks known then.
 // It records what was said; it can't prove that a person said it.
 type Approval struct {
 	Gate     string    `yaml:"gate" json:"gate"`
@@ -98,12 +112,13 @@ type Approval struct {
 	Reason   string    `yaml:"reason,omitempty" json:"reason,omitempty"`
 	Risks    []string  `yaml:"risks,flow" json:"risks"`
 	SpecHash string    `yaml:"spec_hash" json:"spec_hash"`
+	PlanHash string    `yaml:"plan_hash,omitempty" json:"plan_hash,omitempty"`
 }
 
 // Evidence is one run of a check. The output isn't kept: it could hold
 // secrets.
 type Evidence struct {
-	Unit     string    `yaml:"unit" json:"unit"`
+	Unit     string    `yaml:"unit" json:"unit"` // empty: for the whole feature
 	Check    string    `yaml:"check" json:"check"`
 	Command  string    `yaml:"command" json:"command"`
 	Result   string    `yaml:"result" json:"result"`
@@ -113,10 +128,12 @@ type Evidence struct {
 	At       time.Time `yaml:"at" json:"at"`
 }
 
-// Event is one change of status, or a newly recorded risk.
+// Event is one change of status, or a newly recorded risk. With a Unit, it's
+// about that unit of a Standard feature.
 type Event struct {
 	At     time.Time `yaml:"at" json:"at"`
 	By     string    `yaml:"by" json:"by"`
+	Unit   string    `yaml:"unit,omitempty" json:"unit,omitempty"`
 	From   Status    `yaml:"from,omitempty" json:"from,omitempty"`
 	To     Status    `yaml:"to" json:"to"`
 	Reason string    `yaml:"reason" json:"reason"`
@@ -129,25 +146,33 @@ func (s *State) move(to Status, by, reason string, at time.Time) error {
 	}
 	s.History = append(s.History, Event{At: at, By: by, From: s.Status, To: to, Reason: reason})
 	s.Status = to
+	if s.Depth == DepthStandard {
+		return nil // its units have their own status
+	}
 	for i := range s.Units {
 		s.Units[i].Status = unitStatus[to]
 	}
 	return nil
 }
 
-// approval reports whether the recorded risks are approved for this version
-// of the spec, and why not.
-func (s *State) approval(specHash string) (ok bool, why string) {
+// approval reports whether work may go on with this version of the spec, and
+// why not. Minimal work needs an approval only for its risks; Standard work
+// always does, for its plan too.
+func (s *State) approval(sp spec) (ok bool, why string) {
+	standard := s.Depth == DepthStandard
 	if len(s.Approvals) > 0 {
 		last := s.Approvals[len(s.Approvals)-1]
 		if last.Decision == Rejected {
 			return false, "the last decision was a rejection"
 		}
-		if len(s.Risks) == 0 {
+		if len(s.Risks) == 0 && !standard {
 			return true, ""
 		}
-		if last.SpecHash != specHash {
+		if last.SpecHash != sp.hash {
 			return false, "the spec changed after it was approved"
+		}
+		if standard && last.PlanHash != sp.plan.hash {
+			return false, "the plan changed after it was approved"
 		}
 		for _, r := range s.Risks {
 			if !slices.Contains(last.Risks, r) {
@@ -156,10 +181,24 @@ func (s *State) approval(specHash string) (ok bool, why string) {
 		}
 		return true, ""
 	}
+	if standard {
+		return false, "the spec and the plan aren't approved yet"
+	}
 	if len(s.Risks) == 0 {
 		return true, ""
 	}
 	return false, "it has risks to approve: " + strings.Join(s.Risks, ", ")
+}
+
+// newest returns the newest evidence for a check, whichever unit it ran for:
+// the same command on the same code gives the same answer.
+func (s *State) newest(check string) (Evidence, bool) {
+	for i := len(s.Evidence) - 1; i >= 0; i-- {
+		if s.Evidence[i].Check == check {
+			return s.Evidence[i], true
+		}
+	}
+	return Evidence{}, false
 }
 
 // latest returns the newest evidence for a unit's check.
@@ -232,8 +271,8 @@ func (s *State) validate() error {
 	if s.Revision < 1 {
 		add("revision must be 1 or more")
 	}
-	if s.Depth != DepthMinimal {
-		add("depth %q is not supported (only %s)", s.Depth, DepthMinimal)
+	if !slices.Contains(Depths, s.Depth) {
+		add("depth %q is not supported (only %s)", s.Depth, strings.Join(Depths, " and "))
 	}
 	wantUnit, known := unitStatus[s.Status]
 	if !known {
@@ -245,18 +284,21 @@ func (s *State) validate() error {
 		}
 	}
 
-	if len(s.Units) != 1 {
+	standard := s.Depth == DepthStandard
+	if standard {
+		s.validateUnits(add)
+	} else if len(s.Units) != 1 {
 		add("%s depth has exactly one unit, not %d", DepthMinimal, len(s.Units))
 	}
 	for _, u := range s.Units {
 		if u.ID == "" {
 			add("a unit has no id")
 		}
-		if known && u.Status != wantUnit {
+		if !standard && known && u.Status != wantUnit {
 			add("unit %s is %q while the feature is %q", u.ID, u.Status, s.Status)
 		}
-		if len(u.DependsOn) > 0 {
-			add("unit %s has dependencies, which aren't supported yet", u.ID)
+		if !standard && len(u.DependsOn) > 0 {
+			add("unit %s has dependencies, which %s work can't have", u.ID, DepthMinimal)
 		}
 		if len(u.Criteria) == 0 {
 			add("unit %s has no acceptance criteria", u.ID)
@@ -287,16 +329,22 @@ func (s *State) validate() error {
 		add("history is empty")
 	} else {
 		at := Status("")
+		first := true
 		for i, h := range s.History {
+			if h.Unit != "" && standard {
+				continue // checked with the units
+			}
 			switch {
+			case h.Unit != "":
+				add("history entry %d is about a unit, which %s work doesn't track", i+1, DepthMinimal)
 			case h.From != at:
 				add("history entry %d starts from %q, not %q", i+1, h.From, at)
-			case i == 0 && h.To != Draft && h.To != Ready:
+			case first && h.To != Draft && h.To != Ready:
 				add("history starts at %q", h.To)
-			case i > 0 && h.From != h.To && !slices.Contains(transitions[h.From], h.To):
+			case !first && h.From != h.To && !slices.Contains(transitions[h.From], h.To):
 				add("history entry %d goes from %q to %q, which isn't allowed", i+1, h.From, h.To)
 			}
-			at = h.To
+			at, first = h.To, false
 		}
 		if at != s.Status {
 			add("status is %q, but the history ends at %q", s.Status, at)

@@ -32,9 +32,10 @@ func layrgo(t *testing.T, args ...string) (string, int) {
 	return out.String(), code
 }
 
-// The M1 path through the commands, as an agent uses them: adopt, record a
-// fix, do it, verify, complete, and read the result back.
-func TestSpecCommandsEndToEnd(t *testing.T) {
+// specRepo moves the test into a new Git repository whose code.txt is bad. want
+// runs a command and checks its exit code.
+func specRepo(t *testing.T) (want func(code int, args ...string) string, commit func()) {
+	t.Helper()
 	old, err := os.Getwd()
 	if err != nil {
 		t.Fatal(err)
@@ -50,8 +51,8 @@ func TestSpecCommandsEndToEnd(t *testing.T) {
 			t.Fatalf("git %v: %v\n%s", args, err, out)
 		}
 	}
-	commit := func() { t.Helper(); git("add", "-A"); git("commit", "-qm", "change") }
-	want := func(code int, args ...string) string {
+	commit = func() { t.Helper(); git("add", "-A"); git("commit", "-qm", "change") }
+	want = func(code int, args ...string) string {
 		t.Helper()
 		out, got := layrgo(t, args...)
 		if got != code {
@@ -67,6 +68,13 @@ func TestSpecCommandsEndToEnd(t *testing.T) {
 	if err := os.WriteFile("code.txt", []byte("bad\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	return want, commit
+}
+
+// The M1 path through the commands, as an agent uses them: adopt, record a
+// fix, do it, verify, complete, and read the result back.
+func TestSpecCommandsEndToEnd(t *testing.T) {
+	want, commit := specRepo(t)
 
 	want(1, "spec", "status")
 	want(1, "adopt", "--check", "no-command")
@@ -109,4 +117,42 @@ func TestSpecCommandsEndToEnd(t *testing.T) {
 	if out := want(0, "spec", "check"); !strings.Contains(out, "No problems") {
 		t.Errorf("check: %s", out)
 	}
+}
+
+// The M2a path: two dependent units, and the recovery commands.
+func TestStandardSpecCommands(t *testing.T) {
+	want, commit := specRepo(t)
+	want(0, "adopt", "--check", "test=grep good code.txt")
+	want(1, "spec", "new", "big", "--depth", "huge", "--problem", "p", "--fix", "f", "--ac", "a")
+	if out := want(0, "spec", "new", "big", "--depth", "standard", "--problem", "p", "--fix", "f", "--ac", "a"); !strings.Contains(out, "Next:    plan") {
+		t.Errorf("new: %s", out)
+	}
+	want(3, "spec", "approve", "1", "--by", "Ana")
+	plan := "# Plan\n\n## Units\n\n### U1: First\n\n- Criteria: AC-1\n\n### U2: Second\n\n- Criteria: AC-1\n- Depends on: U1\n"
+	if err := os.WriteFile("specs/features/001-big/plan.md", []byte(plan), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("code.txt", []byte("good\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	want(0, "spec", "approve", "1", "--by", "Ana")
+	commit()
+	want(3, "spec", "start", "1", "U2")
+	for _, u := range []string{"U1", "U2"} {
+		want(0, "spec", "start", "1", u)
+		want(0, "spec", "verify", "1", u)
+		want(0, "spec", "complete", "1", u)
+	}
+	want(1, "spec", "reopen", "1", "U1")
+	out := want(0, "spec", "reopen", "1", "U1", "--reason", "missed a case")
+	if !strings.Contains(out, "U2 Second (pending, after U1)") || !strings.Contains(out, "layrgo spec start 001-big U1") {
+		t.Errorf("reopen: %s", out)
+	}
+	want(0, "spec", "unlock", "1")
+	want(1, "spec", "cancel", "1")
+	if out := want(0, "spec", "cancel", "1", "--reason", "not needed"); !strings.Contains(out, "cancelled") {
+		t.Errorf("cancel: %s", out)
+	}
+	want(3, "spec", "start", "1", "U1")
+	want(0, "spec", "check")
 }

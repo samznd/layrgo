@@ -134,7 +134,9 @@ func plan(opts Options) ([]step, error) {
 
 	p := &planner{opts: opts}
 	p.file("specs/constitution.md", constitution)
-	p.skill(skillsDir)
+	for _, name := range skills.Adopted {
+		p.skill(skillsDir, name)
+	}
 	p.section("AGENTS.md", "# "+cfg.Name+"\n\n")
 	if cfg.HasAgent("claude") {
 		p.claude()
@@ -239,9 +241,9 @@ func (p *planner) file(rel, content string) {
 	p.add(step{File: File{Path: rel, Status: status}, content: []byte(content)})
 }
 
-// skill copies the sdd-minimal skill into dir.
-func (p *planner) skill(dir string) {
-	err := fs.WalkDir(skills.FS(), skills.Minimal, func(name string, d fs.DirEntry, err error) error {
+// skill copies one skill into dir.
+func (p *planner) skill(dir, skill string) {
+	err := fs.WalkDir(skills.FS(), skill, func(name string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
 		}
@@ -299,20 +301,26 @@ func (p *planner) claude() {
 		return
 	}
 
-	// One link for this skill, next to any skills the repository already has.
-	link := path.Join(claudeSkillsDir, skills.Minimal)
 	if sameFile(p.abs(claudeSkillsDir), p.abs(skillsDir)) {
 		return // the whole folder is linked already
 	}
 	if p.err = fileutil.CheckInside(p.opts.Root, filepath.FromSlash(claudeSkillsDir)); p.err != nil {
 		return
 	}
-	target := filepath.Join("..", "..", filepath.FromSlash(skillsDir), skills.Minimal)
+	for _, name := range skills.Adopted {
+		p.claudeSkill(name)
+	}
+}
+
+// claudeSkill links one skill, next to any skills the repository already has.
+func (p *planner) claudeSkill(name string) {
+	link := path.Join(claudeSkillsDir, name)
+	target := filepath.Join("..", "..", filepath.FromSlash(skillsDir), name)
 	info, err := os.Lstat(p.abs(link))
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 		if p.opts.copySkills || runtime.GOOS == "windows" {
-			p.skill(claudeSkillsDir) // links aren't dependable there
+			p.skill(claudeSkillsDir, name) // links aren't dependable there
 			return
 		}
 		p.add(step{File: File{Path: link, Status: Linked}, target: target})
@@ -325,7 +333,7 @@ func (p *planner) claude() {
 		}
 		p.add(step{File: File{Path: link, Status: status}})
 	default:
-		p.skill(claudeSkillsDir)
+		p.skill(claudeSkillsDir, name)
 	}
 }
 

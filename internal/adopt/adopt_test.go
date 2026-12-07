@@ -112,16 +112,20 @@ func TestAdoptKeepsWhatIsThere(t *testing.T) {
 	if s := strings.ReplaceAll(after["AGENTS.md"], "\r\n", ""); strings.Contains(s, "\n") {
 		t.Error("AGENTS.md mixes line endings")
 	}
-	if !strings.Contains(after["CLAUDE.md"], "sdd-minimal") {
-		t.Error("CLAUDE.md doesn't name the skill")
+	for _, name := range skills.Adopted {
+		if !strings.Contains(after["CLAUDE.md"], name) {
+			t.Errorf("CLAUDE.md doesn't name %s", name)
+		}
 	}
 	if statuses(res)["specs/constitution.md"] != Kept {
 		t.Errorf("constitution: %v", statuses(res))
 	}
-	want, _ := fs.ReadFile(skills.FS(), "sdd-minimal/SKILL.md")
-	for _, dir := range []string{".agents/skills", ".claude/skills"} {
-		if got, err := os.ReadFile(filepath.Join(root, dir, "sdd-minimal", "SKILL.md")); err != nil || string(got) != string(want) {
-			t.Errorf("%s doesn't reach the skill: %v", dir, err)
+	for _, file := range []string{"sdd-minimal/SKILL.md", "sdd-standard/SKILL.md", "sdd-standard/references/plan.md"} {
+		want, _ := fs.ReadFile(skills.FS(), file)
+		for _, dir := range []string{".agents/skills", ".claude/skills"} {
+			if got, err := os.ReadFile(filepath.Join(root, dir, file)); err != nil || len(want) == 0 || string(got) != string(want) {
+				t.Errorf("%s doesn't reach %s: %v", dir, file, err)
+			}
 		}
 	}
 	cfg, ok, err := project.LoadConfig(root)

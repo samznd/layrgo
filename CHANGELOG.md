@@ -13,7 +13,14 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
   with a recorded risk needs an approval before it starts, and completing needs
   every check to have passed on committed code. The commands and file formats
   can still change.
-- The `sdd-minimal` skill, installed only by `layrgo adopt`.
+- **Experimental: larger work in dependent steps**, in the same repositories.
+  `layrgo spec new --depth standard` records it, `plan.md` splits it into units,
+  and a person approves both before any code. Units start only after the ones
+  they depend on, and the whole completes only when every check passed on the
+  final code.
+- `layrgo spec cancel`, `reopen` and `unlock`, for work that's no longer wanted,
+  a unit that wasn't right, and a lock left by a crash.
+- The `sdd-minimal` and `sdd-standard` skills, installed only by `layrgo adopt`.
 - Clearer messages: a `layrgo.yaml` from a newer Layrgo asks you to upgrade, and
   `layrgo init` says which options aren't available yet. The projects it
   generates are the same as in v1.8.0.

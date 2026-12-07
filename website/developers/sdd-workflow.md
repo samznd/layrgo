@@ -78,8 +78,8 @@ one instead.
 
 These are instructions, not locks: nothing technically stops an agent that
 ignores them. The experimental `layrgo spec` commands do enforce some rules, but
-only for [small changes in a repository you already have](./small-changes), not
-in these projects yet.
+only in [a repository you already have](./small-changes), not in these projects
+yet.
 
 ## Guided mode
 

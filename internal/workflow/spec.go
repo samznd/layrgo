@@ -12,8 +12,10 @@ import (
 // spec is what the workflow needs from a feature's spec.md.
 type spec struct {
 	title    string
-	criteria []string // AC-1, AC-2, ... in order
+	criteria []string          // AC-1, AC-2, ... in order
+	texts    map[string]string // each criterion in full, by its id
 	hash     string
+	plan     plan // Standard features only
 }
 
 var criterion = regexp.MustCompile(`^\s*[-*]\s+\*\*(AC-[0-9]+)\*\*\s+\S`)
@@ -25,25 +27,30 @@ func parseSpec(b []byte) (spec, error) {
 	// Git may check the file out with other line endings; that's no change.
 	b = bytes.ReplaceAll(b, []byte("\r\n"), []byte("\n"))
 	sum := sha256.Sum256(b)
-	s := spec{hash: hex.EncodeToString(sum[:])}
+	s := spec{hash: hex.EncodeToString(sum[:]), texts: map[string]string{}}
 
 	inCriteria := false
-	seen := map[string]bool{}
+	current := "" // the criterion being read
 	for _, line := range strings.Split(string(b), "\n") {
 		if title, ok := strings.CutPrefix(line, "# "); ok && s.title == "" {
 			s.title = strings.TrimSpace(title)
 		}
 		if strings.HasPrefix(line, "## ") {
 			inCriteria = strings.TrimSpace(line) == criteriaHeading
+			current = ""
 		}
 		m := criterion.FindStringSubmatch(line)
 		if !inCriteria || m == nil {
+			if text := strings.TrimSpace(line); current != "" && text != "" {
+				s.texts[current] += "\n" + text
+			}
 			continue
 		}
-		if seen[m[1]] {
+		if _, seen := s.texts[m[1]]; seen {
 			return s, fmt.Errorf("%s is listed twice", m[1])
 		}
-		seen[m[1]] = true
+		current = m[1]
+		s.texts[current] = strings.TrimSpace(line)
 		s.criteria = append(s.criteria, m[1])
 	}
 	if len(s.criteria) == 0 {
@@ -56,7 +63,11 @@ func renderSpec(id string, o NewOptions) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "# %s\n\n", o.Title)
 	fmt.Fprintf(&b, "_Where this stands is in `state.yaml`: run `layrgo spec status %s`._\n\n", id)
-	fmt.Fprintf(&b, "## Problem\n\n%s\n\n## Fix\n\n%s\n\n%s\n\n", o.Problem, o.Fix, criteriaHeading)
+	change := "Fix"
+	if o.Depth == DepthStandard {
+		change = "What will change"
+	}
+	fmt.Fprintf(&b, "## Problem\n\n%s\n\n## %s\n\n%s\n\n%s\n\n", o.Problem, change, o.Fix, criteriaHeading)
 	for i, c := range o.Criteria {
 		fmt.Fprintf(&b, "- **AC-%d** %s\n", i+1, c)
 	}

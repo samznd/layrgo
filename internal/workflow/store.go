@@ -2,14 +2,17 @@ package workflow
 
 import (
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/samznd/layrgo/internal/fileutil"
+	"github.com/samznd/layrgo/internal/project"
 )
 
 // FeaturesDir holds one folder per feature.
@@ -18,6 +21,7 @@ const FeaturesDir = "specs/features"
 const (
 	stateFile = "state.yaml"
 	specFile  = "spec.md"
+	planFile  = "plan.md"
 )
 
 func (s *Service) path(id, file string) string {
@@ -98,7 +102,33 @@ func (s *Service) load(id string) (*State, spec, error) {
 	if err != nil {
 		return nil, spec{}, invalid("%s/%s/%s can't be used: %v", FeaturesDir, id, specFile, err)
 	}
+	if st.Depth == DepthStandard {
+		if sp.plan, err = s.loadPlan(id, sp); err != nil {
+			return nil, spec{}, invalid("%v", err)
+		}
+	}
 	return st, sp, nil
+}
+
+// loadPlan reads a Standard feature's plan. One that's missing or can't be
+// used yet is no error here: writing it is part of the work.
+func (s *Service) loadPlan(id string, sp spec) (plan, error) {
+	b, err := os.ReadFile(s.path(id, planFile))
+	if errors.Is(err, fs.ErrNotExist) {
+		return plan{err: errors.New("it isn't written yet")}, nil
+	}
+	if err != nil {
+		return plan{}, err
+	}
+	p := parsePlan(b, sp)
+	for _, u := range p.units {
+		for _, name := range u.Checks {
+			if _, ok := s.cfg.Check(name); !ok && p.err == nil {
+				p.err = fmt.Errorf("%s lists the check %q, which isn't in %s", u.ID, name, project.ConfigFile)
+			}
+		}
+	}
+	return p, nil
 }
 
 // save writes st if nobody has changed the file since it was loaded.
@@ -146,13 +176,42 @@ func (s *Service) lock(id string) (unlock func(), err error) {
 	}
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
 	if errors.Is(err, fs.ErrExist) {
-		return nil, stale("another layrgo command is changing %s. If none is running, delete %s", id, path)
+		return nil, stale("another layrgo command is changing %s; try again. If it keeps saying this, a crash left the lock: run \"layrgo spec unlock %s\"", id, id)
 	}
 	if err != nil {
 		return nil, err
 	}
 	f.Close()
 	return func() { os.Remove(path) }, nil
+}
+
+// lockAge is how old a lock has to be to count as left over. Writing takes a
+// fraction of a second.
+const lockAge = 10 * time.Second
+
+// Unlock removes a lock that a crashed command left behind.
+func (s *Service) Unlock(ref string) (*Report, error) {
+	id, err := s.resolve(ref)
+	if err != nil {
+		return nil, err
+	}
+	path, err := s.repo.LockPath(id)
+	if err != nil {
+		return nil, err
+	}
+	info, err := os.Lstat(path)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return s.Status(id) // nothing is in the way
+	case err != nil:
+		return nil, err
+	case time.Since(info.ModTime()) < lockAge:
+		return nil, refuse("the lock on %s is new, so another command may be using it; try again in %d seconds", id, int(lockAge.Seconds()))
+	}
+	if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
+	return s.Status(id)
 }
 
 // create makes a new feature folder with its spec and state.

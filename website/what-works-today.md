@@ -58,7 +58,8 @@ it. There are no dates yet, and the order can change.
 | Step | What it means for you |
 |---|---|
 | **Small fixes in a project you already have** <span class="status next">being tried out</span> | Your assistant writes down each small fix, and can't mark it done until its checks pass. It's built, but not in a release yet. [Details for developers](./developers/small-changes) |
-| **Larger work, and upgrades** | The same for bigger changes made in several steps, and a way to bring existing Layrgo projects up to date. |
+| **Larger work in a project you already have** <span class="status next">being tried out</span> | The same for bigger changes: your assistant makes a plan, you approve it, and the work is done step by step. It's built, but not in a release yet. [Details for developers](./developers/larger-work) |
+| **Upgrades** | A way to bring existing Layrgo projects up to date. |
 | **More assistants tested** | The instructions tried out properly in Codex, Claude Code and Cursor. |
 | **New projects, and search-friendly websites** | The new way of working in the projects Layrgo creates, and websites that do well in search (Next.js). |
 | **Releasing and looking after your app** | Help getting ready to release, and a plain-language handbook of what your app does. |
