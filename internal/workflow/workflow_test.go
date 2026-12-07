@@ -143,14 +143,14 @@ func TestSmallChangeEndToEnd(t *testing.T) {
 	if !reflect.DeepEqual(rep.Eligible, []string{"U1"}) {
 		t.Errorf("eligible units = %v", rep.Eligible)
 	}
-	wantNext(t, must(r.open().Start(id, 0, nil)), Active, "verify")
+	wantNext(t, must(r.open().Start(id, "", 0, nil)), Active, "verify")
 
-	rep, err := r.open().Verify(id, 0, io.Discard)
+	rep, err := r.open().Verify(id, "", 0, io.Discard)
 	wantErr(t, err, KindChecks, "didn't pass")
 	wantNext(t, rep, Active, "verify")
 
 	r.write("code.txt", "good\n")
-	rep = must(r.open().Verify(id, 0, io.Discard))
+	rep = must(r.open().Verify(id, "", 0, io.Discard))
 	wantNext(t, rep, Active, "commit")
 	if rep.Checks[0].State != Provisional {
 		t.Errorf("check = %+v, want provisional", rep.Checks[0])
@@ -158,12 +158,12 @@ func TestSmallChangeEndToEnd(t *testing.T) {
 
 	r.commit()
 	wantNext(t, must(r.open().Status(id)), Active, "verify")
-	wantNext(t, must(r.open().Verify(id, 0, io.Discard)), Active, "complete")
+	wantNext(t, must(r.open().Verify(id, "", 0, io.Discard)), Active, "complete")
 
 	// Committing the recorded evidence doesn't put it out of date.
 	r.commit()
 	wantNext(t, must(r.open().Status(id)), Active, "complete")
-	wantNext(t, must(r.open().Complete(id, 0)), Completed, "none")
+	wantNext(t, must(r.open().Complete(id, "", 0)), Completed, "none")
 
 	// Later work doesn't reopen it.
 	r.write("code.txt", "good and more\n")
@@ -172,7 +172,7 @@ func TestSmallChangeEndToEnd(t *testing.T) {
 	if res, err := r.open().Check(); err != nil || len(res.Problems) != 0 {
 		t.Errorf("check: %+v, %v", res, err)
 	}
-	_, err = r.open().Start(id, 0, nil)
+	_, err = r.open().Start(id, "", 0, nil)
 	wantErr(t, err, KindRefused, "completed")
 }
 
@@ -181,7 +181,7 @@ func TestCompleteIsRefusedWithoutGoodEvidence(t *testing.T) {
 	verified := func(r *repo) {
 		r.write("code.txt", "good\n")
 		r.commit()
-		ok(r.T)(r.open().Verify(id, 0, io.Discard))
+		ok(r.T)(r.open().Verify(id, "", 0, io.Discard))
 	}
 	tests := []struct {
 		name   string
@@ -189,16 +189,16 @@ func TestCompleteIsRefusedWithoutGoodEvidence(t *testing.T) {
 		reason string
 	}{
 		{"never ran", func(r *repo) { r.commit() }, "hasn't run"},
-		{"failed", func(r *repo) { r.commit(); _, _ = r.open().Verify(id, 0, io.Discard) }, "failed"},
+		{"failed", func(r *repo) { r.commit(); _, _ = r.open().Verify(id, "", 0, io.Discard) }, "failed"},
 		{"failed after passing", func(r *repo) {
 			verified(r)
 			r.write("code.txt", "bad\n")
 			r.commit()
-			_, _ = r.open().Verify(id, 0, io.Discard)
+			_, _ = r.open().Verify(id, "", 0, io.Discard)
 		}, "failed"},
 		{"ran on uncommitted code", func(r *repo) {
 			r.write("code.txt", "good\n")
-			ok(r.T)(r.open().Verify(id, 0, io.Discard))
+			ok(r.T)(r.open().Verify(id, "", 0, io.Discard))
 			r.commit()
 		}, "uncommitted"},
 		{"uncommitted changes now", func(r *repo) { verified(r); r.write("new.txt", "x") }, "new.txt"},
@@ -212,17 +212,17 @@ func TestCompleteIsRefusedWithoutGoodEvidence(t *testing.T) {
 		{"command not found", func(r *repo) {
 			r.replace("layrgo.yaml", "grep good code.txt", "no-such-command-xyz")
 			r.commit()
-			_, _ = r.open().Verify(id, 0, io.Discard)
+			_, _ = r.open().Verify(id, "", 0, io.Discard)
 		}, "couldn't run"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			r := newRepo(t)
 			r.create()
-			ok(t)(r.open().Start(id, 0, nil))
+			ok(t)(r.open().Start(id, "", 0, nil))
 			tt.setup(r)
 			before := r.read(stateOfID)
-			_, err := r.open().Complete(id, 0)
+			_, err := r.open().Complete(id, "", 0)
 			wantErr(t, err, KindRefused, tt.reason)
 			if r.read(stateOfID) != before {
 				t.Error("a refused command changed the state")
@@ -236,9 +236,9 @@ func TestCheckThatChangesFilesIsProvisional(t *testing.T) {
 	r := newRepo(t)
 	r.replace("layrgo.yaml", "grep good code.txt", "echo x > made.txt")
 	r.create()
-	ok(t)(r.open().Start(id, 0, nil))
+	ok(t)(r.open().Start(id, "", 0, nil))
 	r.commit()
-	if rep := ok(t)(r.open().Verify(id, 0, io.Discard)); rep.Checks[0].State != Provisional {
+	if rep := ok(t)(r.open().Verify(id, "", 0, io.Discard)); rep.Checks[0].State != Provisional {
 		t.Errorf("check = %+v, want provisional", rep.Checks[0])
 	}
 }
@@ -248,7 +248,7 @@ func TestRisksNeedApproval(t *testing.T) {
 	must := ok(t)
 	r.create("payments")
 	wantNext(t, must(r.open().Status(id)), Draft, "approve")
-	_, err := r.open().Start(id, 0, nil)
+	_, err := r.open().Start(id, "", 0, nil)
 	wantErr(t, err, KindRefused, "payments")
 
 	_, err = r.open().Approve(id, ApproveOptions{})
@@ -256,64 +256,64 @@ func TestRisksNeedApproval(t *testing.T) {
 	_, err = r.open().Approve(id, ApproveOptions{By: "Ana", Reject: true})
 	wantErr(t, err, KindInvalid, "--reason")
 	wantNext(t, must(r.open().Approve(id, ApproveOptions{By: "Ana", Reject: true, Reason: "unclear"})), Draft, "approve")
-	_, err = r.open().Start(id, 0, nil)
+	_, err = r.open().Start(id, "", 0, nil)
 	wantErr(t, err, KindRefused, "rejection")
 	wantNext(t, must(r.open().Approve(id, ApproveOptions{By: "Ana"})), Ready, "start")
 
 	// The approval was for another text.
 	r.replace(specOfID, "it is good", "it is free")
 	wantNext(t, must(r.open().Status(id)), Ready, "approve")
-	_, err = r.open().Start(id, 0, nil)
+	_, err = r.open().Start(id, "", 0, nil)
 	wantErr(t, err, KindRefused, "the spec changed")
 	must(r.open().Approve(id, ApproveOptions{By: "Ana"}))
-	must(r.open().Start(id, 0, nil))
+	must(r.open().Start(id, "", 0, nil))
 
 	// A risk found on the way stops the work, and is saved.
-	_, err = r.open().Start(id, 0, []string{"logins"})
+	_, err = r.open().Start(id, "", 0, []string{"logins"})
 	wantErr(t, err, KindRefused, "approval")
 	rep := must(r.open().Status(id))
 	wantNext(t, rep, Blocked, "approve")
 	if !reflect.DeepEqual(rep.Risks, []string{"logins", "payments"}) {
 		t.Errorf("risks = %v", rep.Risks)
 	}
-	_, err = r.open().Verify(id, 0, io.Discard)
+	_, err = r.open().Verify(id, "", 0, io.Discard)
 	wantErr(t, err, KindRefused, "blocked")
 	wantNext(t, must(r.open().Approve(id, ApproveOptions{By: "Ana"})), Ready, "start")
-	wantNext(t, must(r.open().Start(id, 0, nil)), Active, "verify")
+	wantNext(t, must(r.open().Start(id, "", 0, nil)), Active, "verify")
 
 	// Changing the approved spec while active blocks completion too.
 	r.replace(specOfID, "it is free", "it is cheap")
 	r.write("code.txt", "good\n")
 	r.commit()
-	must(r.open().Verify(id, 0, io.Discard))
-	_, err = r.open().Complete(id, 0)
+	must(r.open().Verify(id, "", 0, io.Discard))
+	_, err = r.open().Complete(id, "", 0)
 	wantErr(t, err, KindRefused, "the spec changed")
 }
 
 func TestARiskOnReadyWorkSendsItBack(t *testing.T) {
 	r := newRepo(t)
 	r.create()
-	_, err := r.open().Start(id, 0, []string{"dependency"})
+	_, err := r.open().Start(id, "", 0, []string{"dependency"})
 	wantErr(t, err, KindRefused, "approval")
 	wantNext(t, ok(t)(r.open().Status(id)), Draft, "approve")
-	_, err = r.open().Start(id, 0, []string{"weather"})
+	_, err = r.open().Start(id, "", 0, []string{"weather"})
 	wantErr(t, err, KindInvalid, "unknown risk")
 }
 
 func TestStaleUpdatesAreRefused(t *testing.T) {
 	r := newRepo(t)
 	r.create()
-	_, err := r.open().Start(id, 7, nil)
+	_, err := r.open().Start(id, "", 7, nil)
 	wantErr(t, err, KindStale, "revision 1, not 7")
 
 	// Someone changes the state while a check runs.
-	ok(t)(r.open().Start(id, 1, nil))
+	ok(t)(r.open().Start(id, "", 1, nil))
 	s := r.open()
 	s.run = func(string, string, io.Writer) string {
 		ok(t)(r.open().Approve(id, ApproveOptions{By: "Ana"}))
 		return Passed
 	}
-	_, err = s.Verify(id, 0, io.Discard)
+	_, err = s.Verify(id, "", 0, io.Discard)
 	wantErr(t, err, KindStale, "nothing was saved")
 	st, _, err := r.open().load(id)
 	if err != nil || len(st.Evidence) != 0 || len(st.Approvals) != 1 {
@@ -329,7 +329,7 @@ func TestStaleUpdatesAreRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, err = r.open().Approve(id, ApproveOptions{By: "Ana"})
-	wantErr(t, err, KindStale, "delete "+lock)
+	wantErr(t, err, KindStale, "layrgo spec unlock "+id)
 	os.Remove(lock)
 	ok(t)(r.open().Approve(id, ApproveOptions{By: "Ana"}))
 	if _, err := os.Stat(lock); !os.IsNotExist(err) {
@@ -338,10 +338,11 @@ func TestStaleUpdatesAreRefused(t *testing.T) {
 }
 
 func TestEveryOtherTransitionIsRefused(t *testing.T) {
-	all := []Status{Draft, Ready, Active, Blocked, Completed}
+	all := []Status{Draft, Ready, Active, Blocked, Completed, Cancelled}
 	allowed := map[[2]Status]bool{
 		{Draft, Ready}: true, {Ready, Active}: true, {Ready, Draft}: true,
 		{Active, Completed}: true, {Active, Blocked}: true, {Blocked, Ready}: true,
+		{Draft, Cancelled}: true, {Ready, Cancelled}: true, {Active, Cancelled}: true, {Blocked, Cancelled}: true,
 	}
 	for _, from := range all {
 		for _, to := range all {
@@ -361,11 +362,11 @@ func TestCheckFindsHandEdits(t *testing.T) {
 	completed := func(t *testing.T) *repo {
 		r := newRepo(t)
 		r.create()
-		ok(t)(r.open().Start(id, 0, nil))
+		ok(t)(r.open().Start(id, "", 0, nil))
 		r.write("code.txt", "good\n")
 		r.commit()
-		ok(t)(r.open().Verify(id, 0, io.Discard))
-		ok(t)(r.open().Complete(id, 0))
+		ok(t)(r.open().Verify(id, "", 0, io.Discard))
+		ok(t)(r.open().Complete(id, "", 0))
 		return r
 	}
 	tests := []struct{ name, file, old, new, want string }{
@@ -374,7 +375,7 @@ func TestCheckFindsHandEdits(t *testing.T) {
 		{"provisional", stateOfID, "clean: true", "clean: false", "didn't pass on committed code"},
 		{"unknown key", stateOfID, "depth: minimal", "depth: minimal\nextra: 1", "extra"},
 		{"newer version", stateOfID, "version: 1", "version: 2", "upgrade Layrgo"},
-		{"other depth", stateOfID, "depth: minimal", "depth: standard", "not supported"},
+		{"other depth", stateOfID, "depth: minimal", "depth: huge", "not supported"},
 		{"risk without approval", stateOfID, "risks: []", "risks: [payments]", "without a valid approval"},
 		{"merge conflict", stateOfID, "depth: minimal", "<<<<<<< HEAD", "can't be used"},
 		{"no checks", stateOfID, "checks: [test]", "checks: []", "no checks"},
@@ -474,10 +475,10 @@ func TestOpenNeedsAnAdoptedRepository(t *testing.T) {
 func TestCheckOutputIsNotSaved(t *testing.T) {
 	r := newRepo(t)
 	r.create()
-	ok(t)(r.open().Start(id, 0, nil))
+	ok(t)(r.open().Start(id, "", 0, nil))
 	r.write("code.txt", "good s3cret\n")
 	var out strings.Builder
-	ok(t)(r.open().Verify(id, 0, &out))
+	ok(t)(r.open().Verify(id, "", 0, &out))
 	if !strings.Contains(out.String(), "s3cret") || strings.Contains(r.read(stateOfID), "s3cret") {
 		t.Errorf("output %q\nstate %s", out.String(), r.read(stateOfID))
 	}
