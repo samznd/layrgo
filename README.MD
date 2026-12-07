@@ -482,7 +482,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release notes.
   - [x] Phase 2: React + Vite frontend, modular monolith, monorepo, OpenAPI generation for both sides
 - [ ] An AI-driven development lifecycle ([plan](docs/specs/ai-dlc-m1.md)), which replaces the earlier Phases 3–5. No dates are set, and each milestone is approved before it starts:
   - [x] M1: one small change, end to end, in a repository you already have (`layrgo adopt`, `layrgo spec`). Experimental, and not in a release yet
-  - [ ] M2a: larger work in dependent steps, and recovery, in the same repositories ([plan](docs/specs/ai-dlc-m2a.md)). Built and experimental; not yet tried with a real agent, and not in a release
+  - [x] M2a: larger work in dependent steps, and recovery, in the same repositories ([plan](docs/specs/ai-dlc-m2a.md)). Experimental, and not in a release yet
   - [ ] M2b: upgrading projects made with v1.7 and v1.8, skills included
   - [ ] M3: the skills evaluated in Codex, Claude Code and Cursor
   - [ ] M4: the lifecycle in generated projects; Next.js frontend
