@@ -30,7 +30,7 @@ agents: [codex, claude, cursor]  # codex | claude | cursor
 | `name` | your project's name | Also its Go module path (`<name>/backend` in a modular monolith) |
 | `frontend.framework` | `none`, `vite`, `nextjs` | `vite` needs the modular monolith; `nextjs` is planned |
 | `repository` | `monorepo`, `separate` | Only `monorepo` today |
-| `backend.architecture` | `layered`, `modular-monolith`, `microservices` | `microservices` is planned |
+| `backend.architecture` | `layered`, `modular-monolith`, `microservices` | `microservices` is deferred |
 | `backend.framework` | `fiber`, `gin`, `echo`, `chi`, `iris`, `stdlib` | |
 | `backend.database` | `postgres`, `mysql`, `sqlite` | |
 | `backend.orm` | `none`, `gorm`, `xorm`, `ent` | `none` means `database/sql` |

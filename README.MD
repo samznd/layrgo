@@ -120,8 +120,7 @@ Next steps:
 
 The first answer, **React + Vite (recommended)**, makes a full-stack project
 and skips the architecture and ORM questions. Next.js and microservices are
-listed with the roadmap phase that ships them; picking one explains that and
-asks again.
+listed as not available yet; picking one says where it stands and asks again.
 
 ## Works with AI coding agents
 
@@ -335,12 +334,12 @@ layrgo --help
 | `--sdd`       | Set up spec-driven development (default `true`); `--sdd=false` generates the project as before |
 | `--sdd-mode`  | `standard` (default) or `guided`, for people who aren't software developers |
 | `--agents`    | Coding agents to set up for: any of `codex`, `claude`, `cursor` (default all three) |
-| `--architecture` | `layered` (default) or `modular-monolith`. `microservices` (Phase 5) is planned |
-| `--frontend`  | `none` (default, API only) or `vite` (React + Vite; implies `modular-monolith`). `nextjs` (Phase 3) is planned |
-| `--repo`      | `monorepo` (default). `separate` (Phase 3) is planned |
+| `--architecture` | `layered` (default) or `modular-monolith`. `microservices` is deferred |
+| `--frontend`  | `none` (default, API only) or `vite` (React + Vite; implies `modular-monolith`). `nextjs` is planned |
+| `--repo`      | `monorepo` (default). `separate` is deferred |
 
-Choosing a planned option fails before anything is written, naming the phase
-that ships it.
+Choosing one that isn't available fails before anything is written, saying
+where it stands.
 
 ### `add feature`
 
@@ -477,15 +476,19 @@ See [CHANGELOG.md](CHANGELOG.md) for release notes.
 - [x] Sample feature with a test and startup table setup, for agents to copy
 - [x] `layrgo add feature` for agents and humans
 - [x] `layrgo update agents`, so older projects get the current agent instructions
-- [ ] Full-stack, spec-driven Layrgo ([plan](docs/specs/sdd-phase-0.md)), one phase at a time:
+- [x] Full-stack, spec-driven Layrgo ([plan](docs/specs/sdd-phase-0.md)):
   - [x] Phase 0: SDD skills and a hand-made sample, tested on real agents (Cursor: 10/10 pilot scenarios and a full auth feature to done; Claude Code: skill discovery only; Codex not evaluated)
   - [x] Phase 1: `layrgo.yaml`, `specs/`, skills and agent files in today's API-only output; `--sdd=false` leaves it unchanged
   - [x] Phase 2: React + Vite frontend, modular monolith, monorepo, OpenAPI generation for both sides
-  - [ ] Phase 3: Next.js frontend; separate repositories with `make sync-contract`
-  - [ ] Phase 4: `layrgo spec new`, `spec list`, `spec check`, `skills sync`
-  - [ ] Phase 5: microservices
+- [ ] An AI-driven development lifecycle ([plan](docs/specs/ai-dlc-m1.md)), which replaces the earlier Phases 3–5. No dates are set, and each milestone is approved before it starts:
+  - [x] M1: one small change, end to end, in a repository you already have (`layrgo adopt`, `layrgo spec`). Experimental, and not in a release yet
+  - [ ] M2: larger work in dependent steps, recovery, and upgrading projects made with v1.7 and v1.8, skills included
+  - [ ] M3: the skills evaluated in Codex, Claude Code and Cursor
+  - [ ] M4: the lifecycle in generated projects; Next.js frontend
+  - [ ] M5: release readiness and operations; a product handbook
+  - [ ] M6: MCP server, so agents can call Layrgo as a tool
+- Deferred, with no date: separate frontend and backend repositories; microservices
 - [ ] Sample store test, so agents test their SQL too
-- [ ] MCP server, so agents can call Layrgo as a tool
 - [ ] GraphQL scaffold
 - [ ] gRPC scaffold
 - [ ] SQLBoiler support

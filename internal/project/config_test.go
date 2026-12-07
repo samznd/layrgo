@@ -99,17 +99,17 @@ func TestConfigValidate(t *testing.T) {
 
 	for _, tc := range []struct {
 		mutate func(*Config)
-		phase  string
+		status string
 	}{
-		{func(c *Config) { c.Frontend.Framework = "nextjs" }, "Phase 3"},
-		{func(c *Config) { c.Repository = "separate" }, "Phase 3"},
-		{func(c *Config) { c.Backend.Architecture = "microservices" }, "Phase 5"},
+		{func(c *Config) { c.Frontend.Framework = "nextjs" }, "planned"},
+		{func(c *Config) { c.Repository = "separate" }, "deferred"},
+		{func(c *Config) { c.Backend.Architecture = "microservices" }, "deferred"},
 	} {
 		c := sampleConfig()
 		tc.mutate(&c)
 		err := c.Validate()
-		if !errors.Is(err, ErrNotAvailable) || !strings.Contains(err.Error(), tc.phase) {
-			t.Errorf("%+v: err = %v, want not-available naming %s", c, err, tc.phase)
+		if !errors.Is(err, ErrNotAvailable) || !strings.Contains(err.Error(), tc.status) {
+			t.Errorf("%+v: err = %v, want not available, saying %s", c, err, tc.status)
 		}
 	}
 

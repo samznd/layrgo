@@ -81,21 +81,21 @@ func TestSDDFlags_ModeAndAgents(t *testing.T) {
 
 func TestSDDFlags_UnshippedShapes(t *testing.T) {
 	for _, tc := range []struct {
-		set   func()
-		phase string
+		set    func()
+		status string
 	}{
-		{func() { flagFrontend = "NextJS" }, "Phase 3"},
-		{func() { flagRepo = "separate" }, "Phase 3"},
-		{func() { flagArchitecture = "Microservices" }, "Phase 5"},
+		{func() { flagFrontend = "NextJS" }, "planned"},
+		{func() { flagRepo = "separate" }, "deferred"},
+		{func() { flagArchitecture = "Microservices" }, "deferred"},
 		{func() { flagArchitecture = "modular-monolith"; flagFramework = "fiber" }, "Fiber v2"},
 		{func() { flagFrontend = "vite"; flagNoORM = false; flagORM = "GORM" }, `orm "gorm"`},
-		{func() { flagArchitecture = "microservices"; flagSDD = false }, "Phase 5"},
+		{func() { flagArchitecture = "microservices"; flagSDD = false }, "deferred"},
 	} {
 		baseFlags(t)
 		tc.set()
 		_, err := configFromFlags("myapi")
-		if !errors.Is(err, project.ErrNotAvailable) || !strings.Contains(err.Error(), tc.phase) {
-			t.Errorf("err = %v, want not available naming %s", err, tc.phase)
+		if !errors.Is(err, project.ErrNotAvailable) || !strings.Contains(err.Error(), tc.status) {
+			t.Errorf("err = %v, want not available, saying %s", err, tc.status)
 		}
 	}
 
@@ -192,9 +192,9 @@ func scripted(t *testing.T, answers ...any) *[]string {
 func TestWizard_UnshippedArchitectureAsksAgain(t *testing.T) {
 	asked := scripted(t,
 		"shop",
-		"Next.js (coming in Phase 3)", // not shipped: asked again
+		"Next.js (not available yet)", // not shipped: asked again
 		"None, API only",
-		"Microservices (coming in Phase 5)", // not shipped: asked again
+		"Microservices (not available yet)", // not shipped: asked again
 		"Layered (recommended)",
 		"Gin", "Postgres", false,
 		true,  // set up SDD
@@ -267,9 +267,9 @@ func TestWizard_FullStack(t *testing.T) {
 	}
 }
 
-func TestArchitectureChoicesNameThePhase(t *testing.T) {
+func TestArchitectureChoicesSayWhatIsNotAvailable(t *testing.T) {
 	labels, values := architectureChoices()
-	want := []string{"Layered (recommended)", "Modular monolith", "Microservices (coming in Phase 5)"}
+	want := []string{"Layered (recommended)", "Modular monolith", "Microservices (not available yet)"}
 	if !slices.Equal(labels, want) {
 		t.Errorf("labels = %q, want %q", labels, want)
 	}

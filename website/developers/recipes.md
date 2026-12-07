@@ -33,8 +33,8 @@ This updates the agent instructions, not the skills (see below).
 
 ## Update the skills in an existing project
 
-Until `layrgo skills sync` arrives (Phase 4), generate a throwaway project with
-the new Layrgo and copy its skills over:
+There's no command for this yet. Generate a throwaway project with the new
+Layrgo and copy its skills over:
 
 ```bash
 cd /tmp && layrgo init skillsrc --framework gin --database SQLite --no-orm
@@ -97,7 +97,7 @@ Cursor and Codex need nothing else.
 `AGENTS.md`: start with the `sdd` skill and wait for approval. Check that it
 loaded the skills (in Claude Code, `/skills`; in Cursor, Settings → Skills).
 
-**`... is not available yet: it is planned for Phase N`.** You chose a
+**`... is not available yet`.** You chose a
 frontend, repository layout or architecture that hasn't shipped. Use the
 default for now; [What works today](../what-works-today) tracks each one.
 

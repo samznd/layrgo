@@ -174,7 +174,7 @@ func validateConfig(cfg Config) error {
 	if err := checkFrameworkToolchain(cfg.Framework, runtime.Version()); err != nil {
 		return err
 	}
-	// Planned shapes fail here, with or without SDD, before anything is written.
+	// Unshipped shapes fail here, with or without SDD, before anything is written.
 	for _, o := range []struct{ option, value string }{
 		{"frontend", cfg.Frontend},
 		{"repository", cfg.Repository},

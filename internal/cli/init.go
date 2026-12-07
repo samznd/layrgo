@@ -68,8 +68,8 @@ but Fiber.
 Spec-driven development is on by default: the project gets layrgo.yaml, specs/
 and the workflow skills, and coding agents write a spec and a plan and wait for
 your approval before they build. --sdd=false generates the project exactly as
-before. Next.js, separate repositories and microservices are on the roadmap;
-choosing one says which phase ships it.
+before. Next.js, separate repositories and microservices aren't available yet;
+choosing one says where it stands.
 
 Scaffolding refuses to write into a non-empty directory; pass --force to override.`,
 	Args: cobra.MaximumNArgs(1),
@@ -118,9 +118,9 @@ func init() {
 	InitCmd.Flags().BoolVar(&flagSDD, "sdd", true, "set up spec-driven development (layrgo.yaml, specs/, skills); --sdd=false generates the project as before")
 	InitCmd.Flags().StringVar(&flagSDDMode, "sdd-mode", "standard", "SDD mode: standard, or guided for people who aren't software developers")
 	InitCmd.Flags().StringSliceVar(&flagAgents, "agents", project.Agents, "coding agents to set up for: "+strings.Join(project.Agents, ", "))
-	InitCmd.Flags().StringVar(&flagFrontend, "frontend", "none", "frontend: none (API only) or vite (React + Vite, with the modular monolith); nextjs is planned")
-	InitCmd.Flags().StringVar(&flagRepo, "repo", "monorepo", "repository layout: monorepo; separate is planned")
-	InitCmd.Flags().StringVar(&flagArchitecture, "architecture", "layered", "backend architecture: layered or modular-monolith; microservices is planned")
+	InitCmd.Flags().StringVar(&flagFrontend, "frontend", "none", "frontend: none (API only) or vite (React + Vite, with the modular monolith); nextjs is not available yet")
+	InitCmd.Flags().StringVar(&flagRepo, "repo", "monorepo", "repository layout: monorepo; separate is not available yet")
+	InitCmd.Flags().StringVar(&flagArchitecture, "architecture", "layered", "backend architecture: layered or modular-monolith; microservices is not available yet")
 }
 
 func resolveConfig(args []string) (scaffold.Config, error) {
@@ -197,7 +197,7 @@ func configFromFlags(name string) (scaffold.Config, error) {
 }
 
 // applySDDFlags validates the shape and SDD flags and sets them on cfg. A
-// planned but unshipped shape fails here, before any directory is created.
+// known but unshipped shape fails here, before any directory is created.
 func applySDDFlags(cfg *scaffold.Config) error {
 	shape := []struct {
 		option, flag string
@@ -365,7 +365,7 @@ func promptConfig() (scaffold.Config, error) {
 }
 
 // frontendChoices are the wizard's frontend options, in order, with their
-// layrgo.yaml values. Planned ones name the phase that ships them.
+// layrgo.yaml values. The labels say which ones aren't available yet.
 var frontendChoices = []struct{ label, value string }{
 	{"React + Vite (recommended)", "vite"},
 	{"None, API only", "none"},
@@ -373,14 +373,14 @@ var frontendChoices = []struct{ label, value string }{
 }
 
 // promptFrontend asks for the frontend. Picking one that doesn't ship yet
-// explains when it does and asks again.
+// says where it stands and asks again.
 func promptFrontend() (string, error) {
 	labels := make([]string, len(frontendChoices))
 	values := map[string]string{}
 	for i, c := range frontendChoices {
 		label := c.label
-		if phase, planned := project.Planned["frontend"][c.value]; planned {
-			label += " (coming in " + phase + ")"
+		if _, unavailable := project.Unavailable["frontend"][c.value]; unavailable {
+			label += " (not available yet)"
 		}
 		labels[i] = label
 		values[label] = c.value
@@ -405,7 +405,7 @@ func promptFrontend() (string, error) {
 }
 
 // architectureChoices are the wizard's architecture options, in order. The
-// labels of planned ones name the phase that ships them.
+// labels say which ones aren't available yet.
 func architectureChoices() (labels []string, values map[string]string) {
 	values = map[string]string{}
 	names := map[string]string{
@@ -415,8 +415,8 @@ func architectureChoices() (labels []string, values map[string]string) {
 	}
 	for _, v := range project.Architectures {
 		label := names[v]
-		if phase, planned := project.Planned["architecture"][v]; planned {
-			label += " (coming in " + phase + ")"
+		if _, unavailable := project.Unavailable["architecture"][v]; unavailable {
+			label += " (not available yet)"
 		}
 		labels = append(labels, label)
 		values[label] = v
@@ -425,7 +425,7 @@ func architectureChoices() (labels []string, values map[string]string) {
 }
 
 // promptArchitecture asks for the backend architecture. Picking one that
-// doesn't ship yet explains when it does and asks again, so the wizard never
+// doesn't ship yet says where it stands and asks again, so the wizard never
 // stops halfway or builds a partial project.
 func promptArchitecture() (string, error) {
 	labels, values := architectureChoices()

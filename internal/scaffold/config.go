@@ -9,7 +9,7 @@ type Config struct {
 	ORM         string // "none", "gorm", "xorm", "ent"
 
 	// The project's shape. Empty values mean what ships today: no frontend,
-	// one repository, the layered architecture. Values that are planned but
+	// one repository, the layered architecture. Values that are known but
 	// not shipped fail before anything is written.
 	Frontend     string // "none", "vite", "nextjs"
 	Repository   string // "monorepo", "separate"

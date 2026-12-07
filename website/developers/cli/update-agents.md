@@ -24,8 +24,8 @@ delete it. Files that are already current are left alone.
 
 ## What it doesn't do
 
-It doesn't update the skills in `.agents/skills/`. A command for that,
-`layrgo skills sync`, is planned for Phase 4. Until then, see
+It doesn't update the skills in `.agents/skills/`. Upgrading them
+in an existing project is planned, with no date. Until then, see
 [Recipes](../recipes#update-the-skills-in-an-existing-project).
 
 For projects made before v1.5.0, which have neither `layrgo.yaml` nor
