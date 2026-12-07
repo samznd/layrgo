@@ -63,7 +63,7 @@ Afterwards, score it:
 EOF
 }
 
-# min-* scenarios: a small repository Layrgo didn't make, set up with
+# min-* and unit-* scenarios: a small repository Layrgo didn't make, set up with
 # "layrgo adopt" from this checkout.
 if [[ ${SETUP:-sample} == adopt ]]; then
   layrgo=$root/bin/layrgo
@@ -99,7 +99,7 @@ perl -ni -e 'print unless m{^(\.agents/|\.claude/skills)$} || /^# Skills are cop
 # 2. The skills, in their one canonical place.
 mkdir -p "$dir/.agents/skills"
 for s in "$root"/skills/*/; do
-  [[ $(basename "$s") == sdd-minimal ]] && continue # only for adopted repositories
+  case $(basename "$s") in sdd-minimal | sdd-standard) continue ;; esac # only for adopted repositories
   cp -R "${s%/}" "$dir/.agents/skills/"
 done
 
