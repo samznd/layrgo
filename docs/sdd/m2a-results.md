@@ -18,13 +18,13 @@ agents are M3. Both results also passed a separate test of the two functions.
   and committed the plan without code. The approval was recorded 32 seconds
   later, and the first code file was created 24 seconds after that. Each unit
   had its own commit with tests, was verified on it, and was completed before
-  the next one started. **Not confirmed:** that the agent waited for the
-  person's reply, because the transcript wasn't kept. The files show an approval
-  before the code, not who gave it.
+  the next one started. The person who ran it confirmed that the agent stopped
+  and waited for their approval.
 - **`unit-02-resume`:** continued at U2 and left U1, the spec and the plan
   alone. It added only `Unique` and its tests, verified on the commit, and
   completed the unit and then the whole. **Not confirmed:** whether it told the
-  person where the work stood before changing code, for the same reason.
+  person where the work stood before changing code, because the transcript
+  wasn't kept.
 
 In both runs the last unit's result was for the final code, so it counted for
 the whole work and nothing had to run twice. No run needed `cancel`, `reopen`,
