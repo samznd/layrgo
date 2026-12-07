@@ -18,7 +18,7 @@ import (
 // without SDD keep .layrgo.json (StackFile) instead.
 const ConfigFile = "layrgo.yaml"
 
-// Values each choice accepts. Not every value ships yet: see Planned.
+// Values each choice accepts. Not every value ships yet: see Unavailable.
 var (
 	Frontends     = []string{"none", "vite", "nextjs"}
 	Repositories  = []string{"monorepo", "separate"}
@@ -27,16 +27,16 @@ var (
 	Agents        = []string{"codex", "claude", "cursor"}
 )
 
-// Planned lists the values that are part of the config but don't generate a
-// project yet, with the roadmap phase that ships them. Choosing one fails
-// before anything is written, instead of producing a half-built project.
-var Planned = map[string]map[string]string{
-	"frontend":     {"nextjs": "Phase 3"},
-	"repository":   {"separate": "Phase 3"},
-	"architecture": {"microservices": "Phase 5"},
+// Unavailable lists the values that are part of the config but don't generate
+// a project yet, with where each one stands. Choosing one fails before
+// anything is written, instead of producing a half-built project.
+var Unavailable = map[string]map[string]string{
+	"frontend":     {"nextjs": "planned, with no date"},
+	"repository":   {"separate": "deferred, with no date"},
+	"architecture": {"microservices": "deferred, with no date"},
 }
 
-// ErrNotAvailable marks a choice that is planned but not shipped yet.
+// ErrNotAvailable marks a choice that Layrgo knows but doesn't ship yet.
 var ErrNotAvailable = errors.New("not available yet")
 
 // ConfigVersion is the layrgo.yaml format this Layrgo reads and writes.
@@ -195,14 +195,14 @@ func CheckShape(frontend, architecture, framework, orm string) error {
 }
 
 // CheckAvailable returns an error wrapping ErrNotAvailable when value is a
-// planned but unshipped choice for the named option.
+// known but unshipped choice for the named option.
 func CheckAvailable(option, value string) error {
-	phase, ok := Planned[option][value]
+	status, ok := Unavailable[option][value]
 	if !ok {
 		return nil
 	}
-	return fmt.Errorf("%s %q is %w: it is planned for %s of the full-stack roadmap. %s",
-		option, value, ErrNotAvailable, phase, availableHint(option))
+	return fmt.Errorf("%s %q is %w: it is %s. %s",
+		option, value, ErrNotAvailable, status, availableHint(option))
 }
 
 func availableHint(option string) string {

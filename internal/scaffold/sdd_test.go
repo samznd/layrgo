@@ -225,10 +225,10 @@ func TestSDD_UnshippedShapesFailCleanly(t *testing.T) {
 		want         string
 		notAvailable bool
 	}{
-		{"nextjs", func(c *scaffold.Config) { c.Frontend = "nextjs" }, "Phase 3", true},
-		{"separate repos", func(c *scaffold.Config) { c.Repository = "separate" }, "Phase 3", true},
-		{"microservices", func(c *scaffold.Config) { c.Architecture = "microservices" }, "Phase 5", true},
-		{"microservices without SDD", func(c *scaffold.Config) { c.Architecture = "microservices"; c.SDD = nil }, "Phase 5", true},
+		{"nextjs", func(c *scaffold.Config) { c.Frontend = "nextjs" }, "planned", true},
+		{"separate repos", func(c *scaffold.Config) { c.Repository = "separate" }, "deferred", true},
+		{"microservices", func(c *scaffold.Config) { c.Architecture = "microservices" }, "deferred", true},
+		{"microservices without SDD", func(c *scaffold.Config) { c.Architecture = "microservices"; c.SDD = nil }, "deferred", true},
 		{"vite with layered", func(c *scaffold.Config) { c.Frontend = "vite" }, `needs architecture "modular-monolith"`, false},
 		{"modular monolith with fiber", func(c *scaffold.Config) { c.Architecture = "modular-monolith"; c.Framework = "Fiber" }, "Fiber v2", true},
 		{"modular monolith with an ORM", func(c *scaffold.Config) { c.Architecture = "modular-monolith"; c.ORM = "gorm" }, `orm "gorm"`, true},
