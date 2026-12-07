@@ -57,19 +57,18 @@ These combinations are refused, before anything is written:
 
 ### Options that aren't available yet
 
-`--architecture`, `--frontend` and `--repo` also accept values from the
-roadmap. Each one fails before anything is written, naming the phase that
-ships it:
+`--architecture`, `--frontend` and `--repo` also know values that don't ship
+yet. Each one fails before anything is written, saying where it stands:
 
-| Value | Ships in |
+| Value | Where it stands |
 |---|---|
-| `--frontend nextjs` | Phase 3 |
-| `--repo separate` | Phase 3 |
-| `--architecture microservices` | Phase 5 |
+| `--frontend nextjs` | Planned, with no date |
+| `--repo separate` | Deferred, with no date |
+| `--architecture microservices` | Deferred, with no date |
 
 ```text
 $ layrgo init shop --framework gin --database Postgres --no-orm --architecture microservices
-architecture "microservices" is not available yet: it is planned for Phase 5 of the full-stack roadmap. Use "modular-monolith" or "layered" for now.
+architecture "microservices" is not available yet: it is deferred, with no date. Use "modular-monolith" or "layered" for now.
 ```
 
 ## The wizard
@@ -77,10 +76,10 @@ architecture "microservices" is not available yet: it is planned for Phase 5 of 
 Without arguments, `layrgo init` asks, in order:
 
 1. Project name
-2. Frontend: *React + Vite (recommended)*, *None, API only*, *Next.js (coming
-   in Phase 3)*
+2. Frontend: *React + Vite (recommended)*, *None, API only*, *Next.js (not
+   available yet)*
 3. Backend architecture: *Layered (recommended)*, *Modular monolith*,
-   *Microservices (coming in Phase 5)*. Skipped with React + Vite, which needs
+   *Microservices (not available yet)*. Skipped with React + Vite, which needs
    the modular monolith.
 4. Web framework (Fiber isn't offered for the modular monolith)
 5. Database
@@ -89,7 +88,7 @@ Without arguments, `layrgo init` asks, in order:
 8. Are you a software developer? (No turns on guided mode)
 9. Which coding agents will work on this project? (all three selected)
 
-Picking an option that isn't available explains when it ships and asks again.
+Picking an option that isn't available says where it stands and asks again.
 Questions 8 and 9 are skipped when you answer No to question 7.
 
 ## Project names

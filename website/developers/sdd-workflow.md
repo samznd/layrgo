@@ -77,8 +77,9 @@ one instead.
   missing.
 
 These are instructions, not locks: nothing technically stops an agent that
-ignores them. A `layrgo spec check` command that flags code changes on a
-feature that isn't approved yet is planned for Phase 4.
+ignores them. The experimental `layrgo spec` commands do enforce some rules, but
+only for [small changes in a repository you already have](./small-changes), not
+in these projects yet.
 
 ## Guided mode
 

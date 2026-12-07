@@ -18,6 +18,9 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 ### Changed
 - A `layrgo.yaml` with a newer format version is refused with a message to
   upgrade Layrgo. What `layrgo init` generates is unchanged.
+- `layrgo init` no longer names roadmap phases for options that aren't
+  available. Next.js is planned; separate repositories and microservices are
+  deferred. None of them has a date.
 
 ## v1.8.0 — 2026-12-04
 

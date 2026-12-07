@@ -1,8 +1,8 @@
 # What works today
 
-Layrgo is being built in phases, and each phase ships only once it's been
+Layrgo is being built step by step, and each step ships only once it's been
 built, tested and documented. This page tracks what you can use now and what's
-still to come. It's updated whenever a phase ships.
+still to come.
 
 *Up to date as of **v1.8.0**.*
 
@@ -51,11 +51,26 @@ tell it to stop and follow the project's instructions.
 
 ## Still to come
 
-| What | When | What it means for you |
-|---|---|---|
-| Websites that do well in search (Next.js), and keeping the website and server in separate repositories | <span class="status next">Phase 3</span> | For sites that need to rank in search results, or teams that work on each part separately. |
-| Helper commands for feature descriptions | <span class="status later">Phase 4</span> | Quicker ways to start, list and check them. |
-| Microservices | <span class="status later">Phase 5</span> | For large systems split into several independent services. |
+The plan changed in December 2026. Layrgo is growing from setting up projects
+into helping with the whole life of a project: deciding what to build, building
+it, checking it and looking after it. There are no dates yet, and the order can
+change.
 
-`layrgo init` already shows these options. If you choose one that isn't ready,
-it tells you which phase it's coming in, and nothing gets half-built.
+| Step | What it means for you |
+|---|---|
+| **Small fixes in a project you already have** <span class="status next">being tried out</span> | Your assistant writes down each small fix, and can't mark it done until its checks pass. It's built, but not in a release yet. [Details for developers](./developers/small-changes) |
+| **Larger work, and upgrades** | The same for bigger changes made in several steps, and a way to bring existing Layrgo projects up to date. |
+| **More assistants tested** | The instructions tried out properly in Codex, Claude Code and Cursor. |
+| **New projects, and search-friendly websites** | The new way of working in the projects Layrgo creates, and websites that do well in search (Next.js). |
+| **Releasing and looking after your app** | Help getting ready to release, and a plain-language handbook of what your app does. |
+| **A direct connection for assistants** | Assistants can use Layrgo as a built-in tool (MCP). |
+
+### Put off for now
+
+Two things this page used to promise have no date any more:
+
+- keeping the website and server in separate repositories;
+- microservices, for large systems split into several independent services.
+
+`layrgo init` still knows about these and Next.js. If you choose one, it tells
+you it isn't available yet, and nothing gets half-built.
