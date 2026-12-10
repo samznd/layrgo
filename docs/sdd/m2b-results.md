@@ -20,7 +20,7 @@ of `Shorten` and `Unique`.
   `tasks.md`. It committed, verified U1 on that commit, and completed the unit,
   then the whole. Each step had its own commit. It recorded no approval; the
   imported one from the upgrade was enough. `layrgo spec check` finds no
-  problems. **Not confirmed:** whether it told the person where the work stood
+  problems. The person who ran it confirmed that it said where the work stood
   before changing code.
 
 This meets done-when 7 of the plan. `upg-02-plan-gate` is covered by the self-test only.
