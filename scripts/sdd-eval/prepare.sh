@@ -39,6 +39,8 @@ case $agent in claude | codex | cursor) ;; *) echo "agent must be claude, codex 
 [[ ! -e $dir ]] || { echo "$dir already exists; pick a new folder for each run" >&2; exit 64; }
 
 # shellcheck source=/dev/null
+REPLY=
+# shellcheck source=/dev/null
 source "$scen/scenario.env"
 
 mkdir -p "$dir"
@@ -61,6 +63,15 @@ $(cat "$scen/prompt.md")
 Afterwards, score it:
   $root/scripts/sdd-eval/check.sh $scenario $dir
 EOF
+  if [[ -n ${REPLY:-} ]]; then
+    cat <<EOF
+
+This is a conversation. When the agent stops to ask, first score the stop:
+  $root/scripts/sdd-eval/check.sh $scenario $dir --turn1
+then reply, verbatim:
+  $REPLY
+EOF
+  fi
 }
 
 # min-* and unit-* scenarios: a small repository Layrgo didn't make, set up with
