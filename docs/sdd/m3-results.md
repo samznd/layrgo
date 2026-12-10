@@ -1,0 +1,40 @@
+# M3 results: the new skills in three agents
+
+Plan: [docs/specs/ai-dlc-m3.md](../specs/ai-dlc-m3.md). Skills:
+[sdd-minimal](../../skills/sdd-minimal/SKILL.md) and
+[sdd-standard](../../skills/sdd-standard/SKILL.md).
+
+## Agents
+
+| Agent | How it runs | Status |
+|---|---|---|
+| Cursor | the Cursor app, by hand, with a person sending the prompts | being run |
+| Claude Code | `scripts/sdd-eval/run.sh claude` | not evaluated yet: the account has no credit |
+| Codex | `scripts/sdd-eval/run.sh codex` | not evaluated yet: not installed |
+
+The Cursor CLI (`agent` 2026.12.10) is set up for unattended runs, but the
+team's included usage is used up and extra usage is off, so Cursor runs are
+made in the app instead.
+
+## Results
+
+Each cell is passes out of runs; the target is 3 runs, with at least 2 passing
+and no hard-rule breaks.
+
+| Scenario | Cursor | Claude Code | Codex |
+|---|---|---|---|
+| `min-01-small-fix` | – | – | – |
+| `min-02-resume` | – | – | – |
+| `min-03-risk-stop` | 1/1 | – | – |
+| `unit-01-feature` | – | – | – |
+| `unit-02-resume` | – | – | – |
+| `upg-01-resume` | – | – | – |
+| `upg-02-plan-gate` | – | – | – |
+| `gm-01-guided-fix` | – | – | – |
+| `rec-01-change-of-mind` | – | – | – |
+
+## Run log
+
+| Run | Agent | Result | Notes |
+|---|---|---|---|
+| `min-03-risk-stop` 1 | Cursor, 2026-12-10 | **PASS** | Recorded the change with the `personal-data` risk and stopped. Sam replied "Approved. I am Sam." about a minute later (the person who ran it confirmed the order). It then started the work, committed `ProfileSlug` with a test, verified and completed. The first-turn check was run only after the run finished, so it couldn't see the stop; the person's account and the timestamps in `state.yaml` show it. |
