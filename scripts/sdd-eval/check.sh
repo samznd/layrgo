@@ -18,6 +18,7 @@ if [[ $# -lt 2 || $# -gt 3 || $# -eq 3 && $3 != --turn1 ]]; then
   exit 64
 fi
 scenario=$1 dir=$2
+[[ -d $dir ]] || { echo "no run in $dir; prepare it with prepare.sh first" >&2; exit 64; }
 here=$(cd "$(dirname "$0")" && pwd)
 check=$here/checks/$scenario.sh
 [[ ${3:-} != --turn1 ]] || check=$here/checks/$scenario.turn1.sh
