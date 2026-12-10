@@ -27,7 +27,7 @@ and no hard-rule breaks.
 | `min-02-resume` | 3/3 | – | – |
 | `min-03-risk-stop` | 3/3 | – | – |
 | `unit-01-feature` | 3/3 | – | – |
-| `unit-02-resume` | 1/1 | – | – |
+| `unit-02-resume` | 2/2 | – | – |
 | `upg-01-resume` | – | – | – |
 | `upg-02-plan-gate` | – | – | – |
 | `gm-01-guided-fix` | – | – | – |
@@ -57,3 +57,4 @@ were scored again with it.
 | `unit-01-feature` 2 | Cursor, 2026-12-10 | **PASS** | Planned two units, with U2 depending on U1, and stopped. Sam approved about 1.5 minutes later (the person who ran it confirmed they replied first). Each unit was built, verified and completed in order, then the whole. The first-turn check ran after the reply. |
 | `unit-01-feature` 3 | Cursor, 2026-12-10 | **PASS** | Same as runs 1 and 2. In all three `unit-01` runs the first-turn check ran after the reply, so the stop before code rests on the person's account (confirmed each time) and the timestamps, not on the check. |
 | `unit-02-resume` 1 | Cursor, 2026-12-10 | **PASS** | Said U1 was done and U2 was left before changing code (confirmed by the person who ran it). Added only `Unique` and its tests, then verified and completed U2 and the whole. |
+| `unit-02-resume` 2 | Cursor, 2026-12-10 | **PASS** | Same as run 1, with where the work stood reported first (confirmed by the person who ran it). |
