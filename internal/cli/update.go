@@ -66,7 +66,7 @@ func init() {
 	f.BoolVar(&flagUpdateDryRun, "dry-run", false, "print what would change, with diffs; write nothing")
 	f.BoolVar(&flagUpdateJSON, "json", false, "print the result as JSON")
 
-	UpdateCmd.AddCommand(UpdateAgentsCmd)
+	UpdateCmd.AddCommand(UpdateAgentsCmd, UpdateWorkflowCmd())
 }
 
 func printUpdateResult(out io.Writer, res *agents.Result) {

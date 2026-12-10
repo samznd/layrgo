@@ -1,0 +1,15 @@
+# How this project was set up. Skills and layrgo commands read this file.
+version: 1
+name: mm18
+frontend:
+  framework: none                # none | vite | nextjs
+repository: monorepo             # monorepo | separate
+backend:
+  architecture: modular-monolith # layered | modular-monolith | microservices
+  framework: gin
+  database: postgres
+  orm: none
+sdd:
+  enabled: true
+  mode: guided                   # standard | guided
+agents: [codex, claude, cursor]  # codex | claude | cursor

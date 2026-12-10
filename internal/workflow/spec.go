@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -22,6 +23,10 @@ var criterion = regexp.MustCompile(`^\s*[-*]\s+\*\*(AC-[0-9]+)\*\*\s+\S`)
 
 const criteriaHeading = "## How to check"
 
+// criteriaHeadings are the headings acceptance criteria can be under. Specs
+// written before "layrgo spec" use the second for standard-track work.
+var criteriaHeadings = []string{criteriaHeading, "## Acceptance criteria"}
+
 // parseSpec reads the title and the acceptance criteria.
 func parseSpec(b []byte) (spec, error) {
 	// Git may check the file out with other line endings; that's no change.
@@ -36,7 +41,7 @@ func parseSpec(b []byte) (spec, error) {
 			s.title = strings.TrimSpace(title)
 		}
 		if strings.HasPrefix(line, "## ") {
-			inCriteria = strings.TrimSpace(line) == criteriaHeading
+			inCriteria = slices.Contains(criteriaHeadings, strings.TrimSpace(line))
 			current = ""
 		}
 		m := criterion.FindStringSubmatch(line)

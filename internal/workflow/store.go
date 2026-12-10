@@ -185,6 +185,14 @@ func (s *Service) lock(id string) (unlock func(), err error) {
 	return func() { os.Remove(path) }, nil
 }
 
+// writeFile creates p, or replaces it in one step.
+func writeFile(p string, content []byte, create bool) error {
+	if create {
+		return fileutil.CreateNew(p, content)
+	}
+	return fileutil.WriteAtomic(p, content)
+}
+
 // lockAge is how old a lock has to be to count as left over. Writing takes a
 // fraction of a second.
 const lockAge = 10 * time.Second

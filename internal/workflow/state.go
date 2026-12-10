@@ -87,6 +87,16 @@ type State struct {
 	Approvals []Approval `yaml:"approvals" json:"approvals"`
 	Evidence  []Evidence `yaml:"evidence" json:"evidence"`
 	History   []Event    `yaml:"history" json:"history"`
+	// Upgraded is set on work whose status came from its spec.md, when
+	// "layrgo update workflow" moved the project to this workflow.
+	Upgraded *Upgrade `yaml:"upgraded,omitempty" json:"upgraded,omitempty"`
+}
+
+// Upgrade says where upgraded work stood before.
+type Upgrade struct {
+	From  string    `yaml:"from" json:"from"`   // its status in spec.md
+	Track string    `yaml:"track" json:"track"` // light or standard
+	At    time.Time `yaml:"at" json:"at"`
 }
 
 // Unit is a unit of work.
@@ -156,16 +166,17 @@ func (s *State) move(to Status, by, reason string, at time.Time) error {
 }
 
 // approval reports whether work may go on with this version of the spec, and
-// why not. Minimal work needs an approval only for its risks; Standard work
-// always does, for its plan too.
-func (s *State) approval(sp spec) (ok bool, why string) {
+// why not. Minimal work needs an approval only for its risks, unless always is
+// set (guided mode); Standard work always needs one, for its plan too.
+func (s *State) approval(sp spec, always bool) (ok bool, why string) {
 	standard := s.Depth == DepthStandard
+	always = always || standard
 	if len(s.Approvals) > 0 {
 		last := s.Approvals[len(s.Approvals)-1]
 		if last.Decision == Rejected {
 			return false, "the last decision was a rejection"
 		}
-		if len(s.Risks) == 0 && !standard {
+		if len(s.Risks) == 0 && !always {
 			return true, ""
 		}
 		if last.SpecHash != sp.hash {
@@ -181,8 +192,11 @@ func (s *State) approval(sp spec) (ok bool, why string) {
 		}
 		return true, ""
 	}
-	if standard {
+	switch {
+	case standard:
 		return false, "the spec and the plan aren't approved yet"
+	case always:
+		return false, "in guided mode, a person approves every piece of work before it starts"
 	}
 	if len(s.Risks) == 0 {
 		return true, ""
@@ -339,7 +353,7 @@ func (s *State) validate() error {
 				add("history entry %d is about a unit, which %s work doesn't track", i+1, DepthMinimal)
 			case h.From != at:
 				add("history entry %d starts from %q, not %q", i+1, h.From, at)
-			case first && h.To != Draft && h.To != Ready:
+			case first && h.To != Draft && h.To != Ready && s.Upgraded == nil:
 				add("history starts at %q", h.To)
 			case !first && h.From != h.To && !slices.Contains(transitions[h.From], h.To):
 				add("history entry %d goes from %q to %q, which isn't allowed", i+1, h.From, h.To)

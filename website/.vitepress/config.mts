@@ -63,6 +63,7 @@ export default defineConfig({
           items: [
             { text: 'Small changes', link: '/developers/small-changes' },
             { text: 'Larger work', link: '/developers/larger-work' },
+            { text: 'Upgrading a project', link: '/developers/upgrading' },
           ],
         },
       ],

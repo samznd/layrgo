@@ -1,0 +1,15 @@
+# How this project was set up. Skills and layrgo commands read this file.
+version: 1
+name: guided17
+frontend:
+  framework: none                # none | vite | nextjs
+repository: monorepo             # monorepo | separate
+backend:
+  architecture: layered          # layered | modular-monolith | microservices
+  framework: chi
+  database: postgres
+  orm: gorm
+sdd:
+  enabled: true
+  mode: guided                   # standard | guided
+agents: [claude, cursor]         # codex | claude | cursor

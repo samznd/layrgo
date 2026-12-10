@@ -13,6 +13,10 @@ allowed. You do the thinking and the code.
   it (https://github.com/samznd/layrgo).
 - When a command refuses, it says why. Deal with the reason; don't work around
   it.
+- **Guided mode:** if `layrgo.yaml` says `mode: guided`, the person isn't a
+  software developer. Follow [plain-language.md](references/plain-language.md)
+  whenever you talk to them. Every change then waits for their approval, risks
+  or not.
 
 ## 1. See where things stand
 
@@ -70,7 +74,8 @@ Never approve on their behalf. Silence or a question isn't approval. If they
 say no, record that with `--reject --reason "<why>"`.
 
 Without a risk, tell the person in one or two sentences what you recorded, and
-go on.
+go on. In guided mode, ask for their approval as above even without a risk;
+`layrgo spec status <id>` says when it's needed.
 
 ## 4. Do the work
 

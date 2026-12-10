@@ -1,0 +1,16 @@
+# Copilot instructions
+
+Read and follow [AGENTS.md](../AGENTS.md) at the repository root before making
+changes. It has the commands, the layout and a full example of adding a feature
+for this project's framework and database.
+
+The core rules:
+
+- One package per feature in `internal/<feature>/`, with `handler.go`, `service.go`,
+  `store.go` and `routes.go`. Dependencies point one way: handler → service → store.
+- Each layer depends on a small unexported interface it declares itself.
+- Only `cmd/main.go` reads `config.DB`; wire new features there.
+- Pass the request's `context.Context` down to every database call.
+- Don't add or upgrade dependencies unless the task needs it.
+- Before finishing: `gofmt -l .` prints nothing, and `go vet ./...`,
+  `go build ./...` and `go test ./...` pass.

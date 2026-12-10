@@ -30,6 +30,8 @@ var (
 type AgentOptions struct {
 	SDD    bool // the project uses spec-driven development
 	Guided bool // SDD guided mode
+	// Tracked: "layrgo spec" keeps the work's state (an upgraded project).
+	Tracked bool
 }
 
 // AgentsFile renders AGENTS.md: instructions for AI coding agents, specific to
@@ -66,6 +68,7 @@ func AgentsFile(module, framework, database, orm string, opts AgentOptions) (str
 		RouterVar:     fw.routerVar,
 		SDD:           opts.SDD,
 		Guided:        opts.SDD && opts.Guided,
+		Tracked:       opts.SDD && opts.Tracked,
 	})
 }
 

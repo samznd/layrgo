@@ -29,9 +29,9 @@ func Open(root string) (*Service, error) {
 	if !ok {
 		return nil, invalid("no %s here; run this from the root of a repository set up with \"layrgo adopt\"", project.ConfigFile)
 	}
-	if !cfg.Adopted {
+	if !cfg.Tracked() {
 		// Its skills keep the status in spec.md; a second one would disagree.
-		return nil, invalid("\"layrgo spec\" doesn't support projects made with \"layrgo init\" yet; their status is in each spec.md, and the sdd skill reads it")
+		return nil, invalid("this project keeps each feature's status in its spec.md. To have \"layrgo spec\" keep it, run \"layrgo update workflow\" first")
 	}
 	return &Service{
 		root: root,
@@ -123,7 +123,7 @@ func (s *Service) New(o NewOptions) (*Report, error) {
 	}
 
 	status := Ready
-	if len(risks) > 0 || o.Depth == DepthStandard {
+	if len(risks) > 0 || o.Depth == DepthStandard || s.guided() {
 		status = Draft
 	}
 	st := &State{
@@ -148,6 +148,14 @@ func (s *Service) New(o NewOptions) (*Report, error) {
 		return nil, err
 	}
 	return s.report(st, sp)
+}
+
+// guided reports whether the project is in guided mode, where every piece of
+// work waits for a person's approval.
+func (s *Service) guided() bool { return s.cfg.SDD.Mode == "guided" }
+
+func (s *Service) approval(st *State, sp spec) (bool, string) {
+	return st.approval(sp, s.guided())
 }
 
 // configChecks lists the names of the checks in layrgo.yaml, sorted.
@@ -309,7 +317,7 @@ func (s *Service) Start(ref, unit string, revision int, newRisks []string) (*Rep
 	if st.Depth == DepthMinimal && st.Status == Active {
 		return nil, refuse("work on %s has already started", st.ID)
 	}
-	if ok, why := st.approval(sp); !ok {
+	if ok, why := s.approval(st, sp); !ok {
 		return nil, refuse("%s needs an approval before work starts: %s", st.ID, why)
 	}
 	if st.Depth == DepthStandard {
@@ -455,7 +463,7 @@ func (s *Service) Complete(ref, unit string, revision int) (*Report, error) {
 	if st.Status != Active {
 		return nil, refuse("%s is %s; only active work can be completed", st.ID, st.Status)
 	}
-	if ok, why := st.approval(sp); !ok {
+	if ok, why := s.approval(st, sp); !ok {
 		return nil, refuse("%s needs an approval before it can be completed: %s", st.ID, why)
 	}
 	u, _, err := s.scope(st, unit)

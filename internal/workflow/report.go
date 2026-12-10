@@ -99,7 +99,7 @@ func (s *Service) report(st *State, sp spec) (*Report, error) {
 	if r.Checks, err = s.checkReports(st, nil, sp); err != nil {
 		return nil, err
 	}
-	approved, why := st.approval(sp)
+	approved, why := s.approval(st, sp)
 	if st.Depth == DepthStandard {
 		r.Plan = FeaturesDir + "/" + st.ID + "/" + planFile
 		for i := range st.Units {
@@ -280,7 +280,7 @@ func (s *Service) problems(id string) []string {
 	}
 	var out []string
 	add := func(format string, args ...any) { out = append(out, fmt.Sprintf(format, args...)) }
-	approved, why := st.approval(sp)
+	approved, why := s.approval(st, sp)
 	if !approved && (st.Status == Active || st.Status == Completed) {
 		add("it's %s without a valid approval: %s", st.Status, why)
 	}
@@ -292,7 +292,7 @@ func (s *Service) problems(id string) []string {
 			if _, ok := s.cfg.Check(name); !ok && st.Status != Completed {
 				add("it needs the check %q, which isn't in layrgo.yaml", name)
 			}
-			if st.Depth != DepthStandard || u.Status != Completed {
+			if st.Depth != DepthStandard || u.Status != Completed || st.Upgraded != nil && len(st.Evidence) == 0 {
 				continue
 			}
 			if e, ok := st.latest(u.ID, name); !ok || e.Result != Passed || !e.Clean {
@@ -302,6 +302,9 @@ func (s *Service) problems(id string) []string {
 	}
 	if st.Status != Completed {
 		return out
+	}
+	if st.Upgraded != nil && len(st.Evidence) == 0 {
+		return out // completed before the upgrade, when no check results were kept
 	}
 	if st.Depth == DepthMinimal && !slices.Equal(st.Units[0].Criteria, sp.criteria) {
 		add("its acceptance criteria changed after it was completed")

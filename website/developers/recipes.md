@@ -33,8 +33,10 @@ This updates the agent instructions, not the skills (see below).
 
 ## Update the skills in an existing project
 
-There's no command for this yet. Generate a throwaway project with the new
-Layrgo and copy its skills over:
+To move a v1.7 or v1.8 project to the workflow `layrgo spec` keeps, with its
+new skills, use [`layrgo update workflow`](./upgrading) (experimental). To
+refresh the skills of the workflow it has, generate a throwaway project with
+the new Layrgo and copy its skills over:
 
 ```bash
 cd /tmp && layrgo init skillsrc --framework gin --database SQLite --no-orm

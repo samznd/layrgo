@@ -1,0 +1,15 @@
+# How this project was set up. Skills and layrgo commands read this file.
+version: 1
+name: full18
+frontend:
+  framework: vite                # none | vite | nextjs
+repository: monorepo             # monorepo | separate
+backend:
+  architecture: modular-monolith # layered | modular-monolith | microservices
+  framework: stdlib
+  database: sqlite
+  orm: none
+sdd:
+  enabled: true
+  mode: standard                 # standard | guided
+agents: [codex, claude, cursor]  # codex | claude | cursor
