@@ -25,6 +25,7 @@ type Data struct {
 	RouterVar     string // the variable cmd/main.go passes to SetupRoutes
 	SDD           bool   // the project uses spec-driven development
 	Guided        bool   // SDD in guided mode, for people who don't write code
+	Tracked       bool   // "layrgo spec" keeps the work's state (an upgraded project)
 
 	// Set for the config templates only.
 	DriverImport  string

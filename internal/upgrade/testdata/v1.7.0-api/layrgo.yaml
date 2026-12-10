@@ -1,0 +1,15 @@
+# How this project was set up. Skills and layrgo commands read this file.
+version: 1
+name: api17
+frontend:
+  framework: none                # none | vite | nextjs
+repository: monorepo             # monorepo | separate
+backend:
+  architecture: layered          # layered | modular-monolith | microservices
+  framework: gin
+  database: sqlite
+  orm: none
+sdd:
+  enabled: true
+  mode: standard                 # standard | guided
+agents: [codex, claude, cursor]  # codex | claude | cursor

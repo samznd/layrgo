@@ -72,6 +72,7 @@ type Options struct {
 	Frontend  bool   // add the React + Vite frontend
 	SDD       bool   // the project uses spec-driven development
 	Guided    bool   // SDD guided mode: the person isn't a developer
+	Tracked   bool   // "layrgo spec" keeps the work's state (an upgraded project)
 }
 
 // File is one generated file.
@@ -93,6 +94,7 @@ type data struct {
 	Frontend      bool
 	SDD           bool
 	Guided        bool
+	Tracked       bool
 }
 
 var variant = regexp.MustCompile(`\.fw-([a-z]+)\.`)
@@ -157,6 +159,7 @@ func renderDir(root string, o Options) ([]File, error) {
 		Frontend:      o.Frontend,
 		SDD:           o.SDD,
 		Guided:        o.SDD && o.Guided,
+		Tracked:       o.SDD && o.Tracked,
 	}
 
 	var out []File
@@ -252,5 +255,6 @@ func OptionsFromConfig(c project.Config) Options {
 		Frontend:  c.Frontend.Framework == "vite",
 		SDD:       c.SDD.Enabled,
 		Guided:    c.SDD.Enabled && c.SDD.Mode == "guided",
+		Tracked:   c.SDD.Enabled && c.Tracked(),
 	}
 }

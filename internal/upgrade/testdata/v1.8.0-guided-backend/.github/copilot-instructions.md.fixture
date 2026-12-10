@@ -1,0 +1,13 @@
+# Copilot instructions
+
+Read and follow [AGENTS.md](../AGENTS.md) at the repository root before making
+changes. It has the commands, the layout and the rules for this project.
+
+The core rules:
+
+- `api/openapi.yaml` is the contract. Change it first, then run
+  `make generate`; never edit generated files (`*.gen.go`).
+- Business code lives in modules, `backend/internal/modules/<name>/`, which
+  talk only through their `contract` package.
+- Don't add or upgrade dependencies unless the task needs it.
+- Before finishing: `make lint` and `make test` pass.

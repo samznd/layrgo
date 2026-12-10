@@ -30,6 +30,13 @@ const (
 type Options struct {
 	Root   string // the project root, the directory with go.mod
 	DryRun bool   // report the changes and diffs; write nothing
+
+	// Config, when set, is used instead of the project's layrgo.yaml: the
+	// configuration "layrgo update workflow" is about to write.
+	Config *project.Config
+	// NoBackup replaces files without backing them up, for a caller that
+	// made sure Git has their old content.
+	NoBackup bool
 }
 
 // Result is what Update did. Its JSON form is the --json output.
@@ -60,7 +67,7 @@ func (r *Result) Changed() bool {
 // Update renders the agent files for the project's stack and writes the ones
 // that differ, backing up the old content of each file it replaces.
 func Update(opts Options) (*Result, error) {
-	files, detected, stack, err := render(opts.Root)
+	files, detected, stack, err := render(opts.Root, opts.Config)
 	if err != nil {
 		return nil, err
 	}
@@ -96,14 +103,14 @@ func isFullStack(root string) bool {
 
 // render returns the agent files for the project at root, and the stack it
 // used, with detected set when the stack came from go.mod rather than a file.
-func render(root string) ([]templates.GeneratedFile, bool, project.Stack, error) {
+func render(root string, cfg *project.Config) ([]templates.GeneratedFile, bool, project.Stack, error) {
 	if isFullStack(root) {
-		return renderFullStack(root)
+		return renderFullStack(root, cfg)
 	}
-	return renderLayered(root)
+	return renderLayered(root, cfg)
 }
 
-func renderFullStack(root string) ([]templates.GeneratedFile, bool, project.Stack, error) {
+func renderFullStack(root string, override *project.Config) ([]templates.GeneratedFile, bool, project.Stack, error) {
 	gomod, err := os.ReadFile(filepath.Join(root, "backend", "go.mod"))
 	if err != nil {
 		return nil, false, project.Stack{}, err
@@ -117,7 +124,7 @@ func renderFullStack(root string) ([]templates.GeneratedFile, bool, project.Stac
 	if err != nil {
 		return nil, false, project.Stack{}, err
 	}
-	cfg, hasConfig, err := project.LoadConfig(root)
+	cfg, hasConfig, err := loadConfig(root, override)
 	if err != nil {
 		return nil, false, project.Stack{}, err
 	}
@@ -129,6 +136,7 @@ func renderFullStack(root string) ([]templates.GeneratedFile, bool, project.Stac
 		Frontend:  statErr == nil,
 		SDD:       hasConfig && cfg.SDD.Enabled,
 		Guided:    hasConfig && cfg.SDD.Enabled && cfg.SDD.Mode == "guided",
+		Tracked:   hasConfig && cfg.SDD.Enabled && cfg.Tracked(),
 	}
 	fs, err := fullstack.AgentFiles(o)
 	if err != nil {
@@ -141,7 +149,7 @@ func renderFullStack(root string) ([]templates.GeneratedFile, bool, project.Stac
 	return out, detected, stack, nil
 }
 
-func renderLayered(root string) ([]templates.GeneratedFile, bool, project.Stack, error) {
+func renderLayered(root string, override *project.Config) ([]templates.GeneratedFile, bool, project.Stack, error) {
 	gomod, err := os.ReadFile(filepath.Join(root, "go.mod"))
 	if err != nil {
 		return nil, false, project.Stack{}, errors.New("no go.mod here; run this from the root of a Layrgo project")
@@ -156,14 +164,15 @@ func renderLayered(root string) ([]templates.GeneratedFile, bool, project.Stack,
 	}
 
 	// An SDD project keeps the SDD section of AGENTS.md.
-	cfg, hasConfig, err := project.LoadConfig(root)
+	cfg, hasConfig, err := loadConfig(root, override)
 	if err != nil {
 		return nil, false, project.Stack{}, err
 	}
 	sddOn := hasConfig && cfg.SDD.Enabled
 	files, err := templates.AgentFiles(module, stack.Framework, stack.Database, stack.ORM, templates.AgentOptions{
-		SDD:    sddOn,
-		Guided: sddOn && cfg.SDD.Mode == "guided",
+		SDD:     sddOn,
+		Guided:  sddOn && cfg.SDD.Mode == "guided",
+		Tracked: sddOn && cfg.Tracked(),
 	})
 	return files, detected, stack, err
 }
@@ -190,7 +199,7 @@ func update(opts Options, f templates.GeneratedFile) (File, error) {
 		return change, nil
 	}
 
-	if change.Status == Updated {
+	if change.Status == Updated && !opts.NoBackup {
 		backup, err := freeBackupPath(path)
 		if err != nil {
 			return change, err
@@ -220,4 +229,11 @@ func freeBackupPath(path string) (string, error) {
 		}
 	}
 	return "", fmt.Errorf("too many backups of %s; delete some", filepath.Base(path))
+}
+
+func loadConfig(root string, override *project.Config) (project.Config, bool, error) {
+	if override != nil {
+		return *override, true, nil
+	}
+	return project.LoadConfig(root)
 }

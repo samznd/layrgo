@@ -220,3 +220,19 @@ func TestEmbedIncludesEverySkill(t *testing.T) {
 		}
 	}
 }
+
+// The new workflow skills each carry the guided-mode guide, so each works on
+// its own; the copies must not drift apart.
+func TestPlainLanguageCopiesMatch(t *testing.T) {
+	var first []byte
+	for _, dir := range Adopted {
+		b, err := os.ReadFile(filepath.Join(dir, "references", "plain-language.md"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if first != nil && string(b) != string(first) {
+			t.Errorf("%s/references/plain-language.md differs from %s's; keep them the same", dir, Adopted[0])
+		}
+		first = b
+	}
+}

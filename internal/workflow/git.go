@@ -77,6 +77,22 @@ func (g Git) Dirty() ([]string, error) {
 	return files, nil
 }
 
+// Uncommitted lists every file that differs from the last commit, untracked
+// ones included, state files too.
+func (g Git) Uncommitted() ([]string, error) {
+	out, err := g.run("status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all")
+	if err != nil {
+		return nil, err
+	}
+	var files []string
+	for _, entry := range strings.Split(out, "\x00") {
+		if len(entry) > 3 {
+			files = append(files, entry[3:])
+		}
+	}
+	return files, nil
+}
+
 func (g Git) ChangedSince(commit string) (bool, error) {
 	if _, err := g.run("rev-parse", "--verify", "--quiet", commit+"^{commit}"); err != nil {
 		return true, nil

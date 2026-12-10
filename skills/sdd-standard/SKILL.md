@@ -14,6 +14,9 @@ allowed. You do the thinking, the plan and the code.
 - When a command refuses, it says why. Deal with the reason; don't work around
   it.
 - **No code before a person approves the spec and plan.**
+- **Guided mode:** if `layrgo.yaml` says `mode: guided`, the person isn't a
+  software developer. Follow [plain-language.md](references/plain-language.md)
+  whenever you talk to them, and show the plan as a plain summary of its units.
 
 ## 1. See where things stand
 

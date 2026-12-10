@@ -88,6 +88,31 @@ if [[ ${SETUP:-sample} == adopt ]]; then
   exit 0
 fi
 
+# upg-* scenarios: a project made by "layrgo init" with the older workflow, as
+# v1.7 and v1.8 made it (init's output hasn't changed since), with work in
+# progress, then upgraded with "layrgo update workflow".
+if [[ ${SETUP:-sample} == upgrade ]]; then
+  layrgo=$root/bin/layrgo
+  (cd "$root" && go build -o "$layrgo" ./cmd/layrgo)
+  rmdir "$dir"
+  (cd "$(dirname "$dir")" && "$layrgo" init "$(basename "$dir")" --framework gin --database sqlite --no-orm --agents "$agent" >/dev/null)
+  git_quiet init -b main
+  git_quiet add -A
+  git_quiet commit -m "Project made by layrgo init"
+  # shellcheck source=/dev/null
+  (cd "$dir" && source "$scen/setup.sh")
+  git_quiet add -A
+  git_quiet commit -m "Work in progress, before the upgrade"
+  (cd "$dir" && "$layrgo" update workflow >/dev/null)
+  git_quiet add -A
+  git_quiet commit -m "Upgrade the workflow"
+  print_prompt
+  echo
+  echo "The agent needs this build of layrgo on its PATH:"
+  echo "  export PATH=\"$root/bin:\$PATH\""
+  exit 0
+fi
+
 # 1. The sample project, without build output or installed packages.
 rsync -a --exclude node_modules --exclude dist --exclude .e2e --exclude '*.db' \
   --exclude cypress/screenshots --exclude cypress/videos "$sample/" "$dir/"

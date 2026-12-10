@@ -11,8 +11,9 @@ After that, your coding agent records each small change before making it, and
 it be completed when they pass on committed code.
 
 This page is about **small, contained changes**. For features and other work in
-several steps, see [Larger work](./larger-work). Neither is available in projects
-made with `layrgo init`, which have [their own workflow](./sdd-workflow).
+several steps, see [Larger work](./larger-work). Projects made with
+`layrgo init` have [their own workflow](./sdd-workflow); to use this one there,
+[upgrade the project](./upgrading) first.
 
 ## Set up a repository
 

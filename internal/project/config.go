@@ -83,6 +83,19 @@ type Backend struct {
 type SDD struct {
 	Enabled bool   `yaml:"enabled"`
 	Mode    string `yaml:"mode"`
+	// Workflow is WorkflowTracked once "layrgo update workflow" has moved the
+	// project to the workflow that "layrgo spec" keeps. Empty: the older one,
+	// where each spec.md holds its status.
+	Workflow string `yaml:"workflow,omitempty"`
+}
+
+// WorkflowTracked is SDD.Workflow for a project whose work "layrgo spec" keeps.
+const WorkflowTracked = "tracked"
+
+// Tracked reports whether "layrgo spec" keeps this project's work: it was set
+// up with "layrgo adopt", or upgraded with "layrgo update workflow".
+func (c Config) Tracked() bool {
+	return c.Adopted || c.SDD.Workflow == WorkflowTracked
 }
 
 // Stack returns the backend stack in the form .layrgo.json uses.
@@ -117,6 +130,9 @@ func (c Config) Validate() error {
 	if err := c.Stack().Validate(); err != nil {
 		bad = append(bad, err.Error())
 	}
+	if c.SDD.Workflow != "" && c.SDD.Workflow != WorkflowTracked {
+		bad = append(bad, fmt.Sprintf("sdd.workflow %q (allowed: %s, or leave it out)", c.SDD.Workflow, WorkflowTracked))
+	}
 	if len(bad) > 0 {
 		return fmt.Errorf("unsupported %s", strings.Join(bad, "; "))
 	}
@@ -129,6 +145,11 @@ func (c Config) Validate() error {
 	}
 	if err := CheckAvailable("architecture", c.Backend.Architecture); err != nil {
 		return err
+	}
+	if c.Tracked() {
+		if err := validateChecks(c.Checks); err != nil {
+			return err
+		}
 	}
 	return CheckShape(c.Frontend.Framework, c.Backend.Architecture, c.Backend.Framework, c.Backend.ORM)
 }
@@ -147,11 +168,16 @@ func (c Config) validateAdopted() error {
 			return fmt.Errorf("unsupported agent %q (allowed: %s)", a, strings.Join(Agents, ", "))
 		}
 	}
-	if len(c.Checks) == 0 {
+	return validateChecks(c.Checks)
+}
+
+// validateChecks checks the commands that "layrgo spec verify" runs.
+func validateChecks(checks []Check) error {
+	if len(checks) == 0 {
 		return errors.New("checks is empty; list at least one command that proves a change works")
 	}
 	seen := map[string]bool{}
-	for _, check := range c.Checks {
+	for _, check := range checks {
 		switch {
 		case !checkName.MatchString(check.Name):
 			return fmt.Errorf("check name %q must be lowercase letters, digits and single hyphens", check.Name)
@@ -246,7 +272,11 @@ func (c Config) Marshal() string {
 	line("sdd:", nil)
 	line(fmt.Sprintf("  enabled: %t", c.SDD.Enabled), nil)
 	line("  mode: "+c.SDD.Mode, SDDModes)
+	if c.SDD.Workflow != "" {
+		line("  workflow: "+c.SDD.Workflow, []string{"\"layrgo spec\" keeps each feature's state"})
+	}
 	line("agents: ["+strings.Join(c.Agents, ", ")+"]", Agents)
+	writeChecks(&b, c.Checks)
 	return b.String()
 }
 
@@ -258,11 +288,18 @@ func (c Config) marshalAdopted() string {
 	b.WriteString("adopted: true # an existing repository, set up with layrgo adopt\n")
 	fmt.Fprintf(&b, "sdd:\n  enabled: %t\n  mode: %s\n", c.SDD.Enabled, c.SDD.Mode)
 	b.WriteString("agents: [" + strings.Join(c.Agents, ", ") + "]\n")
-	b.WriteString("# The commands \"layrgo spec verify\" runs, from this folder.\nchecks:\n")
-	for _, check := range c.Checks {
-		fmt.Fprintf(&b, "  - name: %s\n    run: %s\n", yamlScalar(check.Name), yamlScalar(check.Run))
-	}
+	writeChecks(&b, c.Checks)
 	return b.String()
+}
+
+func writeChecks(b *strings.Builder, checks []Check) {
+	if len(checks) == 0 {
+		return
+	}
+	b.WriteString("# The commands \"layrgo spec verify\" runs, from this folder.\nchecks:\n")
+	for _, check := range checks {
+		fmt.Fprintf(b, "  - name: %s\n    run: %s\n", yamlScalar(check.Name), yamlScalar(check.Run))
+	}
 }
 
 // yamlScalar quotes s when YAML would otherwise read it as something else.
@@ -288,6 +325,7 @@ func ParseConfig(b []byte) (Config, error) {
 	lower(&c.Backend.Database)
 	lower(&c.Backend.ORM)
 	lower(&c.SDD.Mode)
+	lower(&c.SDD.Workflow)
 	if c.Backend.ORM == "" && !c.Adopted {
 		c.Backend.ORM = "none"
 	}
@@ -314,9 +352,14 @@ func LoadConfig(root string) (c Config, ok bool, err error) {
 	if c.Version > ConfigVersion {
 		return Config{}, false, fmt.Errorf("%s has version %d, and this Layrgo reads version %d; upgrade Layrgo", ConfigFile, c.Version, ConfigVersion)
 	}
-	if c.Adopted {
+	switch {
+	case c.Adopted:
 		err = c.Validate()
-	} else {
+	case c.Tracked():
+		if err = c.Stack().Validate(); err == nil {
+			err = validateChecks(c.Checks)
+		}
+	default:
 		err = c.Stack().Validate()
 	}
 	if err != nil {

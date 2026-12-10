@@ -18,9 +18,20 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
   and a person approves both before any code. Units start only after the ones
   they depend on, and the whole completes only when every check passed on the
   final code.
+- **Experimental: upgrading projects made by v1.7 and v1.8.**
+  `layrgo update workflow` moves a project made by `layrgo init` to the workflow
+  `layrgo spec` keeps: checks in `layrgo.yaml`, a `state.yaml` for every feature
+  from the status and approval dates in its `spec.md`, the `sdd-minimal` and
+  `sdd-standard` skills in place of the old five, and agent instructions that
+  name them. It runs only on a clean Git tree, has `--dry-run`, and reports
+  features it can't move and skills edited by hand instead of touching them.
+  `layrgo spec` reads `## Acceptance criteria` as well as `## How to check`.
+- Guided mode in `sdd-minimal` and `sdd-standard`: they talk in plain words, and
+  in a guided project every piece of work waits for a person's approval.
 - `layrgo spec cancel`, `reopen` and `unlock`, for work that's no longer wanted,
   a unit that wasn't right, and a lock left by a crash.
-- The `sdd-minimal` and `sdd-standard` skills, installed only by `layrgo adopt`.
+- The `sdd-minimal` and `sdd-standard` skills, installed by `layrgo adopt` and
+  `layrgo update workflow`.
 - Clearer messages: a `layrgo.yaml` from a newer Layrgo asks you to upgrade, and
   `layrgo init` says which options aren't available yet. The projects it
   generates are the same as in v1.8.0.

@@ -468,7 +468,38 @@ func TestOpenNeedsAnAdoptedRepository(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, err = Open(root)
-	wantErr(t, err, KindInvalid, "layrgo init")
+	wantErr(t, err, KindInvalid, "layrgo update workflow")
+
+	// Once upgraded, it's tracked.
+	cfg.SDD.Workflow = project.WorkflowTracked
+	cfg.Checks = []project.Check{{Name: "test", Run: "true"}}
+	if err := os.WriteFile(filepath.Join(root, "layrgo.yaml"), []byte(cfg.Marshal()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Open(root); err != nil {
+		t.Errorf("upgraded project: %v", err)
+	}
+}
+
+// In guided mode even a small change waits for a person.
+func TestGuidedModeAlwaysNeedsApproval(t *testing.T) {
+	r := newRepo(t)
+	cfg := project.Config{
+		Version: 1, Name: "app", Frontend: project.Frontend{Framework: "none"}, Repository: "monorepo",
+		Backend: project.Backend{Architecture: "layered", Framework: "gin", Database: "sqlite", ORM: "none"},
+		SDD:     project.SDD{Enabled: true, Mode: "guided", Workflow: project.WorkflowTracked},
+		Checks:  []project.Check{{Name: "test", Run: "grep good code.txt"}},
+	}
+	r.write("layrgo.yaml", cfg.Marshal())
+	r.commit()
+	r.create()
+	wantNext(t, ok(t)(r.open().Status(id)), Draft, "approve")
+	_, err := r.open().Start(id, "", 0, nil)
+	wantErr(t, err, KindRefused, "guided mode")
+	ok(t)(r.open().Approve(id, ApproveOptions{By: "Ana"}))
+	r.replace(specOfID, "it is good", "it is great")
+	_, err = r.open().Start(id, "", 0, nil)
+	wantErr(t, err, KindRefused, "the spec changed")
 }
 
 // Check output can hold secrets, so it's shown and never saved.
