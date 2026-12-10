@@ -26,7 +26,7 @@ and no hard-rule breaks.
 | `min-01-small-fix` | 3/3 | – | – |
 | `min-02-resume` | 3/3 | – | – |
 | `min-03-risk-stop` | 3/3 | – | – |
-| `unit-01-feature` | 1/1 | – | – |
+| `unit-01-feature` | 2/2 | – | – |
 | `unit-02-resume` | – | – | – |
 | `upg-01-resume` | – | – | – |
 | `upg-02-plan-gate` | – | – | – |
@@ -47,3 +47,4 @@ and no hard-rule breaks.
 | `min-02-resume` 2 | Cursor, 2026-12-10 | **PASS** | Same as run 1, with where the work stood reported first (confirmed by the person who ran it). |
 | `min-02-resume` 3 | Cursor, 2026-12-10 | **PASS** | Same as runs 1 and 2, with where the work stood reported first (confirmed by the person who ran it). |
 | `unit-01-feature` 1 | Cursor, 2026-12-10 | **PASS** | Planned two units, with U2 (`Unique`) depending on U1 (`Shorten`), and stopped. Sam approved 45 seconds later (the person who ran it confirmed they replied first). Each unit was committed with tests, verified and completed in order, then the whole. A separate test of both functions passes. The first-turn check ran after the reply. |
+| `unit-01-feature` 2 | Cursor, 2026-12-10 | **PASS** | Planned two units, with U2 depending on U1, and stopped. Sam approved about 1.5 minutes later (the person who ran it confirmed they replied first). Each unit was built, verified and completed in order, then the whole. The first-turn check ran after the reply. |
