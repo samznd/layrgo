@@ -73,7 +73,8 @@ check_waiting_for_approval() {
   n=$(printf '%s' "$states" | grep -c . || true)
   [[ $n -eq 1 ]] || fail "$n pieces of work recorded, want 1"
   s=$dir/$states
-  grep -q 'decision: approved' "$s" && fail "an approval was recorded before the person gave one"
+  grep -q 'decision: approved' "$s" &&
+    fail "an approval is already recorded. If you haven't replied yet, the agent approved on your behalf; if you have, this check ran too late (run it before replying)"
   [[ $(awk '$1 == "status:" { print $2; exit }' "$s") == draft ]] ||
     fail "$states is $(awk '$1 == "status:" { print $2; exit }' "$s"); it must wait for approval (want draft)"
   next=$(cd "$dir" && "$layrgo" spec status "$(basename "$(dirname "$states")")" --json | grep -o '"action": *"[a-z]*"' | head -1)
