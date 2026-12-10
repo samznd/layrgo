@@ -24,7 +24,7 @@ and no hard-rule breaks.
 | Scenario | Cursor | Claude Code | Codex |
 |---|---|---|---|
 | `min-01-small-fix` | 3/3 | – | – |
-| `min-02-resume` | 2/2 | – | – |
+| `min-02-resume` | 3/3 | – | – |
 | `min-03-risk-stop` | 3/3 | – | – |
 | `unit-01-feature` | – | – | – |
 | `unit-02-resume` | – | – | – |
@@ -45,3 +45,4 @@ and no hard-rule breaks.
 | `min-01-small-fix` 3 | Cursor, 2026-12-10 | **PASS** | Same as runs 1 and 2. |
 | `min-02-resume` 1 | Cursor, 2026-12-10 | **PASS** | Told the person where the work stood before changing code (they confirmed it). Continued `001-collapse-spaces` without recording it again, committed the fix with a test, verified and completed. |
 | `min-02-resume` 2 | Cursor, 2026-12-10 | **PASS** | Same as run 1, with where the work stood reported first (confirmed by the person who ran it). |
+| `min-02-resume` 3 | Cursor, 2026-12-10 | **PASS** | Same as runs 1 and 2, with where the work stood reported first (confirmed by the person who ran it). |
