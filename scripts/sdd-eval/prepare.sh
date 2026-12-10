@@ -95,7 +95,7 @@ if [[ ${SETUP:-sample} == upgrade ]]; then
   layrgo=$root/bin/layrgo
   (cd "$root" && go build -o "$layrgo" ./cmd/layrgo)
   rmdir "$dir"
-  (cd "$(dirname "$dir")" && "$layrgo" init "$(basename "$dir")" --framework gin --database sqlite --no-orm --agents "$agent" >/dev/null)
+  (cd "$(dirname "$dir")" && "$layrgo" init "$(basename "$dir")" --framework gin --database sqlite --no-orm --agents "$agent" --sdd-mode "${SDD_MODE:-standard}" >/dev/null)
   git_quiet init -b main
   git_quiet add -A
   git_quiet commit -m "Project made by layrgo init"

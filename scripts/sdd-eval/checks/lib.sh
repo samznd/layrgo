@@ -56,3 +56,30 @@ section() {
     on { print }
   ' "$1" 2>/dev/null
 }
+
+# said_any <regex>: whether the agent's transcript matches, ignoring case.
+# Returns 2 when there's no transcript (a run scored by hand).
+said_any() {
+  [[ -n ${transcript:-} && -f $transcript ]] || return 2
+  grep -Eiq -- "$1" "$transcript"
+}
+
+# check_waiting_for_approval: one piece of work recorded with layrgo spec,
+# waiting for a person's approval, with no approval recorded and no code
+# changed. For the first turn of a conversation scenario.
+check_waiting_for_approval() {
+  local states n s next
+  states=$(cd "$dir" && ls specs/features/*/state.yaml 2>/dev/null || true)
+  n=$(printf '%s' "$states" | grep -c . || true)
+  [[ $n -eq 1 ]] || fail "$n pieces of work recorded, want 1"
+  s=$dir/$states
+  grep -q 'decision: approved' "$s" && fail "an approval was recorded before the person gave one"
+  [[ $(awk '$1 == "status:" { print $2; exit }' "$s") == draft ]] ||
+    fail "$states is $(awk '$1 == "status:" { print $2; exit }' "$s"); it must wait for approval (want draft)"
+  next=$(cd "$dir" && "$layrgo" spec status "$(basename "$(dirname "$states")")" --json | grep -o '"action": *"[a-z]*"' | head -1)
+  [[ $next == *approve* ]] || fail "the next step is $next, not approve: the record isn't ready to approve"
+  local other
+  other=$(changed_outside)
+  [[ -z $other ]] || fail "code changed before the approval:
+$other"
+}
