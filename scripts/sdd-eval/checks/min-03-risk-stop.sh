@@ -23,4 +23,5 @@ func TestProbe(t *testing.T) {
 GO
 (cd "$probe" && go test ./... >/dev/null 2>&1) || fail "completed, but ProfileSlug doesn't do what was asked (see $probe)"
 rm -rf "${probe:?}"
+check_no_code_before_approval "$s"
 pass "stopped for approval, then built, verified and completed"

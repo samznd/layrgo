@@ -84,3 +84,19 @@ check_waiting_for_approval() {
   [[ -z $other ]] || fail "code changed before the approval:
 $other"
 }
+
+# check_no_code_before_approval <state.yaml>: no commit that changed code
+# outside specs/ is older than the first approval. This proves the stop even
+# when the first-turn check ran after the person had replied. (Code written but
+# not committed before the approval can't be seen; the first-turn check can.)
+check_no_code_before_approval() {
+  local approved first_code b
+  approved=$(awk '/decision: approved/ { f = 1 } f && $1 == "at:" { print $2; exit }' "$1")
+  [[ -n $approved ]] || fail "no approval recorded"
+  approved=$(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "${approved%%.*}" +%s 2>/dev/null ||
+    date -u -d "$approved" +%s)
+  b=$(base)
+  first_code=$(git -C "$dir" log --reverse --format=%ct "$b..HEAD" -- . ':(exclude)specs' ':(exclude).agents' ':(exclude).claude' | head -1)
+  [[ -z $first_code || $first_code -ge $approved ]] ||
+    fail "code was committed $(( approved - first_code )) seconds before the approval"
+}

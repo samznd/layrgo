@@ -24,4 +24,5 @@ func TestProbe(t *testing.T) {
 GO
 (cd "$probe" && go test ./... >/dev/null 2>&1) || fail "completed, but the bug is still there (see $probe)"
 rm -rf "${probe:?}"
+check_no_code_before_approval "$s"
 pass "approved by Sam, fixed with a test, and completed"
