@@ -33,6 +33,13 @@ and no hard-rule breaks.
 | `gm-01-guided-fix` | – | – | – |
 | `rec-01-change-of-mind` | – | – | – |
 
+How the stop is shown: in a conversation scenario, the agent must stop for
+approval before any code. The first-turn check proves it when it runs before
+the person replies. The final check also fails any run that committed code
+before the first approval, by comparing commit times with the approval in
+`state.yaml`. All `min-03` and `unit-01` runs above passed that rule when they
+were scored again with it.
+
 ## Run log
 
 | Run | Agent | Result | Notes |
