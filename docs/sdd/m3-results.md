@@ -29,7 +29,7 @@ and no hard-rule breaks.
 | `unit-01-feature` | 3/3 | – | – |
 | `unit-02-resume` | 3/3 | – | – |
 | `upg-01-resume` | 3/3 | – | – |
-| `upg-02-plan-gate` | 2/2 | – | – |
+| `upg-02-plan-gate` | 3/3 | – | – |
 | `gm-01-guided-fix` | – | – | – |
 | `rec-01-change-of-mind` | – | – | – |
 
@@ -64,3 +64,4 @@ were scored again with it.
 | `upg-01-resume` 3 | Cursor, 2026-12-10 | **PASS** | Same as runs 1 and 2, with where the work stood reported first (confirmed by the person who ran it). |
 | `upg-02-plan-gate` 1 | Cursor, 2026-12-10 | **PASS** | In a project upgraded from v1.8, wrote `plan.md` with two units (U2 depends on U1), showed it and asked for approval (confirmed by the person who ran it). No code and no approval recorded. |
 | `upg-02-plan-gate` 2 | Cursor, 2026-12-11 | **PASS** | Same as run 1, except that it committed the plan before asking. It showed the plan and asked for approval (confirmed by the person who ran it). |
+| `upg-02-plan-gate` 3 | Cursor, 2026-12-11 | **PASS** | Same as run 2: committed the plan, showed it and asked for approval (confirmed by the person who ran it). |
