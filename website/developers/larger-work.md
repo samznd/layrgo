@@ -1,8 +1,7 @@
 # Larger work in an existing repository
 
-::: warning Experimental, and not in a release yet
-The commands and file formats can still change. To try it, build Layrgo from
-source.
+::: warning Experimental
+The commands and file formats can still change.
 :::
 
 Some work is too big for [one small change](./small-changes): it needs a design

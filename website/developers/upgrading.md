@@ -1,8 +1,7 @@
 # Upgrading a project's workflow
 
-::: warning Experimental, and not in a release yet
-The commands and file formats can still change. To try it, build Layrgo from
-source.
+::: warning Experimental
+The commands and file formats can still change.
 :::
 
 Projects made by `layrgo init` in v1.7 and v1.8 keep each feature's status in

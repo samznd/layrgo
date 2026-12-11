@@ -11,7 +11,7 @@
 [![Docs](https://img.shields.io/badge/docs-samznd.github.io%2Flayrgo-0284C7)](https://samznd.github.io/layrgo/)
 
 <p align="center">
-  <img src="docs/assets/layrgo-banner.png" width="600" alt="Layrgo v1.7.0. AI builds it. You press go. layrgo init scaffolds a layered Go API and sets up spec-driven development (layrgo.yaml, specs, agent skills); after the spec and plan are approved, the agent runs layrgo add feature order, which wires the feature and passes gofmt, build, vet and tests. Next: full-stack with React + Vite and an OpenAPI contract.">
+  <img src="docs/assets/layrgo-banner.png" width="600" alt="Layrgo v1.9.0. AI builds it. You press go. layrgo init scaffolds a layered Go API and sets up spec-driven development (layrgo.yaml, specs, agent skills); after the spec and plan are approved, the agent runs layrgo add feature order, which wires the feature and passes gofmt, build, vet and tests. New: layrgo adopt, experimental, for a repository you already have.">
 </p>
 
 **AI builds it. You press go.**
@@ -206,9 +206,32 @@ project ([Phase 0 results](docs/sdd/phase-0-results.md)):
 
 These are single runs from one tool, so treat them as a first signal.
 
+## Existing repositories (experimental)
+
+`layrgo adopt` sets up a Git repository you already have, in any language,
+without overwriting anything. Your agent then records each change with
+`layrgo spec`, and can complete it only when your checks pass on committed
+code.
+
+```bash
+cd your-repo
+layrgo adopt --check "test=go test ./..."   # use your own test command
+```
+
+- **[Small changes](https://samznd.github.io/layrgo/developers/small-changes)** need
+  your approval only when they carry a risk, such as personal data.
+- **[Larger work](https://samznd.github.io/layrgo/developers/larger-work)** is split
+  into units, with a plan you approve before any code.
+- **[Projects made with v1.7 or v1.8](https://samznd.github.io/layrgo/developers/upgrading)**
+  move to this workflow with `layrgo update workflow`.
+
+The commands and file formats can still change. The skills passed their checks
+in 27 of 27 [Cursor runs](docs/sdd/m3-results.md); they haven't been evaluated
+in Claude Code or Codex.
+
 ## Full-stack projects
 
-Since v1.8.0, Layrgo makes two more shapes besides the layered API:
+Layrgo makes two more shapes besides the layered API:
 
 | Shape | Flags | What you get |
 |---|---|---|
@@ -318,6 +341,9 @@ layrgo init                  # interactive wizard
 layrgo init myapp --flags    # non-interactive scaffold
 layrgo add feature <name> --fields "..."   # add a feature to the project in .
 layrgo update agents         # refresh AGENTS.md and friends after upgrading
+layrgo adopt                 # set up a repository you already have (experimental)
+layrgo spec                  # record, verify and complete changes (experimental)
+layrgo update workflow       # move a v1.7 or v1.8 project to the new workflow (experimental)
 layrgo version               # print version
 layrgo --help
 ```
@@ -396,11 +422,14 @@ up to date are left alone. `--json` prints the result for scripts.
 layrgo/
 ├── cmd/layrgo/          # CLI entry point
 ├── internal/
-│   ├── cli/             # Commands (init, add feature, update agents, version)
+│   ├── cli/             # Commands (init, add feature, adopt, spec, update, version)
 │   ├── scaffold/        # Scaffolding engine
 │   ├── feature/         # add feature: names, fields, wiring, checks
 │   ├── project/         # An existing project's module and stack (.layrgo.json)
 │   ├── agents/          # update agents: rewrites the agent instruction files
+│   ├── adopt/           # adopt: sets up a repository you already have
+│   ├── workflow/        # spec: each change's state, approvals and checks
+│   ├── upgrade/         # update workflow: moves older projects to the new workflow
 │   ├── textdiff/        # Unified diffs for --dry-run
 │   ├── templates/       # Template rendering
 │   │   └── files/       # The templates, AGENTS.md's included
@@ -456,12 +485,12 @@ Merging a change under `website/` to `master` publishes it to
 
 ## Releases
 
-Versioning follows [Semantic Versioning](https://semver.org/) with `v`-prefixed git tags (`v1.0.0`, `v1.1.0`, …, `v1.7.0`).
+Versioning follows [Semantic Versioning](https://semver.org/) with `v`-prefixed git tags (`v1.0.0`, `v1.1.0`, …, `v1.9.0`).
 
 ```bash
 # tag a release (triggers GoReleaser via GitHub Actions)
-git tag -a v1.7.0 -m "v1.7.0"
-git push origin v1.7.0
+git tag -a v1.9.0 -m "v1.9.0"
+git push origin v1.9.0
 ```
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
@@ -481,10 +510,10 @@ See [CHANGELOG.md](CHANGELOG.md) for release notes.
   - [x] Phase 1: `layrgo.yaml`, `specs/`, skills and agent files in today's API-only output; `--sdd=false` leaves it unchanged
   - [x] Phase 2: React + Vite frontend, modular monolith, monorepo, OpenAPI generation for both sides
 - [ ] An AI-driven development lifecycle ([plan](docs/specs/ai-dlc-m1.md)), which replaces the earlier Phases 3–5. No dates are set, and each milestone is approved before it starts:
-  - [x] M1: one small change, end to end, in a repository you already have (`layrgo adopt`, `layrgo spec`). Experimental, and not in a release yet
-  - [x] M2a: larger work in dependent steps, and recovery, in the same repositories ([plan](docs/specs/ai-dlc-m2a.md)). Experimental, and not in a release yet
-  - [x] M2b: upgrading projects made with v1.7 and v1.8, skills included ([plan](docs/specs/ai-dlc-m2b.md)). Experimental, and not in a release yet
-  - [ ] M3: the skills evaluated in Codex, Claude Code and Cursor
+  - [x] M1: one small change, end to end, in a repository you already have (`layrgo adopt`, `layrgo spec`). Experimental, in v1.9.0
+  - [x] M2a: larger work in dependent steps, and recovery, in the same repositories ([plan](docs/specs/ai-dlc-m2a.md)). Experimental, in v1.9.0
+  - [x] M2b: upgrading projects made with v1.7 and v1.8, skills included ([plan](docs/specs/ai-dlc-m2b.md)). Experimental, in v1.9.0
+  - [x] M3: the skills evaluated in Cursor ([results](docs/sdd/m3-results.md)); Claude Code and Codex not evaluated
   - [ ] M4: the lifecycle in generated projects; Next.js frontend
   - [ ] M5: release readiness and operations; a product handbook
   - [ ] M6: MCP server, so agents can call Layrgo as a tool

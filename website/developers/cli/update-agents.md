@@ -36,7 +36,7 @@ For projects made before v1.5.0, which have neither `layrgo.yaml` nor
 
 ```text
 $ layrgo version
-layrgo v1.7.0
+layrgo v1.9.0
 ```
 
 Builds from source without a release tag show `dev` with the commit and build
