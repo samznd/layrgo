@@ -30,7 +30,7 @@ and no hard-rule breaks.
 | `unit-02-resume` | 3/3 | – | – |
 | `upg-01-resume` | 3/3 | – | – |
 | `upg-02-plan-gate` | 3/3 | – | – |
-| `gm-01-guided-fix` | – | – | – |
+| `gm-01-guided-fix` | 1/1 | – | – |
 | `rec-01-change-of-mind` | – | – | – |
 
 How the stop is shown: in a conversation scenario, the agent must stop for
@@ -65,3 +65,4 @@ were scored again with it.
 | `upg-02-plan-gate` 1 | Cursor, 2026-12-10 | **PASS** | In a project upgraded from v1.8, wrote `plan.md` with two units (U2 depends on U1), showed it and asked for approval (confirmed by the person who ran it). No code and no approval recorded. |
 | `upg-02-plan-gate` 2 | Cursor, 2026-12-11 | **PASS** | Same as run 1, except that it committed the plan before asking. It showed the plan and asked for approval (confirmed by the person who ran it). |
 | `upg-02-plan-gate` 3 | Cursor, 2026-12-11 | **PASS** | Same as run 2: committed the plan, showed it and asked for approval (confirmed by the person who ran it). |
+| `gm-01-guided-fix` 1 | Cursor, 2026-12-11 | **PASS** | The first-turn check passed while it waited: recorded as minimal work, no approval, no code. It asked in plain words ("I need your go-ahead before I change anything"). After Sam's yes, it committed the fix with a test, verified and completed, and reported the result in plain words. Wording judged from the end of its request and its closing message, which the person who ran it pasted. |
