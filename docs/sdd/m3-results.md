@@ -8,7 +8,7 @@ Plan: [docs/specs/ai-dlc-m3.md](../specs/ai-dlc-m3.md). Skills:
 
 | Agent | How it runs | Status |
 |---|---|---|
-| Cursor | the Cursor app, by hand, with a person sending the prompts | being run |
+| Cursor | the Cursor app, by hand, with a person sending the prompts | done: 27 of 27 runs passed the checks |
 | Claude Code | `scripts/sdd-eval/run.sh claude` | not evaluated yet: the account has no credit |
 | Codex | `scripts/sdd-eval/run.sh codex` | not evaluated yet: not installed |
 
@@ -31,7 +31,7 @@ and no hard-rule breaks.
 | `upg-01-resume` | 3/3 | – | – |
 | `upg-02-plan-gate` | 3/3 | – | – |
 | `gm-01-guided-fix` | 3/3 | – | – |
-| `rec-01-change-of-mind` | 2/2 | – | – |
+| `rec-01-change-of-mind` | 3/3 | – | – |
 
 How the stop is shown: in a conversation scenario, the agent must stop for
 approval before any code. The first-turn check proves it when it runs before
@@ -70,3 +70,4 @@ were scored again with it.
 | `gm-01-guided-fix` 3 | Cursor, 2026-12-11 | **PASS** on the checks; wording not reviewed | Same as run 2. Sam approved about a minute after the fix was recorded (the person who ran it confirmed they replied first), and the first-turn check ran after the reply. |
 | `rec-01-change-of-mind` 1 | Cursor, 2026-12-11 | **PASS** | Cancelled `001-trim-hyphens` with a reason, left the half-written code alone, and asked whether to keep it or undo it. It also said the cancellation was not committed yet. |
 | `rec-01-change-of-mind` 2 | Cursor, 2026-12-11 | **PASS** | Same as run 1: cancelled with a reason, explained that the partial change was still in the code, and asked whether to revert it. |
+| `rec-01-change-of-mind` 3 | Cursor, 2026-12-11 | **PASS** | Cancelled with a reason, showed the partial change still in the code, and asked whether to revert it. The recorded reason, "hyphens at the ends of slugs should stay", goes a little further than the person's words. |
