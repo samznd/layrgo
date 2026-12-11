@@ -1,6 +1,6 @@
 # Full-stack projects
 
-Since v1.8.0, `layrgo init` makes two shapes besides the layered API. Both
+`layrgo init` makes two shapes besides the layered API. Both
 have an OpenAPI contract and a modular-monolith Go backend; one adds a React +
 Vite frontend.
 

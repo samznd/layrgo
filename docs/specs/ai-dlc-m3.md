@@ -1,6 +1,7 @@
 # Plan: AI-DLC, Milestone 3 (the new skills tested in three agents)
 
-Status: **authorized 2026-12-10**, for this milestone only · Builds on
+Status: **done 2026-12-11, in Cursor only** (authorized 2026-12-10, for this
+milestone only; see [the results](../sdd/m3-results.md)) · Builds on
 [M1](ai-dlc-m1.md), [M2a](ai-dlc-m2a.md) and [M2b](ai-dlc-m2b.md)
 
 ## Scope

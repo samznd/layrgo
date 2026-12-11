@@ -14,8 +14,8 @@ five-minute version.
   run both with `docker compose up --build`). SQLite needs nothing extra.
 - For a full-stack project: Node 22 and pnpm 8. `make` is used by every
   modular-monolith project.
-- An AI coding assistant if you're using the spec-driven workflow. Cursor and
-  Claude Code are tested; see [What works today](../what-works-today).
+- An AI coding assistant if you're using the spec-driven workflow. See
+  [What works today](../what-works-today).
 
 ## Install
 
@@ -37,7 +37,7 @@ curl http://localhost:3000/api/v1/message
 ```
 
 That creates a layered Go API with spec-driven development set up. Add
-`--sdd=false` for the project exactly as Layrgo generated it before v1.7.0.
+`--sdd=false` for a project without it.
 
 For a full-stack project instead:
 

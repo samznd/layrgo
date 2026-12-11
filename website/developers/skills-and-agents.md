@@ -29,8 +29,8 @@ calling each other, because not every assistant lets one skill start another.
 
 | Assistant | How | Tested |
 |---|---|---|
-| Claude Code | `.claude/skills`, a link to `.agents/skills` | Yes, with this layout (v2.1.333) |
-| Cursor | Reads `.agents/skills` directly | Yes, with this layout (3.24.18) |
+| Claude Code | `.claude/skills`, a link to `.agents/skills` | Yes |
+| Cursor | Reads `.agents/skills` directly | Yes |
 | Codex | `AGENTS.md` tells it where the skills are | Not yet |
 
 `--agents` decides what's set up. Leaving `claude` out means no `.claude/`

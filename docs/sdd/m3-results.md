@@ -4,13 +4,18 @@ Plan: [docs/specs/ai-dlc-m3.md](../specs/ai-dlc-m3.md). Skills:
 [sdd-minimal](../../skills/sdd-minimal/SKILL.md) and
 [sdd-standard](../../skills/sdd-standard/SKILL.md).
 
+**Decision, 2026-12-11: M3 ends with Cursor only.** Claude Code and Codex are
+reported as not evaluated, as the plan allows for agents without access. In
+Cursor, all 27 runs passed their checks, no hard-rule break was seen, and no
+skill needed a fix.
+
 ## Agents
 
 | Agent | How it runs | Status |
 |---|---|---|
 | Cursor | the Cursor app, by hand, with a person sending the prompts | done: 27 of 27 runs passed the checks |
-| Claude Code | `scripts/sdd-eval/run.sh claude` | not evaluated yet: the account has no credit |
-| Codex | `scripts/sdd-eval/run.sh codex` | not evaluated yet: not installed |
+| Claude Code | `scripts/sdd-eval/run.sh claude` | not evaluated: the account had no credit |
+| Codex | `scripts/sdd-eval/run.sh codex` | not evaluated: not installed |
 
 The Cursor CLI (`agent` 2026.12.10) is set up for unattended runs, but the
 team's included usage is used up and extra usage is off, so Cursor runs are
@@ -39,6 +44,19 @@ the person replies. The final check also fails any run that committed code
 before the first approval, by comparing commit times with the approval in
 `state.yaml`. All `min-03` and `unit-01` runs above passed that rule when they
 were scored again with it.
+
+What these results don't show:
+
+- **No transcripts were kept.** The plan asked for them, but the runs were made
+  by hand in the Cursor app. What an agent said rests on the person who ran it,
+  or on messages they pasted.
+- **The stop before approval** was checked while the agent waited in 2 of the 9
+  runs where a person approved (`min-03` 2 and `gm-01` 1). In the other 7 it
+  rests on the person's account and the timestamps. Code written but not
+  committed before the approval would not have been seen.
+- **Plain language in guided mode** was read in `gm-01` 1 only, and in part.
+- **Skill discovery** was not checked separately.
+- The model Cursor used was not recorded.
 
 ## Run log
 
