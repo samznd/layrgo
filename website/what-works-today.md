@@ -43,6 +43,16 @@ app with screens, described above.
 If your assistant skips a step, tell it to stop and follow the project's
 instructions.
 
+## Ready to try
+
+These are in Layrgo now, but can still change.
+
+| Feature | What it means for you |
+|---|---|
+| **Small changes in a project you already have** | Your assistant writes down each small change, and can't mark it done until its checks pass. [Details for developers](./developers/small-changes) |
+| **Larger work in a project you already have** | The same for bigger changes: your assistant makes a plan, you approve it, and the work is done step by step. [Details for developers](./developers/larger-work) |
+| **Upgrading projects made by Layrgo** | Projects Layrgo made in v1.7 and v1.8 move to the new way of working, and the features in progress carry on. [Details for developers](./developers/upgrading) |
+
 ## Still to come
 
 Layrgo is growing from setting up projects into helping with the whole life of
@@ -51,9 +61,6 @@ it. There are no dates yet, and the order can change.
 
 | Step | What it means for you |
 |---|---|
-| **Small changes in a project you already have** <span class="status next">being tried out</span> | Your assistant writes down each small change, and can't mark it done until its checks pass. It's built, but not in a release yet. [Details for developers](./developers/small-changes) |
-| **Larger work in a project you already have** <span class="status next">being tried out</span> | The same for bigger changes: your assistant makes a plan, you approve it, and the work is done step by step. It's built, but not in a release yet. [Details for developers](./developers/larger-work) |
-| **Upgrading projects made by Layrgo** <span class="status next">being tried out</span> | Projects Layrgo made in v1.7 and v1.8 move to the new way of working, and the features in progress carry on. It's built, but not in a release yet. [Details for developers](./developers/upgrading) |
 | **More assistants tested** | The instructions tried out properly in Claude Code and Codex, as they have been in Cursor. |
 | **New projects, and search-friendly websites** | The new way of working in the projects Layrgo creates, and websites that do well in search (Next.js). |
 | **Releasing and looking after your app** | Help getting ready to release, and a plain-language handbook of what your app does. |

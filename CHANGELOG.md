@@ -3,7 +3,10 @@
 All notable changes to this project are documented here.
 This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.PATCH`).
 
-## Unreleased
+## v1.9.0 — 2026-12-11
+
+The new workflow is experimental, and has been evaluated with agents only in
+Cursor ([results](docs/sdd/m3-results.md)).
 
 ### Added
 - **Experimental: small changes in a repository you already have.**

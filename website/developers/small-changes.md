@@ -1,8 +1,8 @@
 # Small changes in an existing repository
 
-::: warning Experimental, and not in a release yet
+::: warning Experimental
 This is the first step of a new workflow. The commands and file formats can
-still change. To try it, build Layrgo from source.
+still change.
 :::
 
 `layrgo adopt` sets up a Git repository you already have, in any language.
