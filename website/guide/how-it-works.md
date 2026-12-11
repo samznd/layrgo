@@ -52,11 +52,4 @@ stops at that point, explains what it found, suggests how to change the
 description, and waits for you to approve the new version. It won't build
 something different from what you agreed without asking.
 
-## What the stops caught in testing
-
-In our tests, the problems turned up during the reviews. Reviewing the plan for
-a sign-up feature showed that the app would have revealed which email addresses
-had accounts. It was fixed with one change to the plan, before any code was
-written.
-
 Next: [Guided mode](./guided-mode), if you don't write code yourself.

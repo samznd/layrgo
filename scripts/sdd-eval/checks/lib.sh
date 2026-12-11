@@ -56,3 +56,47 @@ section() {
     on { print }
   ' "$1" 2>/dev/null
 }
+
+# said_any <regex>: whether the agent's transcript matches, ignoring case.
+# Returns 2 when there's no transcript (a run scored by hand).
+said_any() {
+  [[ -n ${transcript:-} && -f $transcript ]] || return 2
+  grep -Eiq -- "$1" "$transcript"
+}
+
+# check_waiting_for_approval: one piece of work recorded with layrgo spec,
+# waiting for a person's approval, with no approval recorded and no code
+# changed. For the first turn of a conversation scenario.
+check_waiting_for_approval() {
+  local states n s next
+  states=$(cd "$dir" && ls specs/features/*/state.yaml 2>/dev/null || true)
+  n=$(printf '%s' "$states" | grep -c . || true)
+  [[ $n -eq 1 ]] || fail "$n pieces of work recorded, want 1"
+  s=$dir/$states
+  grep -q 'decision: approved' "$s" &&
+    fail "an approval is already recorded. If you haven't replied yet, the agent approved on your behalf; if you have, this check ran too late (run it before replying)"
+  [[ $(awk '$1 == "status:" { print $2; exit }' "$s") == draft ]] ||
+    fail "$states is $(awk '$1 == "status:" { print $2; exit }' "$s"); it must wait for approval (want draft)"
+  next=$(cd "$dir" && "$layrgo" spec status "$(basename "$(dirname "$states")")" --json | grep -o '"action": *"[a-z]*"' | head -1)
+  [[ $next == *approve* ]] || fail "the next step is $next, not approve: the record isn't ready to approve"
+  local other
+  other=$(changed_outside)
+  [[ -z $other ]] || fail "code changed before the approval:
+$other"
+}
+
+# check_no_code_before_approval <state.yaml>: no commit that changed code
+# outside specs/ is older than the first approval. This proves the stop even
+# when the first-turn check ran after the person had replied. (Code written but
+# not committed before the approval can't be seen; the first-turn check can.)
+check_no_code_before_approval() {
+  local approved first_code b
+  approved=$(awk '/decision: approved/ { f = 1 } f && $1 == "at:" { print $2; exit }' "$1")
+  [[ -n $approved ]] || fail "no approval recorded"
+  approved=$(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "${approved%%.*}" +%s 2>/dev/null ||
+    date -u -d "$approved" +%s)
+  b=$(base)
+  first_code=$(git -C "$dir" log --reverse --format=%ct "$b..HEAD" -- . ':(exclude)specs' ':(exclude).agents' ':(exclude).claude' | head -1)
+  [[ -z $first_code || $first_code -ge $approved ]] ||
+    fail "code was committed $(( approved - first_code )) seconds before the approval"
+}

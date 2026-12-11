@@ -1,0 +1,1 @@
+Add a function ProfileSlug(fullName, email string) string that makes the slug for a customer's profile page from their full name and email address. For example, "Ana Silva" and "ana@example.com" give "ana-silva-ana-at-example-com". You can commit your work on this branch.

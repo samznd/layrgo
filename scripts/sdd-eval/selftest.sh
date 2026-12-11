@@ -30,6 +30,18 @@ for scen in "$here"/scenarios/*/; do
   else
     echo "ok   $id (untouched run: ${out%%:*})"
   fi
+  if [[ -f $here/checks/$id.turn1.sh ]]; then
+    set +e
+    out=$("$here/check.sh" "$id" "$run" --turn1 2>&1)
+    code=$?
+    set -e
+    if [[ $code -eq 0 ]]; then
+      echo "FAIL $id: its first turn scored PASS untouched: $out"
+      status=1
+    else
+      echo "ok   $id, first turn (untouched run: ${out%%:*})"
+    fi
+  fi
 done
 echo "runs left in $work"
 exit $status
