@@ -53,11 +53,27 @@ The agent will probably ask a few questions first, then show you its
 description of the feature. From there, follow [the steps](./how-it-works#the-steps):
 approve the description, approve the plan, and accept the result at the end.
 
+## Already have a project?
+
+You can use Layrgo in a project you already have, in any language, instead of
+creating one. The project needs to use Git, as most do. This is new and can still change.
+
+After step 1, open a terminal in the project's folder and run `layrgo adopt`,
+naming the command that runs your project's tests, for example:
+
+```bash
+layrgo adopt --check "test=npm test"
+```
+
+If you don't know the command, ask whoever set the project up. Layrgo adds
+its instructions without changing your code. Then continue from step 3.
+For small changes, your assistant asks you first only when there's a risk, such
+as personal data. [More for developers](../developers/small-changes)
+
 ## If something goes wrong
 
 If the agent starts writing code without asking you first, tell it: *"Stop.
-Follow the project's instructions: start with the sdd skill and wait for my
-approval."* The page on [what works today](../what-works-today) lists which
+Follow the project's instructions and wait for my approval."* The page on [what works today](../what-works-today) lists which
 assistants have been tested.
 
 If a command fails, copy the whole message and ask your assistant, or a

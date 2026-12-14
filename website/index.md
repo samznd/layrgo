@@ -24,4 +24,7 @@ features:
     details: Not a developer? Every approval comes as a short summary in everyday language, and anything risky is pointed out.
   - title: A record you can go back to
     details: Each feature's description, plan and test results stay in the project, for you or whoever works on it next.
+  - title: Works in a project you already have
+    details: New, and still being tried out. Layrgo adds its instructions to your existing project, in any language, without changing your code.
+    link: /guide/getting-started#already-have-a-project
 ---
