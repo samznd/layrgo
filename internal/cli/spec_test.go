@@ -145,7 +145,7 @@ func TestStandardSpecCommands(t *testing.T) {
 	}
 	want(1, "spec", "reopen", "1", "U1")
 	out := want(0, "spec", "reopen", "1", "U1", "--reason", "missed a case")
-	if !strings.Contains(out, "U2 Second (pending, after U1)") || !strings.Contains(out, "layrgo spec start 001-big U1") {
+	if !strings.Contains(out, "U2 Second (pending, after U1)") || !strings.Contains(out, "layrgo done 001-big U1") {
 		t.Errorf("reopen: %s", out)
 	}
 	want(0, "spec", "unlock", "1")

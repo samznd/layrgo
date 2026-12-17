@@ -139,9 +139,9 @@ func (s *Service) next(st *State, sp spec, r *Report, approved bool, why string)
 		if st.activeUnit() != nil {
 			why = r.Eligible[0] + " was stopped, and can go on"
 		}
-		return Next{Action: "start", Who: "agent", Why: why, Command: "layrgo spec start " + target(st.ID, r.Eligible[0])}, nil
+		return Next{Action: "start", Who: "agent", Why: why + ": write it, commit, then run this", Command: "layrgo done " + target(st.ID, r.Eligible[0])}, nil
 	case st.Status == Ready:
-		return Next{Action: "start", Who: "agent", Why: "nothing is in the way", Command: "layrgo spec start " + st.ID}, nil
+		return Next{Action: "start", Who: "agent", Why: "nothing is in the way: write the code, commit, then run this", Command: "layrgo done " + st.ID}, nil
 	}
 
 	// Active: finish the unit being worked on, or the whole feature.
@@ -157,7 +157,7 @@ func (s *Service) next(st *State, sp spec, r *Report, approved bool, why string)
 
 // finish is the next step towards completing what, a feature or a unit.
 func (s *Service) finish(what string, checks []CheckReport) (Next, error) {
-	verify := Next{Action: "verify", Who: "agent", Command: "layrgo spec verify " + what}
+	verify := Next{Action: "verify", Who: "agent", Command: "layrgo done " + what}
 	i := slices.IndexFunc(checks, func(c CheckReport) bool { return c.State != Passed && c.State != Provisional })
 	if i >= 0 {
 		verify.Why = fmt.Sprintf("the check %q %s", checks[i].Name, checks[i].Why)
@@ -171,13 +171,13 @@ func (s *Service) finish(what string, checks []CheckReport) (Next, error) {
 		return Next{}, err
 	}
 	if len(dirty) > 0 {
-		return Next{Action: "commit", Who: "agent", Why: "completing needs the checks to pass on committed code; uncommitted: " + list(dirty)}, nil
+		return Next{Action: "commit", Who: "agent", Why: "completing needs the checks to pass on committed code; uncommitted: " + list(dirty), Command: "layrgo done " + what + " (after committing)"}, nil
 	}
 	if i := slices.IndexFunc(checks, func(c CheckReport) bool { return c.State == Provisional }); i >= 0 {
 		verify.Why = fmt.Sprintf("the check %q %s", checks[i].Name, checks[i].Why)
 		return verify, nil
 	}
-	return Next{Action: "complete", Who: "agent", Why: "every check passed on this code", Command: "layrgo spec complete " + what}, nil
+	return Next{Action: "complete", Who: "agent", Why: "every check passed on this code", Command: "layrgo done " + what}, nil
 }
 
 // checkReports works out what the newest evidence is worth for each check that

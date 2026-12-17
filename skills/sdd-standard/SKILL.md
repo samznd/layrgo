@@ -92,24 +92,24 @@ ask again.
 Completing a unit needs its checks to have passed on **committed** code. If the
 person hasn't already said you may commit, ask once before the first unit.
 
-For each unit that `status` gives as the next step:
+For each unit that `status` gives as the next step: change the code, with
+tests that fail without it, commit, then:
 
 ```bash
-layrgo spec start <id> <unit>
-# change the code, with tests that fail without it, then commit
-layrgo spec verify <id> <unit>
-layrgo spec complete <id> <unit>
-# commit the updated state.yaml
+layrgo done <id> <unit>
 ```
 
+It runs the unit's checks on the commit, completes the unit if they pass, and
+commits the record. After the last unit it completes the whole work too.
+
 Keep to the unit: no work from later units, no unrelated clean-up. If a check
-fails, fix the cause and verify again. Checks passing isn't the whole answer:
+fails, fix the cause, commit, and run it again. Checks passing isn't the whole answer:
 make sure a test really covers the unit's part of each criterion.
 
 ## 6. When something changes
 
 - **You find a new risk:** run `layrgo spec start <id> --risk <risk>`. It stops
-  the work until a person approves. Then start the same unit again.
+  the work until a person approves. Then carry on with the same unit.
 - **The spec or plan turns out wrong:** stop coding, correct the file, show the
   person what changed, and ask for a new approval. Completed units whose
   criteria, dependencies or checks changed are reopened.
@@ -124,21 +124,10 @@ make sure a test really covers the unit's part of each criterion.
 
 ## 7. Complete the whole
 
-When every unit is completed, follow the next step from
-`layrgo spec status <id>`. If the code changed since a check last passed, that's:
-
-```bash
-layrgo spec verify <id>
-```
-
-Then read each criterion in `spec.md` once more and make sure the finished code
-meets it, across the units. If so:
-
-```bash
-layrgo spec complete <id>
-```
-
-Commit `state.yaml` once more. That commit doesn't put the results out of date.
+The last `layrgo done` completes the whole work. Before running it, read each
+criterion in `spec.md` once more and make sure the finished code meets it,
+across the units. If `layrgo spec status <id>` still shows the work active
+with every unit completed, run `layrgo done <id>`.
 
 ## 8. Report
 

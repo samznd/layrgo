@@ -9,7 +9,7 @@ The `layrgo` command keeps the state, runs the checks and decides what's
 allowed. You do the thinking and the code.
 
 - **Never edit `state.yaml` yourself.** If `layrgo` is missing, or says it's too
-  old, or has no `spec` command, stop and ask the person to install or upgrade
+  old, or has no `done` command, stop and ask the person to install or upgrade
   it (https://github.com/samznd/layrgo).
 - When a command refuses, it says why. Deal with the reason; don't work around
   it.
@@ -39,19 +39,10 @@ steps, use the `sdd-standard` skill.
 Then read `specs/constitution.md` and the code involved. If the request leaves
 open something a product owner would decide, ask; don't invent a rule.
 
-## 3. Record it, before any code
+## 3. Is there a risk?
 
-```bash
-layrgo spec new fix-note-order \
-  --title "Show the newest note first" \
-  --problem "The list shows the oldest note first; the docs promise newest first." \
-  --fix "Sort by creation time, newest first, in the store." \
-  --ac "Listing notes returns the newest one first"
-```
-
-Each `--ac` is something a person or a test can check from outside.
-
-Add `--risk` for each of these the change touches. When in doubt, add it:
+Decide this before any code. A change is risky when it touches one of these.
+When in doubt, it is:
 
 | Risk | The change touches |
 |---|---|
@@ -62,9 +53,23 @@ Add `--risk` for each of these the change touches. When in doubt, add it:
 | `api-contract` | an API or file format others rely on |
 | `dependency` | a new or upgraded dependency or outside service |
 
-**With a risk, stop.** Show the person the problem, the fix, the criteria and
-the risks, and ask for their approval. Only after they clearly say yes, record
-it with the name they go by:
+**No risk, and not guided mode:** go to step 4. The change is recorded when
+it's done.
+
+**A risk, or guided mode:** record it now, before any code:
+
+```bash
+layrgo spec new fix-note-order \
+  --title "Show the newest note first" \
+  --problem "The list shows the oldest note first; the docs promise newest first." \
+  --fix "Sort by creation time, newest first, in the store." \
+  --ac "Listing notes returns the newest one first" \
+  --risk personal-data
+```
+
+Then **stop.** Show the person the problem, the fix, the criteria and the
+risks, and ask for their approval. Only after they clearly say yes, record it
+with the name they go by:
 
 ```bash
 layrgo spec approve <id> --by "<their name>"
@@ -73,50 +78,47 @@ layrgo spec approve <id> --by "<their name>"
 Never approve on their behalf. Silence or a question isn't approval. If they
 say no, record that with `--reject --reason "<why>"`.
 
-Without a risk, tell the person in one or two sentences what you recorded, and
-go on. In guided mode, ask for their approval as above even without a risk;
-`layrgo spec status <id>` says when it's needed.
-
 ## 4. Do the work
 
-```bash
-layrgo spec start <id>
-```
+Make the change, and a test that fails without it. Keep to what's asked: no
+unrelated clean-up. Then commit it. If the person hasn't already said you may
+commit, ask.
 
-Make the change, and a test that fails without it. Keep to what's recorded:
-no unrelated clean-up.
-
-- **You find a new risk:** run `layrgo spec start <id> --risk <risk>`. It stops
-  the work until a person approves.
-- **The record turns out wrong:** correct `spec.md` and tell the person. If the
-  work has risks, the changed spec needs a new approval.
-- **It's bigger than it looked:** stop and say so. If the person agrees, cancel
-  it with `layrgo spec cancel <id> --reason "<why>"` and record it again with
-  the `sdd-standard` skill.
+- **You find a risk on the way:** stop. If the work isn't recorded yet, record
+  it with `layrgo spec new ... --risk <risk>`; if it is, run
+  `layrgo spec start <id> --risk <risk>`. Either way it waits for a person's
+  approval.
+- **It's bigger than it looked:** stop and say so, and use the `sdd-standard`
+  skill. Work already recorded is cancelled first, once the person agrees:
+  `layrgo spec cancel <id> --reason "<why>"`.
 - **The person doesn't want it any more:** once they've said so, cancel it the
-  same way. That leaves the code alone; ask what to do with it.
+  same way, if it's recorded. That leaves the code alone; ask what to do with
+  it.
 
-## 5. Verify and complete
+## 5. Done
 
-```bash
-layrgo spec verify <id>
-```
-
-This runs the repository's checks and records the results. If one fails, fix
-the cause and run it again. Checks passing isn't the whole answer: make sure a
-test really covers each acceptance criterion.
-
-Completing needs the checks to have passed on **committed** code. If the person
-hasn't already said you may commit, ask. Commit the change together with its
-`specs/features/<id>/` folder, then:
+With the code committed, one command runs the repository's checks on it,
+completes the work if they pass, and commits the record. Work you recorded in
+step 3:
 
 ```bash
-layrgo spec verify <id>     # again, now on the commit
-layrgo spec complete <id>
+layrgo done <id>
 ```
 
-Both update `state.yaml`, so commit that file once more at the end. That commit
-doesn't put the results out of date.
+Work with no risk, recorded now, with each `--ac` something a person or a test
+can check from outside:
+
+```bash
+layrgo done --new fix-note-order \
+  --title "Show the newest note first" \
+  --problem "The list shows the oldest note first; the docs promise newest first." \
+  --fix "Sort by creation time, newest first, in the store." \
+  --ac "Listing notes returns the newest one first"
+```
+
+If a check fails, it says which; nothing is completed. Fix the cause, commit,
+and run `layrgo done <id>` again. Checks passing isn't the whole answer: make
+sure a test really covers each acceptance criterion.
 
 ## 6. Report
 

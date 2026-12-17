@@ -140,12 +140,12 @@ func TestStandardEndToEnd(t *testing.T) {
 	r.write("code.txt", "good\n")
 	r.commit()
 	rep = must(r.open().Verify(bigID, "U1", 0, io.Discard))
-	if rep.Next.Command != "layrgo spec complete 001-big U1" {
+	if rep.Next.Command != "layrgo done 001-big U1" {
 		t.Errorf("next = %+v", rep.Next)
 	}
 	rep = must(r.open().Complete(bigID, "U1", 0))
 	wantUnits(t, rep, "completed pending pending")
-	if rep.Next.Command != "layrgo spec start 001-big U2" {
+	if rep.Next.Command != "layrgo done 001-big U2" {
 		t.Errorf("next = %+v", rep.Next)
 	}
 	r.commit()
@@ -272,7 +272,7 @@ func TestARiskStopsAUnitAndItGoesOnAfterApproval(t *testing.T) {
 	wantErr(t, err, KindRefused, "blocked")
 
 	rep = r.approveBig()
-	if rep.Next.Command != "layrgo spec start 001-big U3" {
+	if rep.Next.Command != "layrgo done 001-big U3" {
 		t.Errorf("next = %+v; want U3, which was stopped", rep.Next)
 	}
 	_, err = r.open().Start(bigID, "U1", 0, nil)

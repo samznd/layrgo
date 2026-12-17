@@ -26,12 +26,16 @@ func SpecCmd() *cobra.Command {
 		Long: `Keep track of changes in a repository set up with "layrgo adopt". Each one has a
 folder in specs/features/ with its spec.md and its state.yaml.
 
-A small change (minimal depth):
-  new → (approve, when there's a risk) → start → verify → complete
+A small change (minimal depth), once its code is committed:
+  layrgo done --new <short-name> ...    records, checks and completes it
+With a risk, it's recorded and approved first:
+  new --risk ... → approve → (code, commit) → layrgo done
 
 Larger work (standard depth) has a plan.md that splits it into units:
   new --depth standard → write plan.md → approve
-  → start, verify and complete each unit → verify and complete the whole
+  → for each unit: code, commit, layrgo done (the last one completes the whole)
+
+start, verify and complete do those steps one at a time, for scripts.
 
 When something goes wrong: cancel, reopen and unlock.
 

@@ -476,7 +476,7 @@ func (s *Service) Complete(ref, unit string, revision int) (*Report, error) {
 		return nil, err
 	}
 	if len(dirty) > 0 {
-		return nil, refuse("there are uncommitted changes (%s); commit them, then run \"layrgo spec verify %s\"", list(dirty), what)
+		return nil, refuse("there are uncommitted changes (%s); commit them, then run \"layrgo done %s\"", list(dirty), what)
 	}
 	checks, err := s.checkReports(st, u, sp)
 	if err != nil {
