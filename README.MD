@@ -16,11 +16,13 @@
 
 **You or AI builds it. You press go.**
 
-Layrgo is the layer between you and your AI coding agent. The agent records
-each change, waits for your approval of the plan before it builds anything
-larger than a small fix, and can't call the work done until your checks pass
-on committed code. A check in CI fails any pull request whose code doesn't
-belong to work completed that way.
+Layrgo keeps a record of each change in your repository, whether you write
+the code or your AI coding agent does, with the same commands. Commit the
+code, run `layrgo done`, and it runs your checks on what you committed and
+marks the work completed only if they pass. Larger or risky work waits for a
+person's approval first, given on the command line or by approving the pull
+request. A check in CI fails any pull request with code that isn't part of
+work completed that way.
 
 Use it in a new Go project (`layrgo init`) or in a repository you already
 have, in any language (`layrgo adopt`). Claude Code, Cursor, Codex, Copilot
@@ -32,33 +34,63 @@ and Gemini CLI all read the instructions it sets up.
 > next release, build from source (below); `@latest` installs v1.9.0, which
 > still has the earlier stacks and workflow.
 
+## The loop
+
+```bash
+# change the code, then commit it
+git commit -am "Sort notes newest first"
+
+layrgo done --new fix-note-order --problem "Oldest note comes first" \
+  --fix "Sort newest first" --ac "Listing notes returns the newest one first"
+```
+
+That's a small fix, start to finish: `layrgo done` records it, runs the checks
+in `layrgo.yaml` on the commit, completes it, and commits the record. If a
+check fails, it says why and completes nothing; fix it, commit, and run
+`layrgo done` again. At a terminal, plain `layrgo done` asks for what it
+needs.
+
+Larger or risky work is recorded first, so a person can approve it before the
+code:
+
+```bash
+layrgo spec new note-tags --depth standard ...   # the agent also writes plan.md
+layrgo spec approve 1 --by "Ana"                 # or Ana approves the pull request
+# then, for each unit: change the code, commit, and
+layrgo done
+```
+
+Your agent runs the same commands, following the skills Layrgo sets up.
+
 ## What it enforces
 
 The rules live in the `layrgo` command, not only in the agent's instructions,
 so an agent that skips a step is stopped by the tool, and a reviewer can see
 the record.
 
-- **No code before the go-ahead.** `layrgo spec status <id>` tells the agent
-  whether it may write code. Larger work, and small changes that touch logins,
-  payments, personal data, data changes, the API contract or new dependencies,
-  wait for a person to approve.
+- **No risky code before the go-ahead.** Larger work, and small changes that
+  touch logins, payments, personal data, data changes, the API contract or new
+  dependencies, wait for a person to approve. On GitHub, an approving pull
+  request review by someone with write access counts.
 - **Approvals are tied to what was approved.** Each one records who, when, and
   a hash of the spec and plan it covered. Change either afterwards and the
   approval no longer counts.
-- **Done means checked.** `layrgo spec complete` refuses until every check in
-  `layrgo.yaml` passed on committed code, and refuses again if the code changed
-  since the checks ran.
+- **Done means checked.** `layrgo done` completes work only when every check
+  in `layrgo.yaml` passed on committed code, and refuses again if the code
+  changed since. A file nobody committed can't make a check pass.
 - **Nothing slips past in a pull request.** `layrgo spec check --base main`
-  fails when a branch changes code that no work completed on it was checked
-  on. `init` and `adopt` add it to the project's CI.
+  fails when a branch changes a file that isn't part of work completed on it.
+  `init` and `adopt` add it to the project's CI, and a Git hook ties each
+  commit to the work in progress.
 - **The state is in the repository.** Each piece of work has a folder in
-  `specs/features/` with its spec, plan and a `state.yaml` that only `layrgo
-  spec` commands change, so any agent or person can pick it up.
+  `specs/features/` with its spec, plan and a `state.yaml` that only `layrgo`
+  commands change, so any agent or person can pick it up.
 
 ```
-request ──▶ spec ──▶ plan ──[you approve]──▶ code ──▶ checks pass on a commit ──▶ complete
-                                                                                      │
-                                       pull request: layrgo spec check --base main ◀──┘
+code ──▶ commit ──▶ layrgo done ──▶ checks pass on the commit ──▶ completed
+                     ▲                                               │
+ risky or larger work: spec, plan ──[you approve]                     ▼
+                                       pull request: layrgo spec check --base main
 ```
 
 In **guided mode** (`--sdd-mode guided`), for people who don't write code,
@@ -72,13 +104,13 @@ every approval comes as a plain-language summary, with risks flagged.
 layrgo init shop --database sqlite --frontend vite
 
 cd shop
-git init && git add -A && git commit -m "Project made by layrgo init"
+git init && layrgo spec hook && git add -A && git commit -m "Project made by layrgo init"
 make dev     # API on :3000, app on http://localhost:5173
 make check   # what CI runs: generated code, lint, tests, Cypress
 ```
 
-Then ask your coding agent for a change. Run `layrgo init` with no flags for a
-wizard.
+Then make a change yourself, or ask your coding agent for one. Run
+`layrgo init` with no flags for a wizard.
 
 ### A repository you already have
 
@@ -88,7 +120,7 @@ layrgo adopt --check "test=go test ./..."   # use your own test command
 ```
 
 It adds the skills, a section in `AGENTS.md`, `layrgo.yaml` with your checks,
-and the CI workflow, and overwrites nothing. See
+the CI workflow and a Git hook, and overwrites nothing. See
 [small changes](https://samznd.github.io/layrgo/developers/small-changes) and
 [larger work](https://samznd.github.io/layrgo/developers/larger-work).
 
@@ -160,7 +192,8 @@ Every flag, example and exit code is in the [command reference](https://samznd.g
 layrgo init                  # interactive wizard
 layrgo init shop --database postgres [--frontend vite] [--sdd-mode guided]
 layrgo adopt --check "test=..."   # set up a repository you already have
-layrgo spec                  # record, approve, verify and complete work; check a branch
+layrgo done                  # check committed code and complete the work, in one step
+layrgo spec                  # record, approve and follow work; check a branch
 layrgo update agents         # refresh AGENTS.md and friends after upgrading
 layrgo update workflow       # move a v1.8 or v1.9 project to the tracked workflow
 layrgo version
@@ -279,7 +312,8 @@ are set, and each milestone is approved before it starts.
 - [x] M2a: larger work in dependent steps, and recovery ([plan](docs/specs/ai-dlc-m2a.md)). In v1.9.0
 - [x] M2b: upgrading projects made with v1.7 and v1.8 ([plan](docs/specs/ai-dlc-m2b.md)). In v1.9.0
 - [x] M3: the skills evaluated in Cursor ([results](docs/sdd/m3-results.md))
-- [ ] M4: one stack, the workflow in new projects, a CI check, and evidence from real code ([plan](docs/specs/ai-dlc-m4.md))
+- [ ] M4: one stack, the workflow in new projects, a CI check, and evidence from real code ([plan](docs/specs/ai-dlc-m4.md)). The evidence and the comparison resume after M5
+- [x] M5: fewer steps, for developers and agents alike: `layrgo done`, questions at a terminal, commits tied to work, approval from pull request reviews ([plan](docs/specs/ai-dlc-m5.md))
 - [ ] Later, not yet planned: Next.js frontend, MCP server, release readiness
 - Deferred, with no date: separate frontend and backend repositories; microservices
 

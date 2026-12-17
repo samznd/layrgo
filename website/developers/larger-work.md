@@ -22,15 +22,20 @@ layrgo spec new note-tags --depth standard \
   --ac "A note saved with tags has them when it's read again" \
   --ac "Filtering by a tag returns only the notes that have it"
 # the agent writes specs/features/001-note-tags/plan.md
-layrgo spec approve 1 --by "Ana"
+layrgo spec approve 1 --by "Ana"      # or Ana approves the pull request
 
-layrgo spec start 1 U1
-# the agent changes the code, adds tests, and commits
-layrgo spec verify 1 U1
-layrgo spec complete 1 U1
-# the same for U2, and then for the whole
-layrgo spec complete 1
+# change the code for U1, with tests, and commit
+layrgo done
+# the same for U2; the last unit's done completes the whole work too
 ```
+
+`layrgo done` works on the next unit that can be done: the one in progress,
+or the only one whose dependencies are completed. When several could be, it
+asks at a terminal, and otherwise wants it named: `layrgo done 1 U2`. It runs
+that unit's checks on the commit, completes it, and commits the record. After
+the last unit it completes the whole work, without running checks again on
+the same commit. You or your agent run the same commands; the agent follows
+the `sdd-standard` skill.
 
 `layrgo spec status 1` shows every unit and the next step, so a new session can
 pick the work up halfway.
@@ -66,7 +71,9 @@ a criterion out.
 ## Approval
 
 This work always needs your approval before any code, with or without
-[risks](./small-changes#when-you-re-asked-to-approve). One approval covers the
+[risks](./small-changes#when-you-re-asked-to-approve). On GitHub, approving
+the pull request that holds the spec and plan counts:
+`layrgo spec approve 1 --from-review` records it. One approval covers the
 spec, the plan and the risks as they are then. If any of them changes, nothing
 more can be started or completed until you approve again.
 
@@ -89,7 +96,7 @@ That's still for you to review.
 
 | Situation | Command |
 |---|---|
-| A new risk turns up | `layrgo spec start 1 --risk logins` stops the work until it's approved. Then start the same unit again |
+| A new risk turns up | `layrgo spec start 1 --risk logins` stops the work until it's approved. Then carry on with the same unit |
 | A completed unit isn't right | `layrgo spec reopen 1 U1 --reason "Misses empty tags"`. Units started on top of it go back too |
 | You don't want the work any more | `layrgo spec cancel 1 --reason "Not needed"`. This is final, and leaves the code alone |
 | A crash left the work locked | `layrgo spec unlock 1`. It refuses while the lock is less than 10 seconds old, because another command may be using it |

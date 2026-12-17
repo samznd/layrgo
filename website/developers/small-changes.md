@@ -5,10 +5,10 @@ The commands and file formats can still change.
 :::
 
 Projects made by `layrgo init` start with this workflow, and `layrgo adopt`
-sets up a Git repository you already have, in any language. After that, your
-coding agent records each small change before making it, and
-`layrgo spec` keeps track of where it stands, runs your checks, and only lets
-it be completed when they pass on committed code.
+sets up a Git repository you already have, in any language. After that, each
+small change gets a record, whether you make it or your coding agent does:
+commit the code and run `layrgo done`. It runs your checks on the commit and
+only completes the work when they pass.
 
 This page is about **small, contained changes**. For features and other work in
 several steps, see [Larger work](./larger-work). Projects made by v1.8 or
@@ -30,6 +30,7 @@ layrgo adopt --check "lint=npm run lint" --check "test=npm test"
 | `.agents/skills/` | Created: the skills that agents follow, `sdd-minimal` for small changes and `sdd-standard` for larger work |
 | `AGENTS.md` | Created, or a marked section is added at the end |
 | `.github/workflows/layrgo.yml` | Created, unless you have one: runs `layrgo spec check` on every pull request |
+| `.git/hooks/commit-msg` | Added, unless you have one: ends each commit message with the work in progress. Not committed; other clones add it with `layrgo spec hook`. Skip it with `--no-hook` |
 | `CLAUDE.md`, `.claude/skills/` | Only with the `claude` agent. `CLAUDE.md` is created or gains the same section, unless it already imports `AGENTS.md`. The skills are linked |
 
 Nothing you have is overwritten, and running it again changes nothing more.
@@ -37,26 +38,35 @@ Other flags are `--name`, `--agents` and `--json`.
 
 ## From request to done
 
-Ask your agent for a fix as usual. These are the commands it runs:
+Make the change and a test for it, and commit. Then:
 
 ```bash
-layrgo spec new fix-note-order \
+layrgo done --new fix-note-order \
   --problem "The oldest note comes first" \
   --fix "Sort by creation time, newest first" \
   --ac "Listing notes returns the newest one first"
-layrgo spec start 1
-# the agent changes the code, adds a test, and commits
-layrgo spec verify 1
-layrgo spec complete 1
 ```
 
-`layrgo spec status` shows where everything stands and the next step. It reads
-only the files, so a new session, or another agent, can pick the work up.
+That records the change, runs the checks in `layrgo.yaml` on the commit,
+completes it, and commits its record (`layrgo: 001-fix-note-order completed`).
+If a check fails, it shows the output and completes nothing: fix it, commit,
+and run `layrgo done` again, without the description this time.
+
+At a terminal, plain `layrgo done` asks for what it needs: a short name, what
+was wrong, what changed, and how someone will check it works. With `--json`,
+with any of the describing flags, or when nothing is at a terminal, it never
+asks, so agents and scripts get the same answer every time.
+
+Your agent runs the same command, following the `sdd-minimal` skill.
+`layrgo spec status` shows where everything stands and the next step. It
+reads only the files, so a new session, or another agent, can pick the work
+up.
 
 ## When you're asked to approve
 
 Most small changes don't stop for approval. These do, before any code is
-written:
+written, so they're recorded first with `layrgo spec new`, which takes the
+same flags as `layrgo done --new`, plus `--risk`:
 
 | Risk | The change touches |
 |---|---|
@@ -76,21 +86,40 @@ layrgo spec approve 1 --by "Ana"
 layrgo spec approve 1 --by "Ana" --reject --reason "Ask support first"
 ```
 
-This is a record, not proof: Layrgo can't tell who typed the command. Where
-proof matters, use your Git host's pull request reviews.
+Then the code, a commit, and `layrgo done 1`, as above.
+
+This is a record, not proof: Layrgo can't tell who typed the command. On
+GitHub, a pull request review is proof. Push the recorded spec, and once
+someone with write access approves the pull request, `layrgo done` counts
+their review as the approval, through the `gh` command. It counts the
+reviewer's latest decision, and only for the spec as they reviewed it. When a
+review doesn't count, `layrgo done` says why.
+`layrgo spec approve 1 --from-review` records it without completing
+anything.
 
 ## What counts as verified
 
-`verify` runs the commands in `layrgo.yaml` and records the result and the
-commit. Their output is shown, but not saved, because it could contain secrets.
-`complete` refuses when a check:
+`layrgo done` runs the commands in `layrgo.yaml` and records each result and
+the commit. Their output is shown, but not saved, because it could contain
+secrets. It refuses to go on while tracked files have uncommitted changes,
+and it doesn't complete the work when a check:
 
-- failed, couldn't run, or never ran;
-- ran with uncommitted changes, which makes its result provisional;
+- failed, or couldn't run;
 - is out of date, because the code, the spec or its command changed.
+
+A check that already passed on the same commit isn't run again.
+
+Untracked files, such as `.DS_Store` or notes of your own, don't get in the
+way. When there are any, the checks run in a clean temporary checkout of the
+commit, so a new file you forgot to `git add` can't make a check pass. If a
+fresh checkout is too slow for your project, set
+[`untracked: ignore`](./layrgo-yaml) in `layrgo.yaml` to run them in place.
 
 Passing checks don't prove that a criterion is met. Whether a test really
 covers it is still for you to review.
+
+`layrgo spec start`, `verify` and `complete` take the same steps one at a
+time, for scripts that want them.
 
 ## The files
 
@@ -99,7 +128,7 @@ Each change has a folder, such as `specs/features/001-fix-note-order/`:
 - **`spec.md`**: the problem, the fix, and the acceptance criteria. You can
   edit it.
 - **`state.yaml`**: status, risks, approvals, check results and history. Only
-  `layrgo spec` should change it. Commit it with your code.
+  `layrgo` commands should change it. `layrgo done` commits it for you.
 
 | Status | Meaning |
 |---|---|
@@ -119,10 +148,22 @@ To end work you don't want any more, run
 such as work marked completed without a passing check. It can't detect a
 carefully forged file.
 
-With `--base`, it also checks a branch the way a pull request needs: if the
-branch changes files since it left the base, a piece of work completed on the
-branch must have passed its checks on the branch's current files. Code with no
-recorded work, or changed after its work was completed, fails.
+With `--base`, it also checks a branch the way a pull request needs, if the
+branch changes files since it left the base:
+
+- a piece of work completed on the branch passed its checks on the branch's
+  current files;
+- each changed file is part of work completed on the branch.
+
+A commit is part of the work its `Layrgo-Work: <id>` line names. The hook
+`adopt` installs adds that line when one piece of work is in progress;
+`layrgo spec hook` adds the hook in another clone. A commit without the line
+is part of the work that the next `layrgo done` records or completes. So a
+file changed after the last `layrgo done`, or only for work that isn't
+completed, fails the check, and the message names it.
+
+The hook can't tell what a commit is for: an unrelated fix committed while
+other work is in progress counts as part of it. Make it a change of its own.
 
 ```bash
 layrgo spec check --base origin/main
@@ -134,7 +175,7 @@ may change without tracked work. In CI the checkout needs the branch's
 history (`fetch-depth: 0` on GitHub); the `layrgo.yml` workflow that `init`
 and `adopt` write has it.
 
-Every `spec` command takes `--json`. The ones that change existing work also
+`layrgo done` and every `spec` command take `--json`. The ones that change existing work also
 take `--revision`, which refuses if the state has changed since you read it.
 
 | Exit code | Meaning |
@@ -142,5 +183,5 @@ take `--revision`, which refuses if the state has changed since you read it.
 | 0 | Done |
 | 1 | Invalid input, or files that can't be used |
 | 2 | Something else changed the state first; look again, then retry |
-| 3 | The workflow's rules don't allow it now |
-| 4 | A check didn't pass (`verify`), or problems were found (`check`) |
+| 3 | The workflow's rules don't allow it now, such as uncommitted code or a missing approval |
+| 4 | A check didn't pass (`done`, `verify`), or problems were found (`check`) |

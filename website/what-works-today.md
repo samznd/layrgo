@@ -37,7 +37,7 @@ another.
 ### A check on every proposed change
 
 Projects get an automatic check on GitHub that fails a proposed change (a
-"pull request") when it contains code that wasn't recorded and tested the
+"pull request") when a file in it isn't part of work recorded and tested the
 Layrgo way.
 
 ### AI assistants
@@ -58,6 +58,8 @@ These are in Layrgo now, but can still change.
 | Feature | What it means for you |
 |---|---|
 | **A project you already have** | Your assistant writes down each change, asks first when it's large or risky, and can't mark it done until its checks pass. [Small changes](./developers/small-changes) · [Larger work](./developers/larger-work) |
+| **One command when it's done** | Save the work, run `layrgo done`, and it runs the tests and records the change. A developer and an assistant use the same command. [Details](./developers/small-changes) |
+| **Approval in the pull request** | On GitHub, approving the pull request counts as your OK. [Details](./developers/small-changes#when-you-re-asked-to-approve) |
 | **Upgrading projects made by Layrgo** | Projects Layrgo made in v1.8 and v1.9 move to the new way of working, and the features in progress carry on. [Details for developers](./developers/upgrading) |
 
 ## Why one kind of project

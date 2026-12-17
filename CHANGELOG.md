@@ -11,16 +11,42 @@ the workflow: the agent writes a plan, waits for your approval, and can't call
 the work done until the checks pass on committed code. Every extra stack
 spread the work thinner and made that workflow harder to keep right, so the
 effort now goes into the workflow and into showing it works on real code.
+The workflow also takes fewer steps now, and fits a developer working alone
+as well as an agent: commit the code and run `layrgo done`.
 v1.9.0 keeps the earlier options:
 `go install github.com/samznd/layrgo/cmd/layrgo@v1.9.0`.
 
 ### Added
-- **A CI check that code belongs to completed work.**
-  `layrgo spec check --base main` fails a pull request whose changed files no
-  work completed on the branch was checked on, including code changed after
-  its work was completed. `--allow` takes globs of files that may change
-  without tracked work. `layrgo init` and `layrgo adopt` write
-  `.github/workflows/layrgo.yml`, which runs it on every pull request.
+- **`layrgo done`: committed code to completed, in one step.** For a
+  developer and an agent alike. It runs the checks in `layrgo.yaml` on the
+  committed code (unless they already passed on it), completes the work, and
+  commits its record. Small work with no risk is recorded in the same step
+  with `--new`. In larger work it does the next unit that can be done, and
+  completes the whole after the last one. It starts what isn't started, so
+  `start`, `verify` and `complete` are only needed by scripts that want each
+  step. At a terminal, `layrgo done` and `layrgo spec new` ask for what's
+  missing, in plain words; with `--json`, describing flags or no terminal,
+  they never ask.
+- **Untracked files don't get in the way.** With untracked files around, the
+  checks run in a clean temporary checkout of the commit, so files such as
+  `.DS_Store` don't block completion, and a file nobody committed can't make a
+  check pass. `untracked: ignore` in `layrgo.yaml` runs them in place.
+- **Approval from a pull request review.** On GitHub, through the `gh`
+  command, `layrgo done` counts an approving review of the branch's pull
+  request as the approval of its work: the reviewer's latest decision, by
+  someone with write access, of the spec and plan as they are.
+  `layrgo spec approve --from-review` records it on its own.
+- **A CI check that every changed file belongs to completed work.**
+  `layrgo spec check --base main` fails a pull request with a changed file
+  that isn't part of work completed on the branch, and when no completed work
+  was checked on its latest code. A commit is part of the work its
+  `Layrgo-Work: <id>` line names, or of the next commit that records or
+  completes work. A Git hook adds the line when one piece of work is in
+  progress: `layrgo adopt` installs it (`--no-hook` skips it), and
+  `layrgo spec hook` adds it in any clone. `--allow` takes globs of files
+  that may change without tracked work. `layrgo init` and `layrgo adopt`
+  write `.github/workflows/layrgo.yml`, which runs the check on every pull
+  request.
 - **New projects use the tracked workflow.** `layrgo init` sets up what
   `layrgo adopt` does: the `sdd-minimal` and `sdd-standard` skills, the
   project's checks in `layrgo.yaml`, and a `state.yaml` for each piece of work,
