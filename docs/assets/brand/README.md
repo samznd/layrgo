@@ -41,7 +41,7 @@ Prefer the SVGs; the PNGs are 1600 px wide (logos) or exact size (icons).
 
 ## Message
 
-**AI builds it. You press go.**
+**You or AI builds it. You press go.**
 
 The two colors have one job each. Blue is the machine: the "go" key, the
 work the agent does. Amber is you: every point where a person decides, like

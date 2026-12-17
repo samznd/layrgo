@@ -27,7 +27,8 @@ completes the next unit that can be done (name it when there are several), and
 the whole work after its last unit.
 
 A small change with no risk can be recorded here too, with --new and what the
-change is. Work with a risk, larger work, and everything in guided mode is
+change is. At a terminal, without --json or flags that say what the change is,
+it asks for what it needs instead. Work with a risk, larger work, and everything in guided mode is
 recorded with "layrgo spec new" before its code, so a person can approve it.
 
 Exit codes are those of "layrgo spec": 3 when the rules don't allow it yet
@@ -62,6 +63,11 @@ Exit codes are those of "layrgo spec": 3 when the rules don't allow it yet
 			o.Ref = args[0]
 		}
 		o.Unit = unitArg(args)
+		if mayAsk(cmd) {
+			if err := askDone(s, &o); err != nil {
+				return nil, cancelErr(err)
+			}
+		}
 		// On stderr, so --json output stays clean.
 		o.Output = cmd.ErrOrStderr()
 		return orNil(s.Done(o))

@@ -201,7 +201,7 @@ func TestCompleteIsRefusedWithoutGoodEvidence(t *testing.T) {
 			ok(r.T)(r.open().Verify(id, "", 0, io.Discard))
 			r.commit()
 		}, "uncommitted"},
-		{"uncommitted changes now", func(r *repo) { verified(r); r.write("new.txt", "x") }, "new.txt"},
+		{"uncommitted changes now", func(r *repo) { verified(r); r.write("code.txt", "good, changed\n") }, "code.txt"},
 		{"code changed", func(r *repo) { verified(r); r.write("new.txt", "x"); r.commit() }, "the code changed"},
 		{"spec changed", func(r *repo) { verified(r); r.replace(specOfID, "it is good", "it is great"); r.commit() }, "the spec changed"},
 		{"command changed", func(r *repo) { verified(r); r.replace("layrgo.yaml", "grep good", "grep -q good"); r.commit() }, "its command changed"},

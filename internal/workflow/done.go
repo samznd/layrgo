@@ -119,7 +119,7 @@ func (s *Service) unfinished() (string, error) {
 	}
 	switch len(open) {
 	case 0:
-		return "", invalid(`there's no work in progress. Say what this change is: layrgo done --title "..." --problem "..." --fix "..." --ac "..."`)
+		return "", invalid(`there's no work in progress. Say what this change is: layrgo done --new <short-name> --problem "..." --fix "..." --ac "..."`)
 	case 1:
 		return open[0], nil
 	}
@@ -267,4 +267,10 @@ func (g Git) commitPaths(msg string, paths ...string) error {
 	}
 	_, err = g.run(append([]string{"commit", "-q", "-m", msg, "--"}, paths...)...)
 	return err
+}
+
+// Uncommitted lists the uncommitted changes that "layrgo done" refuses to
+// go on with.
+func (s *Service) Uncommitted() ([]string, error) {
+	return s.repo.Dirty()
 }

@@ -56,7 +56,17 @@ type Config struct {
 	Agents     []string `yaml:"agents,flow"`
 	Adopted    bool     `yaml:"adopted"`
 	Checks     []Check  `yaml:"checks"`
+	// Untracked says where "layrgo spec verify" runs the checks when there
+	// are untracked files: in a clean checkout of the commit (the default),
+	// or here, counting the result anyway (UntrackedIgnore).
+	Untracked string `yaml:"untracked"`
 }
+
+// The values of Config.Untracked.
+const (
+	UntrackedCheckout = "checkout"
+	UntrackedIgnore   = "ignore"
+)
 
 // Check is a command that proves a change works, e.g. the project's tests.
 type Check struct {
@@ -269,6 +279,7 @@ func (c Config) Marshal() string {
 	}
 	line("agents: ["+strings.Join(c.Agents, ", ")+"]", Agents)
 	writeChecks(&b, c.Checks)
+	writeUntracked(&b, c.Untracked)
 	return b.String()
 }
 
@@ -281,7 +292,16 @@ func (c Config) marshalAdopted() string {
 	fmt.Fprintf(&b, "sdd:\n  enabled: %t\n  mode: %s\n", c.SDD.Enabled, c.SDD.Mode)
 	b.WriteString("agents: [" + strings.Join(c.Agents, ", ") + "]\n")
 	writeChecks(&b, c.Checks)
+	writeUntracked(&b, c.Untracked)
 	return b.String()
+}
+
+func writeUntracked(b *strings.Builder, v string) {
+	if v == "" {
+		return
+	}
+	b.WriteString("# With untracked files around, \"layrgo spec verify\" runs the checks in a clean\n# checkout of the commit (checkout), or here, counting the result anyway (ignore).\n")
+	fmt.Fprintf(b, "untracked: %s\n", v)
 }
 
 func writeChecks(b *strings.Builder, checks []Check) {
@@ -318,6 +338,7 @@ func ParseConfig(b []byte) (Config, error) {
 	lower(&c.Backend.ORM)
 	lower(&c.SDD.Mode)
 	lower(&c.SDD.Workflow)
+	lower(&c.Untracked)
 	if c.Backend.ORM == "" && !c.Adopted {
 		c.Backend.ORM = "none"
 	}
@@ -353,6 +374,9 @@ func LoadConfig(root string) (c Config, ok bool, err error) {
 		}
 	default:
 		err = c.Stack().Validate()
+	}
+	if err == nil && c.Untracked != "" && c.Untracked != UntrackedCheckout && c.Untracked != UntrackedIgnore {
+		err = fmt.Errorf("unsupported untracked %q (allowed: %s, %s)", c.Untracked, UntrackedCheckout, UntrackedIgnore)
 	}
 	if err != nil {
 		return Config{}, false, fmt.Errorf("%s: %w", ConfigFile, err)

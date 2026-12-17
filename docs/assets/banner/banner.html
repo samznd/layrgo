@@ -35,23 +35,25 @@
   <div class="top">Open-source Go CLI</div>
 
   <div class="hero">
-    <h1>AI builds it.<br><span class="you">You press go.</span></h1>
+    <h1>You or AI builds it.<br><span class="you">You press go.</span></h1>
     <img class="key" src="../brand/layrgo-icon.svg" alt="">
   </div>
-  <p class="lede">Your coding agent records each change, waits for your approval before larger work, and can't call it done until your checks pass on committed code.</p>
+  <p class="lede">For you and your coding agent: commit the code, run one command. It checks the committed code, records the work, and won't call it done until the tests pass.</p>
 
   <div class="term">
     <div class="bar"><span>zsh</span><span>~/projects/shop</span></div>
     <div class="body">
-      <div class="row dim"># what your agent runs, step by step</div>
-      <div class="row"><span class="p">$</span> layrgo spec new fix-note-order --problem "Oldest note comes first" …</div>
-      <div class="row">001-fix-note-order: Fix note order · ready</div>
-      <div class="row"><span class="p">$</span> layrgo spec complete 1</div>
-      <div class="row">❌ 001-fix-note-order can't be completed: the check "test" hasn't run</div>
-      <div class="row"><span class="p">$</span> layrgo spec verify 1</div>
-      <div class="row"><span class="ok">✓</span> test: passed at 268436f</div>
-      <div class="row"><span class="p">$</span> layrgo spec complete 1</div>
-      <div class="row"><span class="ok">✓</span> <span class="strong">completed</span></div>
+      <div class="row dim"># you, or your agent: change the code, commit it</div>
+      <div class="row"><span class="p">$</span> git commit -am "Return the newest note"</div>
+      <div class="row"><span class="p">$</span> layrgo done --new fix-note-order --problem "Oldest note comes first" …</div>
+      <div class="row">→ test: go test ./...</div>
+      <div class="row">    notes_test.go:7: Newest = 2, want 3</div>
+      <div class="row">❌ a check didn't pass</div>
+      <div class="gap"></div>
+      <div class="row dim"># fixed and committed</div>
+      <div class="row"><span class="p">$</span> layrgo done</div>
+      <div class="row">→ test: go test ./...</div>
+      <div class="row"><span class="ok">✓</span> <span class="strong">001-fix-note-order: completed, test passed at 0c53e94</span></div>
       <div class="gap"></div>
       <div class="row dim"># in CI, on the pull request</div>
       <div class="row"><span class="p">$</span> layrgo spec check --base origin/main</div>
@@ -59,7 +61,7 @@
     </div>
   </div>
 
-  <p class="next"><span class="cap">new</span>One stack: Go on net/http, PostgreSQL or SQLite, React + Vite optional.</p>
+  <p class="next"><span class="cap">new</span>layrgo done: one command from committed code to completed.</p>
 
   <div class="foot">
     <span>github.com/samznd/layrgo</span>

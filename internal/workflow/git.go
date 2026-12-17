@@ -14,8 +14,14 @@ import (
 type Repo interface {
 	// Head returns the current commit.
 	Head() (string, error)
-	// Dirty lists uncommitted files, without Layrgo's own state files.
+	// Dirty lists uncommitted changes to the code: changed tracked files, and
+	// untracked files of the record under specs/features. It leaves out
+	// Layrgo's own state files.
 	Dirty() ([]string, error)
+	// Untracked lists the other untracked files, which aren't ignored: files
+	// on someone's machine that aren't part of the code, or new code nobody
+	// added yet.
+	Untracked() ([]string, error)
 	// ChangedSince reports whether the files at commit differ from the current
 	// commit, without Layrgo's own state files. A commit that no longer exists
 	// counts as changed.
@@ -64,17 +70,74 @@ func (g Git) Head() (string, error) {
 }
 
 func (g Git) Dirty() ([]string, error) {
+	dirty, _, err := g.status()
+	return dirty, err
+}
+
+func (g Git) Untracked() ([]string, error) {
+	_, untracked, err := g.status()
+	return untracked, err
+}
+
+// status splits what git status reports, without state files, into changes
+// to the code and the record, and other untracked files.
+func (g Git) status() (dirty, untracked []string, err error) {
 	out, err := g.run("status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all", "--", ".", stateFiles)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	var files []string
 	for _, entry := range strings.Split(out, "\x00") {
-		if len(entry) > 3 {
-			files = append(files, entry[3:]) // "XY path"
+		if len(entry) <= 3 {
+			continue
+		}
+		file := entry[3:] // "XY path"
+		if entry[:2] == "??" && !strings.HasPrefix(file, FeaturesDir+"/") {
+			untracked = append(untracked, file)
+		} else {
+			dirty = append(dirty, file)
 		}
 	}
-	return files, nil
+	return dirty, untracked, nil
+}
+
+// checkout makes a clean, temporary working tree of commit, and returns the
+// folder that matches Root in it, and how to remove it.
+func (g Git) checkout(commit string) (dir string, remove func(), err error) {
+	top, err := g.TopLevel()
+	if err != nil {
+		return "", nil, err
+	}
+	// Both absolute and resolved: git reports the real path, and Root may be
+	// relative or go through a link (as /var does on macOS).
+	root, err := filepath.Abs(g.Root)
+	if err == nil {
+		root, err = filepath.EvalSymlinks(root)
+	}
+	if err != nil {
+		return "", nil, err
+	}
+	if top, err = filepath.EvalSymlinks(top); err != nil {
+		return "", nil, err
+	}
+	rel, err := filepath.Rel(top, root)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", nil, fmt.Errorf("%s isn't inside the repository at %s", g.Root, top)
+	}
+	tmp, err := os.MkdirTemp("", "layrgo-check-")
+	if err != nil {
+		return "", nil, err
+	}
+	remove = func() {
+		if _, err := g.run("worktree", "remove", "--force", tmp); err != nil {
+			_ = os.RemoveAll(tmp)
+			_, _ = g.run("worktree", "prune")
+		}
+	}
+	if _, err := g.run("worktree", "add", "--detach", "--quiet", tmp, commit); err != nil {
+		_ = os.RemoveAll(tmp)
+		return "", nil, err
+	}
+	return filepath.Join(tmp, rel), remove, nil
 }
 
 // Uncommitted lists every file that differs from the last commit, untracked

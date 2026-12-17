@@ -101,6 +101,11 @@ func specNewCmd() *cobra.Command {
 	f.StringSliceVar(&o.Checks, "check", nil, "a check from layrgo.yaml that must pass (default: all of them; minimal depth only)")
 	return specCommand(cmd, func(_ *cobra.Command, args []string, s *workflow.Service) (any, error) {
 		o.Name = args[0]
+		if mayAsk(cmd) {
+			if err := askNewWork(&o, false); err != nil {
+				return nil, cancelErr(err)
+			}
+		}
 		return orNil(s.New(o))
 	})
 }
