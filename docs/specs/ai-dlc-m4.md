@@ -1,6 +1,6 @@
 # Plan: AI-DLC, Milestone 4 (one stack, and evidence from real code)
 
-Status: **draft 2026-12-17, not authorized** · Replaces the M4 in
+Status: **authorized 2026-12-17**, for this milestone only · Replaces the M4 in
 [M1's milestone table](ai-dlc-m1.md) ("the lifecycle in generated projects;
 Next.js") · Builds on [M3](ai-dlc-m3.md) and v1.9.0
 
