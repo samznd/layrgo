@@ -34,11 +34,14 @@ func printSuccess(cfg scaffold.Config) {
 	fmt.Println("The API contract is api/openapi.yaml. After changing it, run `make generate`.")
 	fmt.Println()
 	if cfg.SDD != nil {
-		fmt.Println("Spec-driven development is on (layrgo.yaml):")
-		fmt.Println("  Ask your coding agent for a feature. It writes a spec in specs/features/")
-		fmt.Println("  and waits for your approval, then a plan, then builds and verifies it.")
+		fmt.Println("Spec-driven development is on (layrgo.yaml). It needs a Git repository:")
+		fmt.Printf("  cd %s && git init && git add -A && git commit -m \"Project made by layrgo init\"\n", cfg.ProjectName)
+		fmt.Println()
+		fmt.Println("Then ask your coding agent for a change. It records the work with `layrgo spec`,")
+		fmt.Println("waits for your approval of the plan before it builds anything larger than a")
+		fmt.Println("small fix, and can't finish until the checks in layrgo.yaml pass.")
 		if cfg.SDD.Mode == "guided" {
-			fmt.Println("  Guided mode: each approval comes as a plain-language summary.")
+			fmt.Println("Guided mode: each approval comes as a plain-language summary.")
 		}
 		fmt.Println()
 	}

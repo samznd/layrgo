@@ -1,7 +1,7 @@
 # Adding a frontend feature
 
 Walkthrough for an `orders` feature, in the shape of `src/features/notes`.
-Assumes the contract already has the endpoints (approved at gate 2) and
+Assumes the contract already has the endpoints (approved with the plan) and
 `make generate` has run, so `paths["/orders"]` exists in `src/api/schema.gen.ts`.
 
 ## 1. Types

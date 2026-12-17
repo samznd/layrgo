@@ -50,7 +50,7 @@ table name. Don't weaken the test to make a change pass; fix the change.
 
 ## Contract first
 
-1. Change `api/openapi.yaml` (during planning, approved at gate 2).
+1. Change `api/openapi.yaml` (during planning, approved with the plan).
 2. Run `make generate` at the repository root. It regenerates
    `backend/internal/api/api.gen.go` (a strict `net/http` server) and, in a full-stack project, the frontend client.
 3. Implement the new methods of `api.StrictServerInterface` in the module's

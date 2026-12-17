@@ -90,7 +90,7 @@ func specFiles(c project.Config) ([]fullstack.File, error) {
 // SkillNames lists the skills a project gets: the workflow skills, then the
 // context skills for its shape.
 func SkillNames(c project.Config) []string {
-	names := append([]string{}, skills.Workflow...)
+	names := append([]string{}, skills.Adopted...)
 	names = append(names, skills.BackendContext)
 	if c.Frontend.Framework == "vite" {
 		names = append(names, skills.FrontendContext)

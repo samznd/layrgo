@@ -49,8 +49,7 @@ func TestFullStack_Files(t *testing.T) {
 			t.Errorf("unexpected %s", rel)
 		}
 	}
-	checkSkills(t, root, ".agents/skills",
-		[]string{"sdd", "sdd-specify", "sdd-plan", "sdd-implement", "sdd-verify", "layrgo-backend", "layrgo-frontend"})
+	checkSkills(t, root, ".agents/skills", append(wantSkills, "layrgo-frontend"))
 
 	c, ok, err := project.LoadConfig(root)
 	if err != nil || !ok || c.Frontend.Framework != "vite" || c.Backend.Architecture != "modular-monolith" || c.Backend.Framework != "stdlib" {
@@ -78,8 +77,7 @@ func TestFullStack_APIOnly(t *testing.T) {
 			t.Errorf("API-only SQLite project has %s", rel)
 		}
 	}
-	checkSkills(t, root, ".agents/skills",
-		[]string{"sdd", "sdd-specify", "sdd-plan", "sdd-implement", "sdd-verify", "layrgo-backend"})
+	checkSkills(t, root, ".agents/skills", wantSkills)
 	for _, rel := range []string{"Makefile", ".github/workflows/ci.yml", "AGENTS.md", "specs/constitution.md", ".gitignore"} {
 		content := readFile(t, root, rel)
 		for _, banned := range []string{"pnpm", "frontend/", "layrgo-frontend", "Cypress"} {

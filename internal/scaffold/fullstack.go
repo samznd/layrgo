@@ -18,6 +18,7 @@ func fullStackOptions(cfg Config) fullstack.Options {
 		Frontend:  strings.ToLower(cfg.Frontend) == "vite",
 		SDD:       cfg.SDD != nil,
 		Guided:    cfg.SDD != nil && strings.ToLower(cfg.SDD.Mode) == "guided",
+		Tracked:   cfg.SDD != nil,
 	}
 }
 

@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/samznd/layrgo/internal/fullstack"
 	"github.com/samznd/layrgo/internal/project"
 )
 
@@ -59,8 +60,9 @@ func projectConfig(cfg Config) project.Config {
 			Database:     stack.Database,
 			ORM:          stack.ORM,
 		},
-		SDD:    project.SDD{Enabled: true, Mode: mode},
+		SDD:    project.SDD{Enabled: true, Mode: mode, Workflow: project.WorkflowTracked},
 		Agents: agents,
+		Checks: fullstack.Checks(),
 	}
 }
 

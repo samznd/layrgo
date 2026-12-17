@@ -22,6 +22,7 @@ import (
 
 	"github.com/samznd/layrgo/internal/agents"
 	"github.com/samznd/layrgo/internal/fileutil"
+	"github.com/samznd/layrgo/internal/fullstack"
 	"github.com/samznd/layrgo/internal/project"
 	"github.com/samznd/layrgo/internal/workflow"
 	"github.com/samznd/layrgo/skills"
@@ -100,15 +101,8 @@ func (r *Result) Left() []workflow.FeatureMigration {
 	return out
 }
 
-// DefaultChecks are the checks a project gets. They leave out the browser
-// tests, which need the app running.
-func DefaultChecks(project.Config) []project.Check {
-	return []project.Check{
-		{Name: "generated", Run: "make check-generated"},
-		{Name: "lint", Run: "make lint"},
-		{Name: "test", Run: "make test"},
-	}
-}
+// DefaultChecks are the checks a project gets: fullstack.Checks.
+func DefaultChecks(project.Config) []project.Check { return fullstack.Checks() }
 
 // Workflow upgrades the project at opts.Root, or with DryRun reports what it
 // would do.
@@ -265,7 +259,7 @@ func (p *planner) skills(dir string) {
 	if p.create == nil {
 		p.create = map[string][]byte{}
 	}
-	for _, name := range skills.Workflow {
+	for _, name := range skills.Legacy {
 		rel := path.Join(dir, name)
 		switch same, exists := p.matches(rel, name); {
 		case !exists:

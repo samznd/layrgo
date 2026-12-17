@@ -6,17 +6,28 @@ not the check.
 
 ## Workflow
 
+[%- if .Tracked %]
+1. Every feature, fix or change is recorded in `specs/features/<id>/` with
+   `layrgo spec new`, and its state is in `state.yaml`, which only `layrgo spec`
+   commands change. No code before `layrgo spec status <id>` allows it; work
+   that needs a plan waits for a person to approve it.
+2. The spec wins. When code and spec disagree, change the code, or stop and
+   propose a spec change; never quietly change the behaviour.
+3. Work is complete only when the checks in `layrgo.yaml` pass on committed
+   code. *Checked:* `layrgo spec verify` and `layrgo spec complete`.
+[%- else %]
 1. Every feature, fix or change has a spec in `specs/features/<id>/spec.md`,
    and follows the gates in it: no code before the plan is approved (light
    track: the spec), no `done` before a person accepts the verification.
 2. The spec wins. When code and spec disagree, change the code, or stop and
    propose a spec change; never quietly change the behaviour.
 3. A task is ticked only when `make lint` and `make test` pass.
+[%- end %]
 
 ## The contract
 
-4. **Contract first.** `api/openapi.yaml` is changed and approved (at the plan
-   gate) before the code that implements it.
+4. **Contract first.** `api/openapi.yaml` is changed and approved (with the
+   plan) before the code that implements it.
 5. **Generated code is never edited by hand**:
    `backend/internal/api/api.gen.go`[% if .Frontend %] and `frontend/src/api/schema.gen.ts`[% end %].
    Change the contract and run `make generate`. *Checked:* `make check-generated`.

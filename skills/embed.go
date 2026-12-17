@@ -12,11 +12,15 @@ import (
 //go:embed sdd sdd-specify sdd-plan sdd-implement sdd-verify sdd-minimal sdd-standard layrgo-backend layrgo-frontend
 var files embed.FS
 
-// Workflow lists the stack-neutral workflow skills every SDD project gets.
-var Workflow = []string{"sdd", "sdd-specify", "sdd-plan", "sdd-implement", "sdd-verify"}
+// Legacy lists the workflow skills that layrgo init installed up to v1.9.0,
+// where each feature's state was in its spec.md. No command installs them
+// any more; "layrgo update workflow" replaces them in older projects, and
+// compares against these copies to leave edited ones in place.
+var Legacy = []string{"sdd", "sdd-specify", "sdd-plan", "sdd-implement", "sdd-verify"}
 
-// Adopted lists the skills for work whose state the CLI keeps: small changes,
-// and larger work in units. Only repositories set up with layrgo adopt get them.
+// Adopted lists the workflow skills every project gets, made with layrgo init
+// or set up with layrgo adopt: small changes, and larger work in units, with
+// the state kept by "layrgo spec".
 var Adopted = []string{"sdd-minimal", "sdd-standard"}
 
 // Context skills: one per project shape.

@@ -3,7 +3,7 @@
 Walkthrough for a new module `orders`, in the shape of `internal/modules/notes`.
 Do these in task order; the project builds after each step.
 
-## 1. Contract (approved at gate 2)
+## 1. Contract (approved with the plan)
 
 Add the paths and schemas to `api/openapi.yaml`. Every operation gets an
 `operationId`, a `tags: [orders]`, and `security` (`[]` for anonymous). Then:

@@ -220,6 +220,17 @@ func Write(root string, o Options, onCreated func(rel string)) error {
 	return nil
 }
 
+// Checks are the checks a project's layrgo.yaml lists, which "layrgo spec"
+// runs before work is complete. They leave out the browser tests, which need
+// the app running.
+func Checks() []project.Check {
+	return []project.Check{
+		{Name: "generated", Run: "make check-generated"},
+		{Name: "lint", Run: "make lint"},
+		{Name: "test", Run: "make test"},
+	}
+}
+
 // IsFullStackShape reports whether a project with this architecture is made
 // by this package.
 func IsFullStackShape(architecture string) bool {

@@ -25,7 +25,7 @@ func TestMain(m *testing.M) {
 var allAgents = []string{"codex", "claude", "cursor"}
 
 // wantSkills are the skills an API-only project gets.
-var wantSkills = []string{"sdd", "sdd-specify", "sdd-plan", "sdd-implement", "sdd-verify", "layrgo-backend"}
+var wantSkills = []string{"sdd-minimal", "sdd-standard", "layrgo-backend"}
 
 func sddConfig(t *testing.T, db, frontend string, sdd *scaffold.SDD) scaffold.Config {
 	t.Helper()
@@ -59,6 +59,9 @@ func TestSDD_AllShapes(t *testing.T) {
 					t.Errorf("layrgo.yaml does not validate: %v", err)
 				}
 				want := project.NewStack("stdlib", db, "none")
+				if !c.Tracked() || len(c.Checks) != 3 || c.Checks[0].Run != "make check-generated" {
+					t.Errorf("layrgo.yaml: workflow %q, checks %+v; want tracked, with the make checks", c.SDD.Workflow, c.Checks)
+				}
 				if c.Name != "shop" || c.Stack() != want || !c.SDD.Enabled || c.SDD.Mode != "standard" ||
 					c.Frontend.Framework != frontend || c.Repository != "monorepo" ||
 					c.Backend.Architecture != "modular-monolith" || !slices.Equal(c.Agents, allAgents) {
@@ -84,15 +87,21 @@ func TestSDD_AllShapes(t *testing.T) {
 				if target, err := os.Readlink(link); err != nil || target != filepath.Join("..", ".agents", "skills") {
 					t.Errorf(".claude/skills: target %q, err %v; want a link to ../.agents/skills", target, err)
 				}
-				if _, err := os.Stat(filepath.Join(link, "sdd", "SKILL.md")); err != nil {
+				if _, err := os.Stat(filepath.Join(link, "sdd-minimal", "SKILL.md")); err != nil {
 					t.Errorf(".claude/skills does not resolve to the skills: %v", err)
 				}
 
 				agents := readFile(t, root, "AGENTS.md")
-				if !strings.Contains(agents, "layrgo-backend") || strings.Contains(agents, "Guided mode") {
-					t.Error("AGENTS.md doesn't name the backend skill, or has the guided-mode note in standard mode")
+				for _, want := range []string{"layrgo-backend", "**`sdd-minimal`**", "**`sdd-standard`**", "`layrgo spec status <id>`"} {
+					if !strings.Contains(agents, want) {
+						t.Errorf("AGENTS.md is missing %q", want)
+					}
 				}
-				for _, retired := range []string{"layrgo add feature", "layered", "Gin", "MySQL", "GORM"} {
+				constitution := readFile(t, root, "specs/constitution.md")
+				if !strings.Contains(constitution, "layrgo spec new") || strings.Contains(constitution, "light track") {
+					t.Error("specs/constitution.md doesn't describe the tracked workflow")
+				}
+				for _, retired := range []string{"Guided mode", "sdd-specify", "plan-approved", "layrgo add feature", "layered", "Gin", "MySQL", "GORM"} {
 					if strings.Contains(agents, retired) {
 						t.Errorf("AGENTS.md mentions %q", retired)
 					}
@@ -154,7 +163,7 @@ func TestSDD_AgentTargets(t *testing.T) {
 	if err := scaffold.WriteFiles(only); err != nil {
 		t.Fatal(err)
 	}
-	if !exists(only.ProjectPath, ".claude/skills/sdd/SKILL.md") {
+	if !exists(only.ProjectPath, ".claude/skills/sdd-minimal/SKILL.md") {
 		t.Error("Claude Code target, but .claude/skills doesn't reach the skills")
 	}
 
