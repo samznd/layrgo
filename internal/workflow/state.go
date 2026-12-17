@@ -120,9 +120,11 @@ type Approval struct {
 	By       string    `yaml:"by" json:"by"`
 	At       time.Time `yaml:"at" json:"at"`
 	Reason   string    `yaml:"reason,omitempty" json:"reason,omitempty"`
-	Risks    []string  `yaml:"risks,flow" json:"risks"`
-	SpecHash string    `yaml:"spec_hash" json:"spec_hash"`
-	PlanHash string    `yaml:"plan_hash,omitempty" json:"plan_hash,omitempty"`
+	// Review is the pull request whose approving review this was.
+	Review   string   `yaml:"review,omitempty" json:"review,omitempty"`
+	Risks    []string `yaml:"risks,flow" json:"risks"`
+	SpecHash string   `yaml:"spec_hash" json:"spec_hash"`
+	PlanHash string   `yaml:"plan_hash,omitempty" json:"plan_hash,omitempty"`
 }
 
 // Evidence is one run of a check. The output isn't kept: it could hold

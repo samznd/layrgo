@@ -18,6 +18,8 @@ type Service struct {
 	repo Repo
 	run  Runner
 	now  func() time.Time
+	// reviews, when set, finds pull request reviews that can approve work.
+	reviews Reviews
 }
 
 // Open returns the Service for the adopted repository at root.
@@ -34,11 +36,12 @@ func Open(root string) (*Service, error) {
 		return nil, invalid("this project keeps each feature's status in its spec.md. To have \"layrgo spec\" keep it, run \"layrgo update workflow\" first")
 	}
 	return &Service{
-		root: root,
-		cfg:  cfg,
-		repo: Git{Root: root},
-		run:  RunShell,
-		now:  func() time.Time { return time.Now().UTC().Truncate(time.Second) },
+		root:    root,
+		cfg:     cfg,
+		repo:    Git{Root: root},
+		run:     RunShell,
+		now:     func() time.Time { return time.Now().UTC().Truncate(time.Second) },
+		reviews: GitHubReviews,
 	}, nil
 }
 
@@ -214,6 +217,7 @@ type ApproveOptions struct {
 	By       string
 	Reject   bool
 	Reason   string
+	Review   string // the pull request whose review this is, if it is one
 }
 
 // Approve records a person's decision on the spec, and for Standard work the
@@ -247,7 +251,7 @@ func (s *Service) Approve(ref string, o ApproveOptions) (*Report, error) {
 		}
 	}
 	st.Approvals = append(st.Approvals, Approval{
-		Gate: gate, Decision: decision, By: o.By, At: s.now(), Reason: o.Reason,
+		Gate: gate, Decision: decision, By: o.By, At: s.now(), Reason: o.Reason, Review: o.Review,
 		Risks: append([]string{}, st.Risks...), SpecHash: sp.hash, PlanHash: sp.plan.hash,
 	})
 

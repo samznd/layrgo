@@ -126,7 +126,10 @@ func specStatusCmd() *cobra.Command {
 }
 
 func specApproveCmd() *cobra.Command {
-	var o workflow.ApproveOptions
+	var (
+		o          workflow.ApproveOptions
+		fromReview bool
+	)
 	cmd := &cobra.Command{
 		Use:   "approve <id>",
 		Short: "Record a person's decision on the spec and plan as they are now",
@@ -137,15 +140,25 @@ Approving a plan makes its units the ones to work on. A completed unit stays
 completed, unless its criteria, dependencies or checks changed.
 
 This is a record, not proof: Layrgo can't tell who typed the command. Where
-proof matters, use your Git host's pull request reviews.`,
+proof matters, use pull request reviews: on GitHub, with the gh command signed
+in, --from-review records the approval of an approving review of this
+branch's pull request, by someone who can write to the repository, of the
+spec and plan as they are now. "layrgo done" counts such a review by itself.`,
 		Args: cobra.ExactArgs(1),
 	}
 	f := cmd.Flags()
 	f.StringVar(&o.By, "by", "", "who decided")
 	f.BoolVar(&o.Reject, "reject", false, "record a rejection instead")
 	f.StringVar(&o.Reason, "reason", "", "why (required with --reject)")
+	f.BoolVar(&fromReview, "from-review", false, "record the approval of the branch's pull request review, on GitHub")
 	revisionFlag(cmd, &o.Revision)
 	return specCommand(cmd, func(_ *cobra.Command, args []string, s *workflow.Service) (any, error) {
+		if fromReview {
+			if o.By != "" || o.Reject {
+				return nil, &workflow.Error{Kind: workflow.KindInvalid, Msg: "--from-review takes who decided from the review; leave out --by and --reject"}
+			}
+			return orNil(s.ApproveFromReview(args[0], o.Revision))
+		}
 		return orNil(s.Approve(args[0], o))
 	})
 }

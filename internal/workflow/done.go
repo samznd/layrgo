@@ -1,6 +1,7 @@
 package workflow
 
 import (
+	"fmt"
 	"io"
 	"path"
 	"strings"
@@ -133,14 +134,31 @@ func (s *Service) done(ref string, o DoneOptions) (*Report, string, error) {
 		return nil, "", err
 	}
 	if ok, why := s.approval(st, sp); !ok || st.Status == Draft || st.Status == Blocked {
-		if why == "" {
-			why = "it's waiting for one"
+		// An approving pull request review counts.
+		r, noReview := s.reviewApproval(st)
+		if r.By != "" {
+			if _, err := s.Approve(st.ID, ApproveOptions{Revision: st.Revision, By: r.By, Review: r.URL}); err != nil {
+				return nil, "", err
+			}
+			if o.Output != nil {
+				fmt.Fprintf(o.Output, "Approved by %s's review of %s\n", r.By, r.URL)
+			}
+			if st, sp, err = s.open(st.ID, 0); err != nil {
+				return nil, "", err
+			}
+		} else {
+			if why == "" {
+				why = "it's waiting for one"
+			}
+			if noReview != "" {
+				why += " (" + noReview + ")"
+			}
+			rep, err := s.report(st, sp)
+			if err != nil {
+				return nil, "", err
+			}
+			return rep, "", refuse("%s needs a person's approval first: %s. Approve its pull request, or run \"layrgo spec approve %s --by <name>\"; then run \"layrgo done %s\" again", st.ID, why, st.ID, st.ID)
 		}
-		rep, err := s.report(st, sp)
-		if err != nil {
-			return nil, "", err
-		}
-		return rep, "", refuse("%s needs a person's approval first: %s. Once it's approved, run \"layrgo done %s\" again", st.ID, why, st.ID)
 	}
 
 	unit := ""
