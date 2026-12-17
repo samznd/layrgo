@@ -7,8 +7,15 @@ The [M5 plan](../specs/ai-dlc-m5.md) is done when, among other things:
 - **6.** The maintainer builds one small change by hand, without an agent, and
   one with an agent, and records the steps each took.
 
-This page has the agent's run, and the steps for the two runs only a person
-can do. The results go in the tables at the end.
+This page has the agent's run, and the steps for the run only a person can
+do. The results go in the table at the end.
+
+**Check 5 is skipped**, by the maintainer's decision on 2026-12-18: it needs a
+second GitHub account with write access, and a third without. Approval from a
+review is covered by tests with a stand-in for `gh`, and the format of `gh`'s
+output was checked against a real pull request's reviews and GitHub's
+permission endpoint. It hasn't been tried with a real review, so that part of
+the plan stays unproven. The steps below are kept for whoever runs it later.
 
 ## The agent's run (done, 2026-12-18)
 
@@ -81,7 +88,7 @@ Then, if you can, one change with an agent in the same repository. Ask it for
 the change in your own words, and note what it ran and where it stopped for
 you.
 
-## Check 5: approval from a pull request review
+## Check 5: approval from a pull request review (skipped for now)
 
 This needs a public GitHub repository you can push to, a second GitHub
 account with write access to it, and a third account without write access.
@@ -114,5 +121,5 @@ A private repository works too, minus the third account's part.
 | 1. Three units, agent | Claude Code | 5 commands, 1 refused | Completed; CI check passed | Above |
 | 6. Small change, by hand | | | | |
 | 6. Small change, with an agent | | | | |
-| 5. Review without write access | | | | |
-| 5. Review with write access | | | | |
+| 5. Review without write access | | | Skipped | Tests with a stand-in only |
+| 5. Review with write access | | | Skipped | Tests with a stand-in only |
