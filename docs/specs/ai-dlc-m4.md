@@ -15,8 +15,8 @@ An outside review of v1.9.0 found that:
 - about 130 stack combinations cost more to maintain than they're worth;
 - Next.js and MCP should wait until someone needs them.
 
-Layrgo has no known users (no stars, issues or outside pull requests), so the
-stacks can be cut now without breaking anyone. Approvals and check results are
+The stacks are cut now, while the change is cheap; v1.9.0 stays available for
+the earlier options. Approvals and check results are
 already tied to the spec, plan and commit; the README just doesn't say so.
 
 ## Scope
