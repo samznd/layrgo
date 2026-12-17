@@ -104,7 +104,7 @@ func TestFullStack_SDDOffLeavesNoTraces(t *testing.T) {
 			return err
 		}
 		rel, _ := filepath.Rel(cfg.ProjectPath, path)
-		for _, banned := range []string{"specs", ".agents", ".claude", project.ConfigFile} {
+		for _, banned := range []string{"specs", ".agents", ".claude", project.ConfigFile, filepath.Join(".github", "workflows", "layrgo.yml")} {
 			if rel == banned || strings.HasPrefix(rel, banned+string(filepath.Separator)) {
 				t.Errorf("SDD off but %s exists", rel)
 			}

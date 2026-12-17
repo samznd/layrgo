@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/samznd/layrgo/internal/project"
+	"github.com/samznd/layrgo/internal/workflow"
 	"github.com/samznd/layrgo/skills"
 )
 
@@ -119,6 +120,10 @@ func TestAdoptKeepsWhatIsThere(t *testing.T) {
 	}
 	if statuses(res)["specs/constitution.md"] != Kept {
 		t.Errorf("constitution: %v", statuses(res))
+	}
+	if ci := after[workflow.CIFile]; statuses(res)[workflow.CIFile] != Created ||
+		!strings.Contains(ci, "layrgo@latest spec check --base") || !strings.Contains(ci, "fetch-depth: 0") {
+		t.Errorf("%s (%s):\n%s", workflow.CIFile, statuses(res)[workflow.CIFile], ci)
 	}
 	for _, file := range []string{"sdd-minimal/SKILL.md", "sdd-standard/SKILL.md", "sdd-standard/references/plan.md"} {
 		want, _ := fs.ReadFile(skills.FS(), file)

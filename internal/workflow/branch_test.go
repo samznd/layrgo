@@ -1,0 +1,122 @@
+package workflow
+
+import (
+	"io"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// branchFromMain puts the repository on a branch, "main" being where it
+// started, as a pull request would.
+func branchFromMain(r *repo) {
+	r.Helper()
+	r.git("branch", "-M", "main")
+	r.git("checkout", "-qb", "work")
+}
+
+// completeWork records, checks and completes a change that makes code.txt
+// good, committing as it goes.
+func completeWork(r *repo) {
+	r.Helper()
+	r.create()
+	r.commit()
+	ok(r.T)(r.open().Start(id, "", 0, nil))
+	r.write("code.txt", "good\n")
+	r.commit()
+	ok(r.T)(r.open().Verify(id, "", 0, io.Discard))
+	r.commit()
+	ok(r.T)(r.open().Complete(id, "", 0))
+	r.commit()
+}
+
+func branchProblem(res *CheckResult) string {
+	for _, p := range res.Problems {
+		if p.ID == BranchProblem {
+			return p.Problem
+		}
+	}
+	return ""
+}
+
+func TestCheckBranch(t *testing.T) {
+	t.Run("completed work covers the branch", func(t *testing.T) {
+		r := newRepo(t)
+		branchFromMain(r)
+		completeWork(r)
+		res, err := r.open().CheckBranch("main", nil)
+		if err != nil || len(res.Problems) != 0 {
+			t.Fatalf("%+v %v", res, err)
+		}
+		if !slices.Equal(res.Changed, []string{"code.txt"}) || !slices.Equal(res.Covered, []string{id}) {
+			t.Errorf("changed %v, covered %v", res.Changed, res.Covered)
+		}
+	})
+
+	t.Run("code with no recorded work", func(t *testing.T) {
+		r := newRepo(t)
+		branchFromMain(r)
+		r.write("code.txt", "good\n")
+		r.commit()
+		res, err := r.open().CheckBranch("main", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p := branchProblem(res); !strings.Contains(p, "code.txt") || !strings.Contains(p, "layrgo spec new") {
+			t.Errorf("problem = %q", p)
+		}
+	})
+
+	t.Run("code changed after the work was completed", func(t *testing.T) {
+		r := newRepo(t)
+		branchFromMain(r)
+		completeWork(r)
+		r.write("code.txt", "good, then changed\n")
+		r.commit()
+		res, err := r.open().CheckBranch("main", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p := branchProblem(res); !strings.Contains(p, "changed after its checks ran") || !strings.Contains(p, id) {
+			t.Errorf("problem = %q", p)
+		}
+	})
+
+	t.Run("work completed before the branch doesn't count", func(t *testing.T) {
+		r := newRepo(t)
+		completeWork(r)
+		branchFromMain(r)
+		r.write("other.txt", "new\n")
+		r.commit()
+		res, err := r.open().CheckBranch("main", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p := branchProblem(res); !strings.Contains(p, "other.txt") {
+			t.Errorf("problem = %q", p)
+		}
+	})
+
+	t.Run("specs and allowed files don't count", func(t *testing.T) {
+		r := newRepo(t)
+		branchFromMain(r)
+		r.write("specs/constitution.md", "# Rules\n")
+		r.write("docs/guide.md", "# Guide\n")
+		r.write("README.md", "# App\n")
+		r.commit()
+		res, err := r.open().CheckBranch("main", []string{"docs/**", "*.md"})
+		if err != nil || len(res.Problems) != 0 || len(res.Changed) != 0 {
+			t.Fatalf("%+v %v", res, err)
+		}
+		res, err = r.open().CheckBranch("main", nil)
+		if err != nil || !strings.Contains(branchProblem(res), "README.md") {
+			t.Errorf("without --allow: %+v %v", res, err)
+		}
+	})
+
+	t.Run("unknown base", func(t *testing.T) {
+		r := newRepo(t)
+		_, err := r.open().CheckBranch("nope", nil)
+		wantErr(t, err, KindInvalid, "fetch-depth")
+	})
+}

@@ -46,6 +46,7 @@ func TestSDD_AllShapes(t *testing.T) {
 			t.Run(db+"_"+frontend, func(t *testing.T) {
 				t.Parallel()
 				cfg := sddConfig(t, db, frontend, &scaffold.SDD{Mode: "standard", Agents: allAgents})
+				cfg.LayrgoRef = "v9.9.9"
 				if err := scaffold.WriteFiles(cfg); err != nil {
 					t.Fatalf("WriteFiles: %v", err)
 				}
@@ -96,6 +97,9 @@ func TestSDD_AllShapes(t *testing.T) {
 					if !strings.Contains(agents, want) {
 						t.Errorf("AGENTS.md is missing %q", want)
 					}
+				}
+				if ci := readFile(t, root, ".github/workflows/layrgo.yml"); !strings.Contains(ci, "layrgo@v9.9.9 spec check --base") {
+					t.Errorf("layrgo.yml doesn't run spec check with the given version:\n%s", ci)
 				}
 				constitution := readFile(t, root, "specs/constitution.md")
 				if !strings.Contains(constitution, "layrgo spec new") || strings.Contains(constitution, "light track") {

@@ -37,6 +37,7 @@ func writeFullStack(cfg Config, layrgoYAML project.Config) error {
 		return nil
 	}
 	return sdd.Write(sdd.Options{
+		LayrgoRef:     cfg.LayrgoRef,
 		Root:          cfg.ProjectPath,
 		Module:        cfg.ProjectName,
 		Config:        layrgoYAML,

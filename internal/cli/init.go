@@ -91,6 +91,7 @@ Scaffolding refuses to write into a non-empty directory; pass --force to overrid
 			return fmt.Errorf("create project directory: %w", err)
 		}
 
+		cfg.LayrgoRef = layrgoRef()
 		if err := scaffold.Scaffold(cfg); err != nil {
 			if weCreatedDir {
 				if rmErr := os.RemoveAll(cfg.ProjectPath); rmErr != nil {

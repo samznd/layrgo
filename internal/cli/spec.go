@@ -254,13 +254,35 @@ func unitArg(args []string) string {
 }
 
 func specCheckCmd() *cobra.Command {
+	var base string
+	var allow []string
 	cmd := &cobra.Command{
 		Use:   "check",
 		Short: "Find state files that are broken or contradict their spec (for CI)",
-		Args:  cobra.NoArgs,
+		Long: `Find state files that are broken or contradict their spec.
+
+With --base, also check the branch as a pull request: if it changes files
+since it left the base branch, a piece of work completed on the branch must
+have passed its checks on exactly those files. Files under specs/, and those
+matching --allow, don't count. It needs the branch's history (in GitHub
+Actions, actions/checkout with fetch-depth: 0).
+
+Examples:
+  layrgo spec check
+  layrgo spec check --base origin/main
+  layrgo spec check --base origin/main --allow 'docs/**' --allow '*.md'`,
+		Args: cobra.NoArgs,
 	}
+	cmd.Flags().StringVar(&base, "base", "", "also check the branch against this base, e.g. origin/main")
+	cmd.Flags().StringArrayVar(&allow, "allow", nil, "with --base, a glob of files that may change without tracked work (repeatable)")
 	return specCommand(cmd, func(_ *cobra.Command, _ []string, s *workflow.Service) (any, error) {
-		res, err := s.Check()
+		check := s.Check
+		if base != "" {
+			check = func() (*workflow.CheckResult, error) { return s.CheckBranch(base, allow) }
+		} else if len(allow) > 0 {
+			return nil, &workflow.Error{Kind: workflow.KindInvalid, Msg: "--allow only applies with --base"}
+		}
+		res, err := check()
 		if err != nil {
 			return nil, err
 		}
@@ -321,6 +343,17 @@ func printSpecResult(out io.Writer, res any) {
 		}
 		if len(r.Problems) == 0 {
 			fmt.Fprintf(out, "✓ No problems found (checked: %d)\n", len(r.Checked))
+		}
+		if r.Base != "" && len(r.Problems) == 0 {
+			if len(r.Changed) == 0 {
+				fmt.Fprintf(out, "✓ The branch changes no code since %s\n", r.Base)
+			} else {
+				files := "files were"
+				if len(r.Changed) == 1 {
+					files = "file was"
+				}
+				fmt.Fprintf(out, "✓ The branch's %d changed %s checked by %s\n", len(r.Changed), files, strings.Join(r.Covered, ", "))
+			}
 		}
 	}
 }

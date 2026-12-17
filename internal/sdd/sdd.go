@@ -16,6 +16,7 @@ import (
 	"github.com/samznd/layrgo/internal/fileutil"
 	"github.com/samznd/layrgo/internal/fullstack"
 	"github.com/samznd/layrgo/internal/project"
+	"github.com/samznd/layrgo/internal/workflow"
 	"github.com/samznd/layrgo/skills"
 )
 
@@ -35,6 +36,10 @@ type Options struct {
 	Root   string         // project root
 	Module string         // Go module name
 	Config project.Config // what goes in layrgo.yaml; SDD must be enabled
+
+	// LayrgoRef is the Layrgo version the CI workflow runs; empty means
+	// "latest".
+	LayrgoRef string
 
 	// OnFileCreated is called with each written path, relative to Root.
 	OnFileCreated func(rel string)
@@ -59,6 +64,13 @@ func Write(opts Options) error {
 	}
 	files := append([]fullstack.File{{Rel: project.ConfigFile, Content: c.Marshal()}}, specs...)
 	files = append(files, fullstack.File{Rel: "specs/features/.gitkeep", Content: ""})
+	if c.Tracked() {
+		ref := opts.LayrgoRef
+		if ref == "" {
+			ref = "latest"
+		}
+		files = append(files, fullstack.File{Rel: workflow.CIFile, Content: workflow.CIWorkflow(ref)})
+	}
 
 	for _, f := range files {
 		if err := opts.write(f.Rel, f.Content); err != nil {

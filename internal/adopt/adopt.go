@@ -52,6 +52,9 @@ type Options struct {
 	Checks []project.Check // required the first time
 	Agents []string
 	DryRun bool
+	// LayrgoRef is the Layrgo version the CI workflow runs; empty means
+	// "latest".
+	LayrgoRef string
 
 	// copySkills forces a copy instead of a link (tests).
 	copySkills bool
@@ -141,6 +144,11 @@ func plan(opts Options) ([]step, error) {
 	if cfg.HasAgent("claude") {
 		p.claude()
 	}
+	ref := opts.LayrgoRef
+	if ref == "" {
+		ref = "latest"
+	}
+	p.file(workflow.CIFile, workflow.CIWorkflow(ref))
 	// Last, so the repository counts as adopted only once the rest is there.
 	if exists {
 		p.add(step{File: File{Path: project.ConfigFile, Status: Unchanged}})

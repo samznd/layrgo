@@ -7,6 +7,10 @@ type Config struct {
 	Database    string // "postgres" or "sqlite", in any casing
 	Frontend    string // "none" or "vite"; empty means "none"
 
+	// LayrgoRef is the Layrgo version the project's CI runs "layrgo spec
+	// check" with; empty means "latest".
+	LayrgoRef string
+
 	// SDD adds spec-driven development: layrgo.yaml, specs/, skills and agent
 	// files. Nil means off.
 	SDD *SDD

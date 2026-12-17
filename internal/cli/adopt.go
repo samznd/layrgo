@@ -13,7 +13,7 @@ import (
 // AdoptCmd sets up an existing repository for the Layrgo workflow.
 func AdoptCmd() *cobra.Command {
 	var (
-		opts   = adopt.Options{Root: "."}
+		opts   = adopt.Options{Root: ".", LayrgoRef: layrgoRef()}
 		checks []string
 		agents []string
 		asJSON bool
