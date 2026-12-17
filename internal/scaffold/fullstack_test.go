@@ -13,12 +13,7 @@ import (
 
 func fullStackConfig(t *testing.T, frontend string, sdd *scaffold.SDD) scaffold.Config {
 	t.Helper()
-	cfg := sddConfig(t, "Chi", "Postgres", "none", sdd)
-	cfg.ProjectName = "shop"
-	cfg.ProjectPath = filepath.Join(t.TempDir(), "shop")
-	cfg.Frontend = frontend
-	cfg.Architecture = "modular-monolith"
-	return cfg
+	return sddConfig(t, "Postgres", frontend, sdd)
 }
 
 func exists(root, rel string) bool {
@@ -47,9 +42,9 @@ func TestFullStack_Files(t *testing.T) {
 			t.Errorf("missing %s", rel)
 		}
 	}
-	// The layered layout's files aren't there, nor the stack file an SDD
-	// project replaces with layrgo.yaml.
-	for _, rel := range []string{"cmd/main.go", "config/database.go", ".env", project.StackFile, "go.mod"} {
+	// No stack file: an SDD project records its stack in layrgo.yaml. The
+	// Go module is in backend/, not at the root.
+	for _, rel := range []string{project.StackFile, "go.mod"} {
 		if exists(root, rel) {
 			t.Errorf("unexpected %s", rel)
 		}
@@ -58,7 +53,7 @@ func TestFullStack_Files(t *testing.T) {
 		[]string{"sdd", "sdd-specify", "sdd-plan", "sdd-implement", "sdd-verify", "layrgo-backend", "layrgo-frontend"})
 
 	c, ok, err := project.LoadConfig(root)
-	if err != nil || !ok || c.Frontend.Framework != "vite" || c.Backend.Architecture != "modular-monolith" || c.Backend.Framework != "chi" {
+	if err != nil || !ok || c.Frontend.Framework != "vite" || c.Backend.Architecture != "modular-monolith" || c.Backend.Framework != "stdlib" {
 		t.Errorf("layrgo.yaml = %+v, %v, %v", c, ok, err)
 	}
 	if info, err := os.Stat(filepath.Join(root, "scripts", "dev.sh")); err != nil || info.Mode()&0o100 == 0 {
@@ -135,24 +130,34 @@ func TestFullStack_SDDOffLeavesNoTraces(t *testing.T) {
 	}
 }
 
-// Every framework and database of the shape renders.
-func TestFullStack_AllStacks(t *testing.T) {
+// Each database renders its own driver, and no other framework or database
+// is left in the project.
+func TestFullStack_Databases(t *testing.T) {
 	t.Parallel()
-	for _, fw := range []string{"stdlib", "gin", "echo", "chi", "iris"} {
-		for _, db := range []string{"postgres", "mysql", "sqlite"} {
-			cfg := fullStackConfig(t, "vite", &scaffold.SDD{Mode: "guided", Agents: []string{"cursor"}})
-			cfg.Framework, cfg.Database = fw, db
-			if err := scaffold.WriteFiles(cfg); err != nil {
-				t.Errorf("%s/%s: %v", fw, db, err)
-				continue
-			}
-			router := readFile(t, cfg.ProjectPath, "backend/internal/app/router.go")
-			if fw != "stdlib" && !strings.Contains(router, fw) {
-				t.Errorf("%s/%s: router.go isn't the %s variant", fw, db, fw)
-			}
-			if exists(cfg.ProjectPath, ".claude") {
-				t.Errorf("%s/%s: .claude without the claude agent", fw, db)
-			}
+	for db, driver := range map[string]string{"postgres": "github.com/lib/pq", "sqlite": "modernc.org/sqlite"} {
+		cfg := fullStackConfig(t, "vite", &scaffold.SDD{Mode: "guided", Agents: []string{"cursor"}})
+		cfg.Database = db
+		if err := scaffold.WriteFiles(cfg); err != nil {
+			t.Errorf("%s: %v", db, err)
+			continue
 		}
+		if !strings.Contains(readFile(t, cfg.ProjectPath, "backend/internal/platform/db/db.go"), driver) {
+			t.Errorf("%s: db.go doesn't import %s", db, driver)
+		}
+		if exists(cfg.ProjectPath, ".claude") {
+			t.Errorf("%s: .claude without the claude agent", db)
+		}
+		_ = filepath.WalkDir(cfg.ProjectPath, func(path string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() || strings.Contains(path, "pnpm-lock") {
+				return err
+			}
+			b, _ := os.ReadFile(path)
+			for _, retired := range []string{"mysql", "MySQL", "gin-gonic", "labstack/echo", "go-chi", "kataras/iris"} {
+				if strings.Contains(string(b), retired) {
+					t.Errorf("%s: %s mentions %q", db, path, retired)
+				}
+			}
+			return nil
+		})
 	}
 }

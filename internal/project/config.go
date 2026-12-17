@@ -22,7 +22,7 @@ const ConfigFile = "layrgo.yaml"
 var (
 	Frontends     = []string{"none", "vite", "nextjs"}
 	Repositories  = []string{"monorepo", "separate"}
-	Architectures = []string{"layered", "modular-monolith", "microservices"}
+	Architectures = []string{"modular-monolith", "microservices"}
 	SDDModes      = []string{"standard", "guided"}
 	Agents        = []string{"codex", "claude", "cursor"}
 )
@@ -114,6 +114,9 @@ func (c Config) Validate() error {
 	if c.Adopted {
 		return c.validateAdopted()
 	}
+	if err := c.checkRetired(); err != nil {
+		return err
+	}
 	var bad []string
 	check := func(name, value string, allowed []string) {
 		if !slices.Contains(allowed, value) {
@@ -151,7 +154,16 @@ func (c Config) Validate() error {
 			return err
 		}
 	}
-	return CheckShape(c.Frontend.Framework, c.Backend.Architecture, c.Backend.Framework, c.Backend.ORM)
+	return nil
+}
+
+// checkRetired refuses a project made with a choice this Layrgo no longer
+// supports, saying which release to use for it.
+func (c Config) checkRetired() error {
+	if c.Backend.Architecture == "layered" {
+		return fmt.Errorf("this project uses the layered layout, which %w", ErrRetired)
+	}
+	return c.Stack().Validate()
 }
 
 // validateAdopted checks the config of a repository set up with "layrgo
@@ -200,26 +212,6 @@ func (c Config) Check(name string) (Check, bool) {
 	return c.Checks[i], true
 }
 
-// CheckShape reports a combination of choices that doesn't generate a
-// project: a frontend without the contract that the modular monolith brings,
-// or a framework or ORM the modular monolith doesn't support yet. Values are
-// lowercase; an empty ORM means none.
-func CheckShape(frontend, architecture, framework, orm string) error {
-	if frontend == "vite" && architecture != "modular-monolith" {
-		return fmt.Errorf(`frontend "vite" needs architecture "modular-monolith": the frontend is generated from the API contract, and the %q layout has none. Use --architecture modular-monolith`, architecture)
-	}
-	if architecture != "modular-monolith" {
-		return nil
-	}
-	if framework == "fiber" {
-		return fmt.Errorf(`framework "fiber" is %w for the modular monolith: its code generator targets Fiber v2, and Layrgo uses Fiber v3. Choose gin, echo, chi, iris or stdlib, or use fiber with --architecture layered`, ErrNotAvailable)
-	}
-	if orm != "" && orm != "none" {
-		return fmt.Errorf(`orm %q is %w for the modular monolith: its modules use database/sql. Use --orm none, or --architecture layered for an ORM`, orm, ErrNotAvailable)
-	}
-	return nil
-}
-
 // CheckAvailable returns an error wrapping ErrNotAvailable when value is a
 // known but unshipped choice for the named option.
 func CheckAvailable(option, value string) error {
@@ -238,7 +230,7 @@ func availableHint(option string) string {
 	case "repository":
 		return `Use "monorepo" for now.`
 	case "architecture":
-		return `Use "modular-monolith" or "layered" for now.`
+		return `Use "modular-monolith" for now.`
 	}
 	return ""
 }

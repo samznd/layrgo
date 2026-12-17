@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// TestRenderAll writes one project per framework x database x frontend into
+// TestRenderAll writes one project per database x frontend into
 // LAYRGO_FULLSTACK_OUT when it is set, so the output can be inspected.
 func TestRenderAll(t *testing.T) {
 	out := os.Getenv("LAYRGO_FULLSTACK_OUT")
@@ -29,7 +29,7 @@ func TestRenderAll(t *testing.T) {
 							t.Errorf("%+v: %s isn't gofmt-clean (err %v)", o, f.Rel, err)
 						}
 					}
-					if strings.Contains(f.Rel, ".fw-") || (strings.HasSuffix(f.Rel, ".tmpl") && !strings.HasSuffix(f.Rel, "api/templates/strict.tmpl")) {
+					if strings.HasSuffix(f.Rel, ".tmpl") {
 						t.Errorf("%+v: bad file name %s", o, f.Rel)
 					}
 				}

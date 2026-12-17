@@ -16,9 +16,6 @@ import (
 [%- if eq .Database "postgres" %]
 
 	_ "github.com/lib/pq" // registers the "postgres" driver
-[%- else if eq .Database "mysql" %]
-
-	_ "github.com/go-sql-driver/mysql" // registers the "mysql" driver
 [%- else %]
 
 	_ "modernc.org/sqlite" // registers the "sqlite" driver (pure Go, no cgo)
@@ -28,8 +25,6 @@ import (
 // Driver is the database/sql driver name.
 [%- if eq .Database "postgres" %]
 const Driver = "postgres"
-[%- else if eq .Database "mysql" %]
-const Driver = "mysql"
 [%- else %]
 const Driver = "sqlite"
 [%- end %]

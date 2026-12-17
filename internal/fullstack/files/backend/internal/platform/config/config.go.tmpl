@@ -21,8 +21,6 @@ func Load() Config {
 // DefaultDatabaseURL is the local development database.
 [%- if eq .Database "postgres" %]
 const DefaultDatabaseURL = "postgres://app:app@localhost:5432/app?sslmode=disable"
-[%- else if eq .Database "mysql" %]
-const DefaultDatabaseURL = "app:app@tcp(localhost:3306)/app?parseTime=true&multiStatements=true"
 [%- else %]
 const DefaultDatabaseURL = "app.db"
 [%- end %]

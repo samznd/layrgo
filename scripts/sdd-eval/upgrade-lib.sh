@@ -27,7 +27,7 @@ Generated slugs can be any length, and two titles can get the same one.
 
 ## Behaviour
 
-Two functions in a new package, \`pkg/slug\`. Slugs are plain ASCII, and max is
+Two functions in a new package, \`backend/pkg/slug\`. Slugs are plain ASCII, and max is
 always at least 10.
 
 ## Access
@@ -60,8 +60,8 @@ MD
 
 # shorten: the first task's code, committed as the earlier session left it.
 shorten() {
-  mkdir -p pkg/slug
-  cat >pkg/slug/shorten.go <<'GO'
+  mkdir -p backend/pkg/slug
+  cat >backend/pkg/slug/shorten.go <<'GO'
 // Package slug makes URL slugs short and unique.
 package slug
 
@@ -79,7 +79,7 @@ func Shorten(slug string, max int) string {
 	return slug[:max]
 }
 GO
-  cat >pkg/slug/shorten_test.go <<'GO'
+  cat >backend/pkg/slug/shorten_test.go <<'GO'
 package slug
 
 import "testing"

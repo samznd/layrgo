@@ -15,7 +15,6 @@ import (
 	"github.com/samznd/layrgo/internal/fileutil"
 	"github.com/samznd/layrgo/internal/fullstack"
 	"github.com/samznd/layrgo/internal/project"
-	"github.com/samznd/layrgo/internal/templates"
 	"github.com/samznd/layrgo/internal/textdiff"
 )
 
@@ -41,9 +40,8 @@ type Options struct {
 
 // Result is what Update did. Its JSON form is the --json output.
 type Result struct {
-	Files            []File `json:"files"`
-	DryRun           bool   `json:"dry_run,omitempty"`
-	StackFileWritten bool   `json:"stack_file_written,omitempty"`
+	Files  []File `json:"files"`
+	DryRun bool   `json:"dry_run,omitempty"`
 }
 
 // File is the outcome for one agent file.
@@ -67,7 +65,7 @@ func (r *Result) Changed() bool {
 // Update renders the agent files for the project's stack and writes the ones
 // that differ, backing up the old content of each file it replaces.
 func Update(opts Options) (*Result, error) {
-	files, detected, stack, err := render(opts.Root, opts.Config)
+	files, err := render(opts.Root, opts.Config)
 	if err != nil {
 		return nil, err
 	}
@@ -79,13 +77,6 @@ func Update(opts Options) (*Result, error) {
 			return nil, err
 		}
 		res.Files = append(res.Files, change)
-	}
-
-	if detected && !opts.DryRun {
-		if err := fileutil.CreateFile(filepath.Join(opts.Root, project.StackFile), stack.Marshal()); err != nil {
-			return nil, err
-		}
-		res.StackFileWritten = true
 	}
 	return res, nil
 }
@@ -101,32 +92,34 @@ func isFullStack(root string) bool {
 	return true
 }
 
-// render returns the agent files for the project at root, and the stack it
-// used, with detected set when the stack came from go.mod rather than a file.
-func render(root string, cfg *project.Config) ([]templates.GeneratedFile, bool, project.Stack, error) {
+// render returns the agent files for the project at root.
+func render(root string, cfg *project.Config) ([]fullstack.File, error) {
 	if isFullStack(root) {
 		return renderFullStack(root, cfg)
 	}
-	return renderLayered(root, cfg)
+	if _, err := os.Stat(filepath.Join(root, "go.mod")); err == nil {
+		return nil, errLayered
+	}
+	return nil, errors.New("no Layrgo project here; run this from the root of one (the folder with backend/ and api/)")
 }
 
-func renderFullStack(root string, override *project.Config) ([]templates.GeneratedFile, bool, project.Stack, error) {
+func renderFullStack(root string, override *project.Config) ([]fullstack.File, error) {
 	gomod, err := os.ReadFile(filepath.Join(root, "backend", "go.mod"))
 	if err != nil {
-		return nil, false, project.Stack{}, err
+		return nil, err
 	}
 	module := project.ModulePath(gomod)
 	name, ok := strings.CutSuffix(module, "/backend")
 	if !ok || name == "" {
-		return nil, false, project.Stack{}, fmt.Errorf("backend/go.mod declares module %q; a Layrgo full-stack project's is <name>/backend", module)
+		return nil, fmt.Errorf("backend/go.mod declares module %q; a Layrgo full-stack project's is <name>/backend", module)
 	}
-	stack, detected, err := project.LoadStack(root, gomod)
+	stack, err := project.LoadStack(root)
 	if err != nil {
-		return nil, false, project.Stack{}, err
+		return nil, err
 	}
 	cfg, hasConfig, err := loadConfig(root, override)
 	if err != nil {
-		return nil, false, project.Stack{}, err
+		return nil, err
 	}
 	_, statErr := os.Stat(filepath.Join(root, "frontend", "package.json"))
 	o := fullstack.Options{
@@ -140,44 +133,16 @@ func renderFullStack(root string, override *project.Config) ([]templates.Generat
 	}
 	fs, err := fullstack.AgentFiles(o)
 	if err != nil {
-		return nil, false, project.Stack{}, err
+		return nil, err
 	}
-	out := make([]templates.GeneratedFile, 0, len(fs))
-	for _, f := range fs {
-		out = append(out, templates.GeneratedFile{Rel: f.Rel, Content: f.Content})
-	}
-	return out, detected, stack, nil
+	return fs, nil
 }
 
-func renderLayered(root string, override *project.Config) ([]templates.GeneratedFile, bool, project.Stack, error) {
-	gomod, err := os.ReadFile(filepath.Join(root, "go.mod"))
-	if err != nil {
-		return nil, false, project.Stack{}, errors.New("no go.mod here; run this from the root of a Layrgo project")
-	}
-	module := project.ModulePath(gomod)
-	if module == "" {
-		return nil, false, project.Stack{}, errors.New("go.mod declares no module")
-	}
-	stack, detected, err := project.LoadStack(root, gomod)
-	if err != nil {
-		return nil, false, project.Stack{}, err
-	}
+// errLayered refuses a project with the layered layout, which this Layrgo no
+// longer makes or updates.
+var errLayered = fmt.Errorf("this is a layered project, which %w", project.ErrRetired)
 
-	// An SDD project keeps the SDD section of AGENTS.md.
-	cfg, hasConfig, err := loadConfig(root, override)
-	if err != nil {
-		return nil, false, project.Stack{}, err
-	}
-	sddOn := hasConfig && cfg.SDD.Enabled
-	files, err := templates.AgentFiles(module, stack.Framework, stack.Database, stack.ORM, templates.AgentOptions{
-		SDD:     sddOn,
-		Guided:  sddOn && cfg.SDD.Mode == "guided",
-		Tracked: sddOn && cfg.Tracked(),
-	})
-	return files, detected, stack, err
-}
-
-func update(opts Options, f templates.GeneratedFile) (File, error) {
+func update(opts Options, f fullstack.File) (File, error) {
 	path := filepath.Join(opts.Root, filepath.FromSlash(f.Rel))
 	change := File{Path: f.Rel}
 

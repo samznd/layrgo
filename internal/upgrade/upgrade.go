@@ -22,7 +22,6 @@ import (
 
 	"github.com/samznd/layrgo/internal/agents"
 	"github.com/samznd/layrgo/internal/fileutil"
-	"github.com/samznd/layrgo/internal/fullstack"
 	"github.com/samznd/layrgo/internal/project"
 	"github.com/samznd/layrgo/internal/workflow"
 	"github.com/samznd/layrgo/skills"
@@ -101,19 +100,13 @@ func (r *Result) Left() []workflow.FeatureMigration {
 	return out
 }
 
-// DefaultChecks are the checks a project of this shape gets. Full-stack
-// projects leave out the browser tests, which need the app running.
-func DefaultChecks(c project.Config) []project.Check {
-	if fullstack.IsFullStackShape(c.Backend.Architecture) {
-		return []project.Check{
-			{Name: "generated", Run: "make check-generated"},
-			{Name: "lint", Run: "make lint"},
-			{Name: "test", Run: "make test"},
-		}
-	}
+// DefaultChecks are the checks a project gets. They leave out the browser
+// tests, which need the app running.
+func DefaultChecks(project.Config) []project.Check {
 	return []project.Check{
-		{Name: "build", Run: "go build ./..."},
-		{Name: "test", Run: "go test ./..."},
+		{Name: "generated", Run: "make check-generated"},
+		{Name: "lint", Run: "make lint"},
+		{Name: "test", Run: "make test"},
 	}
 }
 

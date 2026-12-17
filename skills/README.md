@@ -15,7 +15,6 @@ link or a pointer to that folder, never a second copy.
 | [`sdd-standard`](sdd-standard/SKILL.md) | workflow | Experimental: larger work in dependent units, with an approved plan and `layrgo spec` keeping the state. Only `layrgo adopt` installs it |
 | [`layrgo-backend`](layrgo-backend/SKILL.md) | context | Go modular monolith: boundaries, errors, migrations, oapi-codegen |
 | [`layrgo-frontend`](layrgo-frontend/SKILL.md) | context | React + TS: feature folders, generated client, queries, tests |
-| [`layrgo-api`](layrgo-api/SKILL.md) | context | Go API-only, layered: package-by-feature rules, `layrgo add feature`, commands |
 
 The workflow and statuses are in [sdd/references/workflow.md](sdd/references/workflow.md).
 
@@ -37,7 +36,7 @@ The workflow and statuses are in [sdd/references/workflow.md](sdd/references/wor
 `go test ./skills/` checks frontmatter, size, links and genericity, and that
 every skill folder is embedded. `layrgo init` installs the embedded copies
 (`embed.go`): the workflow skills plus the context skill for the project's
-shape (`layrgo-api` for API-only projects).
+shape (`layrgo-backend`, and `layrgo-frontend` with the React + Vite frontend).
 
 ## Status
 

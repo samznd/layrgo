@@ -12,18 +12,10 @@ import (
 
 const commandTimeout = 5 * time.Minute
 
-// Pinned versions. The framework and driver pins match the layered generator.
+// Pinned versions. net/http needs no module.
 var (
-	frameworkModules = map[string]string{
-		"stdlib": "",
-		"gin":    "github.com/gin-gonic/gin@v1.10.1",
-		"echo":   "github.com/labstack/echo/v4@v4.13.3",
-		"chi":    "github.com/go-chi/chi/v5@v5.2.1",
-		"iris":   "github.com/kataras/iris/v12@v12.2.11",
-	}
 	driverModules = map[string]string{
 		"postgres": "github.com/lib/pq@v1.10.9",
-		"mysql":    "github.com/go-sql-driver/mysql@v1.8.1",
 		"sqlite":   "modernc.org/sqlite@v1.38.2",
 	}
 	baseModules = []string{
@@ -35,9 +27,6 @@ var (
 // Modules returns the Go modules the backend needs, pinned.
 func Modules(o Options) []string {
 	mods := append([]string{}, baseModules...)
-	if m := frameworkModules[o.Framework]; m != "" {
-		mods = append(mods, m)
-	}
 	return append(mods, driverModules[o.Database])
 }
 

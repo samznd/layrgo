@@ -1,6 +1,7 @@
 package agents_test
 
 import (
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -20,19 +21,15 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-// newProject writes a current Layrgo project, plus the go.mod "init" would
-// leave, without installing anything.
+// newProject writes a current Layrgo project without SDD, plus the go.mod
+// "init" would leave, without installing anything.
 func newProject(t *testing.T) string {
 	t.Helper()
 	root := filepath.Join(t.TempDir(), "shop")
-	if err := scaffold.WriteFiles(scaffold.Config{
-		ProjectName: "shop", ProjectPath: root,
-		Framework: "Gin", Database: "Postgres", ORM: "none",
-	}); err != nil {
+	if err := scaffold.WriteFiles(scaffold.Config{ProjectName: "shop", ProjectPath: root, Database: "Postgres"}); err != nil {
 		t.Fatal(err)
 	}
-	gomod := "module shop\n\ngo 1.23\n\nrequire (\n\tgithub.com/gin-gonic/gin v1.10.1\n\tgithub.com/lib/pq v1.10.9\n)\n"
-	write(t, filepath.Join(root, "go.mod"), gomod)
+	write(t, filepath.Join(root, "backend", "go.mod"), "module shop/backend\n\ngo 1.23\n")
 	return root
 }
 
@@ -142,9 +139,6 @@ func TestUpdate_DryRunWritesNothing(t *testing.T) {
 	root := newProject(t)
 	agentsPath := filepath.Join(root, "AGENTS.md")
 	write(t, agentsPath, "old\n")
-	if err := os.Remove(filepath.Join(root, project.StackFile)); err != nil {
-		t.Fatal(err)
-	}
 
 	res, err := agents.Update(agents.Options{Root: root, DryRun: true})
 	if err != nil {
@@ -160,37 +154,30 @@ func TestUpdate_DryRunWritesNothing(t *testing.T) {
 	if _, err := os.Stat(agentsPath + ".bak"); !os.IsNotExist(err) {
 		t.Error("dry run wrote a backup")
 	}
-	if _, err := os.Stat(filepath.Join(root, project.StackFile)); !os.IsNotExist(err) {
-		t.Error("dry run wrote .layrgo.json")
-	}
-}
-
-// Projects made before v1.5.0 have no .layrgo.json: the stack comes from
-// go.mod and is recorded.
-func TestUpdate_DetectsStackForOldProjects(t *testing.T) {
-	t.Parallel()
-	root := newProject(t)
-	if err := os.Remove(filepath.Join(root, project.StackFile)); err != nil {
-		t.Fatal(err)
-	}
-
-	res, err := agents.Update(agents.Options{Root: root})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !res.StackFileWritten {
-		t.Error("the detected stack was not recorded")
-	}
-	if !strings.Contains(read(t, filepath.Join(root, "AGENTS.md")), "HTTP: Gin") {
-		t.Error("AGENTS.md was not written for the detected framework")
-	}
 }
 
 func TestUpdate_NotAProject(t *testing.T) {
 	t.Parallel()
 
-	if _, err := agents.Update(agents.Options{Root: t.TempDir()}); err == nil || !strings.Contains(err.Error(), "go.mod") {
-		t.Fatalf("err = %v, want a go.mod error", err)
+	if _, err := agents.Update(agents.Options{Root: t.TempDir()}); err == nil || !strings.Contains(err.Error(), "no Layrgo project") {
+		t.Fatalf("err = %v, want a not-a-project error", err)
+	}
+}
+
+// A layered project (go.mod at the root) is refused with the release that
+// still updates it, and nothing is written.
+func TestUpdate_RefusesLayeredProjects(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	write(t, filepath.Join(root, "go.mod"), "module shop\n\ngo 1.23\n")
+	write(t, filepath.Join(root, project.StackFile), project.NewStack("gin", "postgres", "none").Marshal())
+
+	_, err := agents.Update(agents.Options{Root: root})
+	if !errors.Is(err, project.ErrRetired) || !strings.Contains(err.Error(), "layered") {
+		t.Fatalf("err = %v, want ErrRetired naming the layered layout", err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "AGENTS.md")); !os.IsNotExist(err) {
+		t.Error("a refused run wrote AGENTS.md")
 	}
 }
 
@@ -202,13 +189,12 @@ func TestUpdateKeepsSDDSection(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			root := filepath.Join(t.TempDir(), "shop")
 			if err := scaffold.WriteFiles(scaffold.Config{
-				ProjectName: "shop", ProjectPath: root,
-				Framework: "Gin", Database: "Postgres", ORM: "none",
+				ProjectName: "shop", ProjectPath: root, Database: "Postgres",
 				SDD: &scaffold.SDD{Mode: mode, Agents: []string{"codex", "claude", "cursor"}},
 			}); err != nil {
 				t.Fatal(err)
 			}
-			write(t, filepath.Join(root, "go.mod"), "module shop\n\ngo 1.23\n")
+			write(t, filepath.Join(root, "backend", "go.mod"), "module shop/backend\n\ngo 1.23\n")
 
 			res, err := agents.Update(agents.Options{Root: root})
 			if err != nil {
@@ -217,13 +203,10 @@ func TestUpdateKeepsSDDSection(t *testing.T) {
 			if res.Changed() {
 				t.Errorf("a fresh SDD project should be up to date: %+v", res.Files)
 			}
-			if res.StackFileWritten {
-				t.Error("update agents wrote .layrgo.json in a project with layrgo.yaml")
-			}
 			if _, err := os.Stat(filepath.Join(root, project.StackFile)); err == nil {
 				t.Errorf("%s exists in an SDD project", project.StackFile)
 			}
-			if !strings.Contains(read(t, filepath.Join(root, "AGENTS.md")), "## How work happens here") {
+			if !strings.Contains(read(t, filepath.Join(root, "AGENTS.md")), "layrgo-backend") {
 				t.Error("AGENTS.md lost its SDD section")
 			}
 		})
@@ -234,36 +217,23 @@ func TestUpdateKeepsSDDSection(t *testing.T) {
 // and renders the full-stack AGENTS.md.
 func TestUpdate_FullStack(t *testing.T) {
 	root := t.TempDir()
-	o := fullstack.Options{Name: "shop", Framework: "gin", Database: "postgres", Frontend: true}
+	o := fullstack.Options{Name: "shop", Framework: "stdlib", Database: "postgres", Frontend: true}
 	if err := fullstack.Write(root, o, nil); err != nil {
 		t.Fatal(err)
 	}
-	gomod := "module shop/backend\n\ngo 1.23\n\nrequire (\n\tgithub.com/gin-gonic/gin v1.10.1\n\tgithub.com/lib/pq v1.10.9\n)\n"
-	if err := os.WriteFile(filepath.Join(root, "backend", "go.mod"), []byte(gomod), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(root, "AGENTS.md"), []byte("old\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
+	write(t, filepath.Join(root, "backend", "go.mod"), "module shop/backend\n\ngo 1.23\n")
+	write(t, filepath.Join(root, project.StackFile), project.NewStack("stdlib", "postgres", "none").Marshal())
+	write(t, filepath.Join(root, "AGENTS.md"), "old\n")
 
 	res, err := agents.Update(agents.Options{Root: root})
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, _ := os.ReadFile(filepath.Join(root, "AGENTS.md"))
-	if !strings.Contains(string(b), "**shop** is a full-stack app") || !strings.Contains(string(b), "Gin, PostgreSQL") {
+	b := read(t, filepath.Join(root, "AGENTS.md"))
+	if !strings.Contains(b, "**shop** is a full-stack app") || !strings.Contains(b, "net/http, PostgreSQL") {
 		t.Errorf("AGENTS.md:\n%s", b)
 	}
-	if !res.StackFileWritten {
-		t.Error("the detected stack wasn't recorded")
-	}
-	var updated bool
-	for _, f := range res.Files {
-		if f.Path == "AGENTS.md" && f.Status == agents.Updated && f.Backup != "" {
-			updated = true
-		}
-	}
-	if !updated {
-		t.Errorf("AGENTS.md not updated with a backup: %+v", res.Files)
+	if got := fileResult(res, "AGENTS.md"); got.Status != agents.Updated || got.Backup == "" {
+		t.Errorf("AGENTS.md not updated with a backup: %+v", got)
 	}
 }

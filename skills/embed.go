@@ -9,7 +9,7 @@ import (
 	"io/fs"
 )
 
-//go:embed sdd sdd-specify sdd-plan sdd-implement sdd-verify sdd-minimal sdd-standard layrgo-api layrgo-backend layrgo-frontend
+//go:embed sdd sdd-specify sdd-plan sdd-implement sdd-verify sdd-minimal sdd-standard layrgo-backend layrgo-frontend
 var files embed.FS
 
 // Workflow lists the stack-neutral workflow skills every SDD project gets.
@@ -21,8 +21,6 @@ var Adopted = []string{"sdd-minimal", "sdd-standard"}
 
 // Context skills: one per project shape.
 const (
-	// APIContext is for API-only projects with the layered layout.
-	APIContext = "layrgo-api"
 	// BackendContext is for the modular-monolith backend.
 	BackendContext = "layrgo-backend"
 	// FrontendContext is for the React + Vite frontend.

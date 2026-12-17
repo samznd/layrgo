@@ -15,7 +15,7 @@ func testConfig(agents ...string) project.Config {
 		Name:       "app",
 		Frontend:   project.Frontend{Framework: "none"},
 		Repository: "monorepo",
-		Backend:    project.Backend{Architecture: "layered", Framework: "gin", Database: "sqlite", ORM: "none"},
+		Backend:    project.Backend{Architecture: "modular-monolith", Framework: "stdlib", Database: "sqlite", ORM: "none"},
 		SDD:        project.SDD{Enabled: true, Mode: "standard"},
 		Agents:     agents,
 	}

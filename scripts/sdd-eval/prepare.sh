@@ -99,14 +99,14 @@ if [[ ${SETUP:-sample} == adopt ]]; then
   exit 0
 fi
 
-# upg-* scenarios: a project made by "layrgo init" with the older workflow, as
-# v1.7 and v1.8 made it (init's output hasn't changed since), with work in
-# progress, then upgraded with "layrgo update workflow".
+# upg-* scenarios: a project made by "layrgo init" of v1.9.0, the last release
+# with the older workflow, with work in progress, then upgraded with this
+# checkout's "layrgo update workflow".
 if [[ ${SETUP:-sample} == upgrade ]]; then
   layrgo=$root/bin/layrgo
   (cd "$root" && go build -o "$layrgo" ./cmd/layrgo)
   rmdir "$dir"
-  (cd "$(dirname "$dir")" && "$layrgo" init "$(basename "$dir")" --framework gin --database sqlite --no-orm --agents "$agent" --sdd-mode "${SDD_MODE:-standard}" >/dev/null)
+  (cd "$(dirname "$dir")" && go run github.com/samznd/layrgo/cmd/layrgo@v1.9.0 init "$(basename "$dir")" --architecture modular-monolith --framework stdlib --database sqlite --agents "$agent" --sdd-mode "${SDD_MODE:-standard}" >/dev/null)
   git_quiet init -b main
   git_quiet add -A
   git_quiet commit -m "Project made by layrgo init"

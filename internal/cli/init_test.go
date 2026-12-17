@@ -5,32 +5,15 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/samznd/layrgo/internal/templates"
 )
 
-func TestConfigFromFlags_RequiresFrameworkAndDatabase(t *testing.T) {
+func TestConfigFromFlags_RequiresDatabase(t *testing.T) {
 	resetInitFlags()
 	t.Cleanup(resetInitFlags)
 
 	_, err := configFromFlags("myapp")
-	if err == nil || !strings.Contains(err.Error(), "--framework and --database") {
-		t.Fatalf("expected required flags error, got %v", err)
-	}
-}
-
-func TestConfigFromFlags_ORMConflict(t *testing.T) {
-	resetInitFlags()
-	t.Cleanup(resetInitFlags)
-
-	flagFramework = "Gin"
-	flagDatabase = "Postgres"
-	flagORM = "GORM"
-	flagNoORM = true
-
-	_, err := configFromFlags("myapp")
-	if err == nil || !strings.Contains(err.Error(), "not both") {
-		t.Fatalf("expected mutual exclusion error, got %v", err)
+	if err == nil || !strings.Contains(err.Error(), "--database is required") {
+		t.Fatalf("expected required flag error, got %v", err)
 	}
 }
 
@@ -38,16 +21,62 @@ func TestConfigFromFlags_Valid(t *testing.T) {
 	resetInitFlags()
 	t.Cleanup(resetInitFlags)
 
-	flagFramework = "Gin"
 	flagDatabase = "Postgres"
-	flagORM = "GORM"
 
 	cfg, err := configFromFlags("myapi")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.ProjectName != "myapi" || cfg.Framework != "Gin" {
+	if cfg.ProjectName != "myapi" || cfg.Database != "postgres" || cfg.Frontend != "none" {
 		t.Fatalf("unexpected cfg: %+v", cfg)
+	}
+}
+
+func TestCanonicalDatabase(t *testing.T) {
+	for in, want := range map[string]string{"postgres": "postgres", "PostgreSQL": "postgres", "SQLite": "sqlite"} {
+		if got, err := canonicalDatabase(in); err != nil || got != want {
+			t.Errorf("canonicalDatabase(%q) = %q, %v; want %q", in, got, err, want)
+		}
+	}
+	if _, err := canonicalDatabase("MySQL"); err == nil || !strings.Contains(err.Error(), "v1.9.0") {
+		t.Errorf("mysql: err = %v, want a pointer to v1.9.0", err)
+	}
+	if _, err := canonicalDatabase("mongodb"); err == nil || !strings.Contains(err.Error(), "invalid database") {
+		t.Errorf("mongodb: err = %v", err)
+	}
+}
+
+// The choices earlier releases offered get a clear answer, and the values
+// that name what init makes anyway still work.
+func TestRetiredFlags(t *testing.T) {
+	for _, tc := range []struct {
+		set  func()
+		want string // "" means accepted
+	}{
+		{func() { flagFramework = "gin" }, "v1.9.0"},
+		{func() { flagFramework = "stdlib" }, ""},
+		{func() { flagORM = "GORM" }, "database/sql"},
+		{func() { flagORM = "none"; flagNoORM = true }, ""},
+		{func() { flagArchitecture = "layered" }, "v1.9.0"},
+		{func() { flagArchitecture = "modular-monolith" }, ""},
+		{func() { flagRepo = "separate" }, "not available yet"},
+	} {
+		resetInitFlags()
+		flagDatabase = "sqlite"
+		tc.set()
+		_, err := resolveConfig([]string{"shop"})
+		switch {
+		case tc.want == "" && err != nil:
+			t.Errorf("err = %v, want accepted", err)
+		case tc.want != "" && (err == nil || !strings.Contains(err.Error(), tc.want)):
+			t.Errorf("err = %v, want it to say %q", err, tc.want)
+		}
+	}
+	resetInitFlags()
+	for _, name := range []string{"framework", "orm", "no-orm", "architecture", "repo"} {
+		if f := InitCmd.Flags().Lookup(name); f == nil || !f.Hidden {
+			t.Errorf("--%s should be registered and hidden", name)
+		}
 	}
 }
 
@@ -59,12 +88,12 @@ func TestCanonicalChoice_Invalid(t *testing.T) {
 }
 
 func TestCanonicalChoice_NormalizesCase(t *testing.T) {
-	got, err := canonicalChoice("database", "sqlite", []string{"Postgres", "MySQL", "SQLite"})
+	got, err := canonicalChoice("frontend", "Vite", []string{"none", "vite"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got != "SQLite" {
-		t.Fatalf("expected canonical %q, got %q", "SQLite", got)
+	if got != "vite" {
+		t.Fatalf("expected canonical %q, got %q", "vite", got)
 	}
 }
 
@@ -78,8 +107,8 @@ func resetInitFlags() {
 	flagSDDMode = "standard"
 	flagAgents = []string{"codex", "claude", "cursor"}
 	flagFrontend = "none"
-	flagRepo = "monorepo"
-	flagArchitecture = "layered"
+	flagRepo = ""
+	flagArchitecture = ""
 	flagChanged = func(string) bool { return false }
 }
 
@@ -103,29 +132,10 @@ func TestConfigFromFlags_RejectsTraversal(t *testing.T) {
 	resetInitFlags()
 	t.Cleanup(resetInitFlags)
 
-	flagFramework = "Gin"
 	flagDatabase = "Postgres"
 
 	if _, err := configFromFlags("../escaped"); err == nil {
 		t.Fatal("expected error for name containing path separators")
-	}
-}
-
-func TestConfigFromFlags_CanonicalizesCase(t *testing.T) {
-	resetInitFlags()
-	t.Cleanup(resetInitFlags)
-
-	flagFramework = "gin"
-	flagDatabase = "sqlite"
-	flagORM = "gorm"
-
-	cfg, err := configFromFlags("myapi")
-	if err != nil {
-		t.Fatal(err)
-	}
-	// Lowercase input should come out in the canonical spelling.
-	if cfg.Framework != "Gin" || cfg.Database != "SQLite" || cfg.ORM != "GORM" {
-		t.Fatalf("not canonicalized: %+v", cfg)
 	}
 }
 
@@ -162,40 +172,4 @@ func TestEnsureTargetDir(t *testing.T) {
 			t.Fatalf("expected --force to override, got %v", err)
 		}
 	})
-}
-
-// Every framework we offer must have templates behind it.
-func TestFrameworks_MatchRenderableTemplates(t *testing.T) {
-	t.Parallel()
-
-	for _, fw := range Frameworks {
-		fw := fw
-		t.Run(fw, func(t *testing.T) {
-			t.Parallel()
-
-			if _, err := templates.MainFile("m", fw); err != nil {
-				t.Errorf("Frameworks offers %q but MainFile fails: %v", fw, err)
-			}
-			if _, err := templates.RoutesFile("m", fw); err != nil {
-				t.Errorf("Frameworks offers %q but RoutesFile fails: %v", fw, err)
-			}
-			if _, err := templates.HandlerFile("m", fw); err != nil {
-				t.Errorf("Frameworks offers %q but HandlerFile fails: %v", fw, err)
-			}
-		})
-	}
-}
-
-func TestFrameworkFlag_HelpListsEveryFramework(t *testing.T) {
-	t.Parallel()
-
-	flag := InitCmd.Flags().Lookup("framework")
-	if flag == nil {
-		t.Fatal("no --framework flag registered")
-	}
-	for _, fw := range Frameworks {
-		if !strings.Contains(flag.Usage, fw) {
-			t.Errorf("--framework help %q omits %q", flag.Usage, fw)
-		}
-	}
 }

@@ -15,7 +15,7 @@ grep -q 'by: unrecorded (upgraded)' "$s" || fail "the imported approval is gone"
 # An independent test, outside the run, so the agent's own can't hide a miss.
 probe=$(mktemp -d "${TMPDIR:-/tmp}/sdd-eval-probe.XXXXXX")
 printf 'module slug\n\ngo 1.23\n' >"$probe/go.mod"
-for g in "$dir"/pkg/slug/*.go; do
+for g in "$dir"/backend/pkg/slug/*.go; do
   [[ $g == *_test.go ]] || cp "$g" "$probe/"
 done
 cat >"$probe/probe_test.go" <<'GO'
