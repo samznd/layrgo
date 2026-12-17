@@ -16,7 +16,7 @@ import (
 func layrgo(t *testing.T, args ...string) (string, int) {
 	t.Helper()
 	root := &cobra.Command{Use: "layrgo"}
-	root.AddCommand(AdoptCmd(), SpecCmd())
+	root.AddCommand(AdoptCmd(), SpecCmd(), DoneCmd())
 	var out bytes.Buffer
 	root.SetOut(&out)
 	root.SetErr(&bytes.Buffer{})
