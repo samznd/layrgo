@@ -1,0 +1,16 @@
+# How Layrgo works in this repository. Skills and layrgo commands read this file.
+version: 1
+name: layrgo
+adopted: true # an existing repository, set up with layrgo adopt
+sdd:
+  enabled: true
+  mode: standard
+agents: [claude, cursor]
+# The commands "layrgo spec verify" runs, from this folder.
+checks:
+  - name: fmt
+    run: test -z "$(gofmt -l .)"
+  - name: vet
+    run: go vet ./...
+  - name: test
+    run: go test -short ./...
