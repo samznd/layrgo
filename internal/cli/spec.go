@@ -292,7 +292,10 @@ since it left the base branch:
     part of the work its "Layrgo-Work: <id>" lines name (the hook from
     "layrgo spec hook" adds them), or else of the next commit that records
     or completes work, as "layrgo done" does.
-Files under specs/, and those matching --allow, don't count. It needs the branch's history (in GitHub
+Files under specs/, and those matching a glob under allow in layrgo.yaml or
+--allow, don't count. Globs start at the repository root, and * doesn't
+cross a /: "*.md" is Markdown at the root, "**/*.md" is all of it. It needs
+the branch's history (in GitHub
 Actions, actions/checkout with fetch-depth: 0).
 
 Examples:
@@ -302,7 +305,7 @@ Examples:
 		Args: cobra.NoArgs,
 	}
 	cmd.Flags().StringVar(&base, "base", "", "also check the branch against this base, e.g. origin/main")
-	cmd.Flags().StringArrayVar(&allow, "allow", nil, "with --base, a glob of files that may change without tracked work (repeatable)")
+	cmd.Flags().StringArrayVar(&allow, "allow", nil, "with --base, a glob of files that may change without tracked work, on top of allow in layrgo.yaml (repeatable)")
 	return specCommand(cmd, func(_ *cobra.Command, _ []string, s *workflow.Service) (any, error) {
 		check := s.Check
 		if base != "" {

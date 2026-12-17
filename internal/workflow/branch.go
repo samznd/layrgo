@@ -18,8 +18,8 @@ const BranchProblem = "(branch)"
 //   - each changed file is part of work completed on the branch, once its
 //     commits say which work they're part of (see branchLinks).
 //
-// Files under specs/, and those matching one of allow (globs such as
-// "docs/**" or "*.md"), don't count as changes.
+// Files under specs/, and those matching a glob under allow in layrgo.yaml
+// or one of allow (such as "docs/**" or "*.md"), don't count as changes.
 //
 // It needs the history back to where the branch left base; in a shallow CI
 // checkout, fetch it first.
@@ -36,7 +36,7 @@ func (s *Service) CheckBranch(base string, allow []string) (*CheckResult, error)
 	from = strings.TrimSpace(from)
 	res.Base = base
 
-	changed, err := g.changedFiles(from, allow)
+	changed, err := g.changedFiles(from, append(slices.Clone(s.cfg.Allow), allow...))
 	if err != nil {
 		return nil, err
 	}
