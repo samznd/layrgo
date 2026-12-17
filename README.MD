@@ -11,7 +11,7 @@
 [![Docs](https://img.shields.io/badge/docs-samznd.github.io%2Flayrgo-0284C7)](https://samznd.github.io/layrgo/)
 
 <p align="center">
-  <img src="docs/assets/layrgo-banner.png" width="600" alt="Layrgo. AI builds it. You press go. Your coding agent records each change, waits for your approval before larger work, and can't call it done until your checks pass on committed code. A terminal shows layrgo spec complete refusing because the test check hasn't run, then passing after layrgo spec verify, and layrgo spec check --base origin/main confirming in CI that the changed file was checked. New: one stack, Go on net/http, PostgreSQL or SQLite, React + Vite optional.">
+  <img src="docs/assets/layrgo-banner.png" width="600" alt="Layrgo. AI builds it. You press go. For you and your coding agent: commit the code, run one command. It checks the committed code, records the work, and won't call it done until the tests pass. A terminal shows layrgo done refusing a commit whose test fails, then completing the work after the fix is committed, and layrgo spec check --base origin/main confirming in CI that the changed file was checked. New: layrgo done, one command from committed code to completed.">
 </p>
 
 **AI builds it. You press go.**
