@@ -1,29 +1,23 @@
 # Skills and agents
 
-The spec-driven workflow is written as **Agent Skills**: folders with a
+The workflow is written as **Agent Skills**: folders with a
 `SKILL.md` that agents load when the task fits. A project gets them in
 `.agents/skills/`, one copy, and each assistant is pointed there.
 
 ## The skills
 
-| Skill | What it does | Writes | Stops for you |
-|---|---|---|---|
-| `sdd` | The entry point. Works out which feature a request is about, reads its status, and names the next step | nothing | when the next step is yours |
-| `sdd-specify` | Turns a request into `spec.md`, asking about open business rules | `spec.md` | yes, at gate 1 |
-| `sdd-plan` | Writes the plan and task list for an approved spec | `plan.md`, `tasks.md` | yes, at gate 2 |
-| `sdd-implement` | Works through the approved tasks one at a time, with tests | code, ticks in `tasks.md` | only if blocked, or if the spec turns out wrong |
-| `sdd-verify` | Runs the checks and tests each acceptance criterion with evidence | `verification.md` | yes, at gate 3 |
-| `layrgo-api` | Stack knowledge for an API-only, layered project: the rules, `layrgo add feature`, the commands | nothing | no |
+| Skill | What it does | Stops for you |
+|---|---|---|
+| `sdd-minimal` | A fix or small change: records it with `layrgo spec new`, makes it with a test, verifies and completes it | only when the change carries a risk, or in guided mode |
+| `sdd-standard` | Larger work: the spec and a plan split into units, then each unit in order | yes, to approve the spec and plan together |
+| `layrgo-backend` | Stack knowledge for the Go backend: module boundaries, portable SQL, migrations, the contract and code generation, and a walkthrough for adding a module | no |
+| `layrgo-frontend` | Stack knowledge for the React + Vite frontend, with `--frontend vite` | no |
 
-The five `sdd*` skills know nothing about Go, React or Layrgo, so they'd work
-in any project. Everything stack-specific is in `layrgo-api`, which defers to
-`AGENTS.md` for the framework, database and ORM details. Templates for the
-spec, plan, tasks and verification are in each skill's `references/` folder.
-`sdd/references/plain-language.md` holds the guided-mode writing rules that
-four skills share.
-
-Skills name the next step ("Spec approved, next: `sdd-plan`") rather than
-calling each other, because not every assistant lets one skill start another.
+The two workflow skills know nothing about Go, React or Layrgo's templates, so
+`layrgo adopt` installs the same ones in a repository in any language. They
+call `layrgo spec` for every step, and the command refuses what the workflow
+doesn't allow, so an agent that skips the instructions is still stopped.
+`references/plain-language.md` in each holds the guided-mode writing rules.
 
 ## How each assistant finds them
 
@@ -42,7 +36,8 @@ with a `GENERATED.md` note in it saying so. Edit `.agents/skills`, then copy
 it over again.
 
 Any agent that reads `AGENTS.md` gets the essentials even without skill
-support: start with `sdd`, the gate rule, and where to find each `SKILL.md`.
+support: record work with `layrgo spec`, the approval rule, and where to find
+each `SKILL.md`.
 
 ## Customising
 

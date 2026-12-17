@@ -1,7 +1,9 @@
 # Getting started
 
-You'll need two things installed:
+You'll need three things installed:
 
+- **Git**, which keeps the history of your project. Most computers that have
+  been used for coding have it; otherwise see [git-scm.com](https://git-scm.com/downloads).
 - **Go**, the programming language Layrgo projects are written in. You can get
   it from [go.dev/dl](https://go.dev/dl/).
 - **An AI coding assistant**, such as [Cursor](https://cursor.com),
@@ -9,6 +11,12 @@ You'll need two things installed:
 
 If someone on your team writes code, they can do steps 1 and 2 for you in a few
 minutes.
+
+::: info Not released yet
+These steps describe the next version of Layrgo. Until it's released, install
+it from the source code: `git clone https://github.com/samznd/layrgo.git`,
+then `cd layrgo && make install`.
+:::
 
 ## 1. Install Layrgo
 
@@ -36,7 +44,14 @@ this guide describes:
 - **Are you a software developer?** Answer No if you'd like
   [guided mode](./guided-mode).
 
-When it finishes, you'll have a new folder named after your project.
+When it finishes, you'll have a new folder named after your project. Save its
+first version, so Layrgo can tell later what changed (replace `shop` with your
+project's name):
+
+```bash
+cd shop
+git init && git add -A && git commit -m "Project made by layrgo init"
+```
 
 ## 3. Open the project in your assistant
 
@@ -50,8 +65,8 @@ Describe what you want the way you'd tell a colleague, for example:
 > Let customers save a phone number on their account, so we can call them back.
 
 The agent will probably ask a few questions first, then show you its
-description of the feature. From there, follow [the steps](./how-it-works#the-steps):
-approve the description, approve the plan, and accept the result at the end.
+description of the feature and its plan, and wait for your approval. From
+there, follow [the steps](./how-it-works#larger-work).
 
 ## Already have a project?
 

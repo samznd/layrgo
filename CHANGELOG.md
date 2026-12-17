@@ -3,6 +3,45 @@
 All notable changes to this project are documented here.
 This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.PATCH`).
 
+## Unreleased
+
+Layrgo now makes one stack and puts the workflow first. Testing it with
+coding agents showed the useful part wasn't the choice of framework. It was
+the workflow: the agent writes a plan, waits for your approval, and can't call
+the work done until the checks pass on committed code. Every extra stack
+spread the work thinner and made that workflow harder to keep right, so the
+effort now goes into the workflow and into showing it works on real code.
+v1.9.0 keeps the earlier options:
+`go install github.com/samznd/layrgo/cmd/layrgo@v1.9.0`.
+
+### Added
+- **A CI check that code belongs to completed work.**
+  `layrgo spec check --base main` fails a pull request whose changed files no
+  work completed on the branch was checked on, including code changed after
+  its work was completed. `--allow` takes globs of files that may change
+  without tracked work. `layrgo init` and `layrgo adopt` write
+  `.github/workflows/layrgo.yml`, which runs it on every pull request.
+- **New projects use the tracked workflow.** `layrgo init` sets up what
+  `layrgo adopt` does: the `sdd-minimal` and `sdd-standard` skills, the
+  project's checks in `layrgo.yaml`, and a `state.yaml` for each piece of work,
+  kept by `layrgo spec`.
+
+### Changed
+- **One stack.** `layrgo init` makes a Go modular monolith on `net/http` and
+  `database/sql`, with PostgreSQL or SQLite, and the React + Vite frontend as
+  an option. The flags are `--database`, `--frontend` and the workflow ones.
+- `layrgo update agents` and `layrgo update workflow` still upgrade projects
+  made by v1.8 and v1.9 on `net/http`, and refuse layered, Gin, Echo, Chi,
+  Iris, Fiber, MySQL and ORM projects, pointing to v1.9.0.
+
+### Removed
+- The layered layout, Gin, Echo, Chi, Iris, Fiber, MySQL, GORM, XORM and Ent,
+  `layrgo add feature`, and the `layrgo-api` skill. `--framework`, `--orm`,
+  `--architecture` and `--repo` are hidden, and answer with v1.9.0 when given
+  something other than what `init` makes.
+- `layrgo init` no longer installs the five older workflow skills (`sdd`,
+  `sdd-specify`, `sdd-plan`, `sdd-implement`, `sdd-verify`).
+
 ## v1.9.0 — 2026-12-11
 
 The new workflow is experimental, and has been evaluated with agents only in

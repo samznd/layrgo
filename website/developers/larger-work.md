@@ -1,4 +1,4 @@
-# Larger work in an existing repository
+# Larger work
 
 ::: warning Experimental
 The commands and file formats can still change.
@@ -9,7 +9,8 @@ decision, or several steps that build on each other. For that, `layrgo spec` has
 a **standard** depth. Your agent writes a plan, you approve it, and the work is
 done one **unit** at a time, in the right order.
 
-Set the repository up with [`layrgo adopt`](./small-changes#set-up-a-repository)
+Projects made by `layrgo init` are ready for it; set up a repository you
+already have with [`layrgo adopt`](./small-changes#set-up-a-repository)
 first. Your agent then uses the `sdd-standard` skill for this kind of work.
 
 ## From request to done

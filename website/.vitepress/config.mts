@@ -40,17 +40,15 @@ export default defineConfig({
           text: 'Commands',
           items: [
             { text: 'layrgo init', link: '/developers/cli/init' },
-            { text: 'layrgo add feature', link: '/developers/cli/add-feature' },
             { text: 'layrgo update agents', link: '/developers/cli/update-agents' },
           ],
         },
         {
           text: 'Reference',
           items: [
-            { text: 'Project layout', link: '/developers/project-layout' },
-            { text: 'Full-stack projects', link: '/developers/full-stack' },
+            { text: 'The generated project', link: '/developers/project-layout' },
             { text: 'layrgo.yaml', link: '/developers/layrgo-yaml' },
-            { text: 'The SDD workflow', link: '/developers/sdd-workflow' },
+            { text: 'The workflow', link: '/developers/sdd-workflow' },
             { text: 'Skills and agents', link: '/developers/skills-and-agents' },
           ],
         },
@@ -59,7 +57,7 @@ export default defineConfig({
           items: [{ text: 'Recipes', link: '/developers/recipes' }],
         },
         {
-          text: 'Experimental',
+          text: 'Working with an agent',
           items: [
             { text: 'Small changes', link: '/developers/small-changes' },
             { text: 'Larger work', link: '/developers/larger-work' },

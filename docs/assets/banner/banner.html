@@ -32,35 +32,34 @@
 </style>
 </head>
 <body>
-  <div class="top">v1.9.0, open-source Go CLI</div>
+  <div class="top">Open-source Go CLI</div>
 
   <div class="hero">
     <h1>AI builds it.<br><span class="you">You press go.</span></h1>
     <img class="key" src="../brand/layrgo-icon.svg" alt="">
   </div>
-  <p class="lede">Layrgo scaffolds a layered Go project that compiles from the first command, with spec-driven development set up, so AI agents ask before they build.</p>
+  <p class="lede">Your coding agent records each change, waits for your approval before larger work, and can't call it done until your checks pass on committed code.</p>
 
   <div class="term">
-    <div class="bar"><span>zsh</span><span>~/projects</span></div>
+    <div class="bar"><span>zsh</span><span>~/projects/shop</span></div>
     <div class="body">
-      <div class="row"><span class="p">$</span> layrgo init shop --framework gin --database Postgres --no-orm</div>
-      <div class="row"><span class="ok">✓</span> Created AGENTS.md</div>
-      <div class="row"><span class="ok">✓</span> Created internal/message/service_test.go</div>
-      <div class="row dim">… cmd/main.go, handler, store, routes, Dockerfile, .env</div>
-      <div class="row"><span class="ok">✓</span> Created layrgo.yaml</div>
-      <div class="row"><span class="ok">✓</span> Created specs/constitution.md</div>
-      <div class="row dim">… .agents/skills: sdd, sdd-specify, sdd-plan, sdd-implement, sdd-verify, layrgo-api</div>
-      <div class="row"><span class="ok">✓</span> Created .claude/skills -&gt; ../.agents/skills</div>
-      <div class="row"><span class="ok">✓</span> <span class="strong">Project "shop" is ready (Gin + Postgres + database/sql)</span></div>
+      <div class="row dim"># what your agent runs, step by step</div>
+      <div class="row"><span class="p">$</span> layrgo spec new fix-note-order --problem "Oldest note comes first" …</div>
+      <div class="row">001-fix-note-order: Fix note order · ready</div>
+      <div class="row"><span class="p">$</span> layrgo spec complete 1</div>
+      <div class="row">❌ 001-fix-note-order can't be completed: the check "test" hasn't run</div>
+      <div class="row"><span class="p">$</span> layrgo spec verify 1</div>
+      <div class="row"><span class="ok">✓</span> test: passed at 268436f</div>
+      <div class="row"><span class="p">$</span> layrgo spec complete 1</div>
+      <div class="row"><span class="ok">✓</span> <span class="strong">completed</span></div>
       <div class="gap"></div>
-      <div class="row dim"># your agent, once you've approved the spec and plan</div>
-      <div class="row"><span class="p">$</span> layrgo add feature order --fields "customer:string,total:int,paid:bool"</div>
-      <div class="row"><span class="ok">✓</span> Wired order in cmd/main.go (store, Migrate, service, handler, routes)</div>
-      <div class="row"><span class="ok">✓</span> <span class="strong">gofmt, go build, go vet and go test passed</span></div>
+      <div class="row dim"># in CI, on the pull request</div>
+      <div class="row"><span class="p">$</span> layrgo spec check --base origin/main</div>
+      <div class="row"><span class="ok">✓</span> <span class="strong">The branch's 1 changed file was checked by 001-fix-note-order</span></div>
     </div>
   </div>
 
-  <p class="next"><span class="cap">new</span>Use it in a repository you already have: layrgo adopt (experimental).</p>
+  <p class="next"><span class="cap">new</span>One stack: Go on net/http, PostgreSQL or SQLite, React + Vite optional.</p>
 
   <div class="foot">
     <span>github.com/samznd/layrgo</span>
