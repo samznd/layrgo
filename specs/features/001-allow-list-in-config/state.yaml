@@ -1,14 +1,14 @@
 # Written by layrgo. Change it with "layrgo spec" commands, not by hand.
 version: 1
 id: 001-allow-list-in-config
-revision: 2
+revision: 5
 depth: standard
-status: ready
+status: active
 risks: [api-contract]
 units:
   - id: U1
     title: Read, check and write the allow key
-    status: pending
+    status: completed
     depends_on: []
     criteria: [AC-3, AC-4]
     checks: [fmt, test, vet]
@@ -35,7 +35,31 @@ approvals:
     risks: [api-contract]
     spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
     plan_hash: 8226a03296c4237cb62450efcbc4eaeb4c9a55e088c47d2a9144cb8799e65b17
-evidence: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: aeab0889fd7ad166993e6f55b0b33cfe0a1769b0
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-17T22:51:36Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: aeab0889fd7ad166993e6f55b0b33cfe0a1769b0
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-17T22:52:22Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: aeab0889fd7ad166993e6f55b0b33cfe0a1769b0
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-17T22:52:22Z
 history:
   - at: 2026-12-17T22:50:39Z
     by: samzd
@@ -46,3 +70,20 @@ history:
     from: draft
     to: ready
     reason: plan approved
+  - at: 2026-12-17T22:51:35Z
+    by: samzd
+    unit: U1
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-17T22:51:35Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-17T22:52:23Z
+    by: samzd
+    unit: U1
+    from: active
+    to: completed
+    reason: every check passed
