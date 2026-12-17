@@ -12,7 +12,7 @@ layrgo update agents --json
 
 It rewrites `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and
 `.github/copilot-instructions.md` for the project's stack. In a project with
-spec-driven development (one with `layrgo.yaml`), `AGENTS.md` keeps its SDD
+the workflow (one with `layrgo.yaml`), `AGENTS.md` keeps its workflow
 section, including the guided-mode note when the project uses it.
 
 ## Your own edits
@@ -24,13 +24,12 @@ delete it. Files that are already current are left alone.
 
 ## What it doesn't do
 
-It doesn't update the skills in `.agents/skills/`. To move a v1.7 or v1.8
+It doesn't update the skills in `.agents/skills/`. To move a v1.8 or v1.9
 project to the workflow `layrgo spec` keeps, skills included, see
-[Upgrading a project](../upgrading) (experimental). For other skill updates, see
-[Recipes](../recipes#update-the-skills-in-an-existing-project).
+[Upgrading a project](../upgrading) (experimental).
 
-For projects made before v1.5.0, which have neither `layrgo.yaml` nor
-`.layrgo.json`, it works out the stack from `go.mod` and writes `.layrgo.json`.
+It refuses projects on the layered layout, or on a framework, database or ORM
+that Layrgo no longer makes, and points to v1.9.0 for them.
 
 ## `layrgo version`
 

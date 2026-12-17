@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"regexp"
 	"runtime/debug"
 	"strings"
 
@@ -101,4 +102,18 @@ func normalizeVersion(version string) string {
 		return version
 	}
 	return "v" + version
+}
+
+var releaseVersion = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+$`)
+
+// layrgoRef is the Layrgo version the CI workflow that init and adopt write
+// runs: this one when it's a release, else master, so a build from source
+// gets the commands it was built with once they're merged.
+func layrgoRef() string {
+	bi, _ := debug.ReadBuildInfo()
+	v, _, _ := resolveVersion(Version, Commit, Date, bi)
+	if releaseVersion.MatchString(v) {
+		return v
+	}
+	return "master"
 }

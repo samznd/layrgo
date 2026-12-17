@@ -4,9 +4,6 @@ package dbtest
 import (
 	"context"
 	"database/sql"
-[%- if eq .Database "mysql" %]
-	"fmt"
-[%- end %]
 [%- if ne .Database "sqlite" %]
 	"os"
 [%- end %]
@@ -51,33 +48,7 @@ func Open(t *testing.T) *sql.DB {
 
 // wipe drops every table, so each test starts from an empty database.
 func wipe(ctx context.Context, conn *sql.DB) error {
-[%- if eq .Database "postgres" %]
 	_, err := conn.ExecContext(ctx, `DROP SCHEMA public CASCADE; CREATE SCHEMA public`)
 	return err
-[%- else %]
-	rows, err := conn.QueryContext(ctx, `SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()`)
-	if err != nil {
-		return err
-	}
-	var tables []string
-	for rows.Next() {
-		var name string
-		if err := rows.Scan(&name); err != nil {
-			rows.Close()
-			return err
-		}
-		tables = append(tables, name)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
-		return err
-	}
-	for _, name := range tables {
-		if _, err := conn.ExecContext(ctx, fmt.Sprintf("DROP TABLE IF EXISTS `%s`", name)); err != nil {
-			return err
-		}
-	}
-	return nil
-[%- end %]
 }
 [%- end %]

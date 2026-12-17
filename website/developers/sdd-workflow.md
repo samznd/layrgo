@@ -1,91 +1,65 @@
-# The SDD workflow
+# The workflow
 
-This is the reference for spec-driven development as the skills implement it:
-the files, the statuses, and the rules agents follow. The friendlier version is
-[How it works](../guide/how-it-works).
+Every project made by `layrgo init`, and every repository set up with
+`layrgo adopt`, uses the same workflow. The agent follows the `sdd-minimal`
+and `sdd-standard` [skills](./skills-and-agents), and each step goes through a
+`layrgo spec` command that refuses what the workflow doesn't allow. The
+friendlier version is [How it works](../guide/how-it-works).
 
-## Files
+::: warning Experimental
+The commands and file formats can still change.
+:::
 
-Each feature gets a folder, `specs/features/<id>/`, where the id is a
-three-digit number and a short name, such as `003-order-history`.
+## What the commands enforce
 
-| File | Written by | What it holds |
-|---|---|---|
-| `spec.md` | `sdd-specify` | Why, user stories, behaviour (including failures), who may use what, the data, numbered acceptance criteria (`AC-1`, `AC-2`…), out of scope, open questions, and a log of changes |
-| `plan.md` | `sdd-plan` | The design, the endpoints with who may call them, breaking changes, data changes, how each criterion is tested, risks, and anything outside the spec |
-| `tasks.md` | `sdd-plan` | Small, ordered tasks, each linked to the criteria it serves; `sdd-implement` ticks them |
-| `verification.md` | `sdd-verify` | The checks that ran and their results, and each criterion marked passed, failed or not verified, with evidence |
+| Rule | Where |
+|---|---|
+| Work is recorded before code is written | `layrgo spec new`, and `layrgo spec status` tells the agent whether it may start |
+| Larger work, risky work, and everything in guided mode waits for a person | `layrgo spec start` refuses until `layrgo spec approve` has recorded an approval |
+| An approval covers what was approved | Each approval stores a hash of the spec and plan; editing either afterwards voids it |
+| Done means the checks passed on committed code | `layrgo spec complete` refuses unless every check in `layrgo.yaml` passed, on a clean tree, at the current code |
+| Pull requests carry only checked work | `layrgo spec check --base` fails a branch whose code no completed work was checked on |
+| The record holds together | `layrgo spec check` fails on broken or contradictory state files |
 
-In an API-only project there's no contract file, so the endpoint table in
-`plan.md` is the contract you approve.
+Layrgo can't tell who typed `layrgo spec approve`, and a carefully forged
+`state.yaml` can pass `layrgo spec check`. Where proof matters, add your Git
+host's pull request reviews and branch protection.
 
-## Status
+## Two depths
 
-The feature's state lives in the frontmatter of its `spec.md`:
+- **Minimal**, for a fix or a small change: a short spec (problem, fix,
+  acceptance criteria), then code, verify and complete. It waits for approval
+  only when it carries a risk such as logins, payments or personal data.
+  [Small changes](./small-changes) has the details.
+- **Standard**, for work that needs a design or several steps: a spec and a
+  plan split into units, approved together before any code, then one unit at a
+  time in dependency order. [Larger work](./larger-work) has the details.
 
-```yaml
----
-id: 003-order-history
-status: plan-approved   # draft | spec-approved | plan-approved | implementing | verified | done
-scope: backend          # backend | frontend | full-stack
-track: standard         # standard | light
-approved:
-  spec: 2026-12-03
-  plan: 2026-12-04
-  verification:
----
-```
+## The files
 
-| Status | Meaning | Next |
-|---|---|---|
-| `draft` | The spec is written, or being changed | A person approves it (gate 1) |
-| `spec-approved` | Gate 1 passed | `sdd-plan` (standard track) or `sdd-implement` (light track) |
-| `plan-approved` | Gate 2 passed | `sdd-implement` |
-| `implementing` | Tasks in progress | `sdd-implement` until every task is ticked, then `sdd-verify` |
-| `verified` | Every criterion checked | A person accepts it (gate 3) |
-| `done` | Accepted | A new spec for further changes |
+Each piece of work has a folder, `specs/features/<id>/`, such as
+`003-order-history`:
 
-Only a person passes a gate, by saying so. The agent then sets the status and
-today's date under `approved:`, and nothing else.
+| File | What it holds |
+|---|---|
+| `spec.md` | The problem, the change, and numbered acceptance criteria |
+| `plan.md` | Standard depth: the design, risks, and the units with what each covers |
+| `state.yaml` | Status, risks, approvals, check results with their commits, and history. Only `layrgo spec` changes it; commit it with the code |
 
-## Tracks
+`specs/constitution.md` holds the project's rules, which plans are checked
+against.
 
-**Standard** goes through all three gates: spec, plan, then verification.
+## In CI
 
-**Light** is for bug fixes and small changes with no new data, contract change
-or screen. The spec is one short page (problem, fix, how to check), there's no
-`plan.md` or `tasks.md`, and there are two gates: the spec and the
-verification. An empty `approved.plan` is expected on this track.
-
-The agent chooses the track and gives its reason when it asks for the first
-approval. Approving the spec approves the track, and you can ask for the other
-one instead.
-
-## Rules agents follow
-
-- No application code, and no `layrgo add feature`, before `plan-approved`
-  (light track: `spec-approved`).
-- A business rule the request leaves open is a question, asked one at a time
-  with a suggested default. Who may use a new action always counts as one.
-- If the spec turns out to be wrong during implementation, the agent stops,
-  sets the status back to `draft`, clears the approval dates, writes why under
-  **Changes** in the spec, and proposes the fix.
-- `sdd-verify` fixes nothing. Failures are recorded with their output and go
-  back to `sdd-implement`. A check that couldn't run is "not run", never
-  "passed".
-- `sdd-verify` refuses to mark a feature done if a required gate date is
-  missing.
-
-These are instructions, not locks: nothing technically stops an agent that
-ignores them. The experimental `layrgo spec` commands do enforce some rules, but
-only in [a repository you already have](./small-changes), not in these projects
-yet.
+`init` and `adopt` write `.github/workflows/layrgo.yml`. On a pull request it
+runs `layrgo spec check --base origin/<base branch>`; on a push it runs
+`layrgo spec check`. It installs the Layrgo release that wrote it, so update
+the version in the file when you upgrade Layrgo. [Small changes](./small-changes#in-scripts-and-ci)
+has the flags and exit codes.
 
 ## Guided mode
 
-With `sdd.mode: guided`, the files are the same and as complete. What changes
-is what the person sees: plain-language summaries at each gate, a five-part
-plan summary, a mandatory list of risks with a developer review recommended
-for logins, payments, sensitive personal data and data deletion, and
-try-it-yourself steps at verification. [Guided mode](../guide/guided-mode)
-has the details.
+With `sdd.mode: guided`, the files and the checks are the same. Every piece of
+work waits for approval, and the agent explains each step in plain language,
+names the risks, and ends with try-it-yourself steps.
+[Guided mode](../guide/guided-mode) has the details.

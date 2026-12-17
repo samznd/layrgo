@@ -2,22 +2,17 @@ package scaffold
 
 // Config holds the inputs for project scaffolding.
 type Config struct {
-	ProjectName string // Go module name (e.g. "myapp")
+	ProjectName string // Go module name (e.g. "myapp"); the backend's is <name>/backend
 	ProjectPath string // filesystem path (e.g. "./myapp")
-	Framework   string
-	Database    string
-	ORM         string // "none", "gorm", "xorm", "ent"
+	Database    string // "postgres" or "sqlite", in any casing
+	Frontend    string // "none" or "vite"; empty means "none"
 
-	// The project's shape. Empty values mean what ships today: no frontend,
-	// one repository, the layered architecture. Values that are known but
-	// not shipped fail before anything is written.
-	Frontend     string // "none", "vite", "nextjs"
-	Repository   string // "monorepo", "separate"
-	Architecture string // "layered", "modular-monolith", "microservices"
+	// LayrgoRef is the Layrgo version the project's CI runs "layrgo spec
+	// check" with; empty means "latest".
+	LayrgoRef string
 
 	// SDD adds spec-driven development: layrgo.yaml, specs/, skills and agent
-	// files. Nil means off, and the output is exactly what Layrgo generated
-	// before SDD existed.
+	// files. Nil means off.
 	SDD *SDD
 }
 
@@ -26,3 +21,10 @@ type SDD struct {
 	Mode   string   // "standard" or "guided"
 	Agents []string // agent targets: "codex", "claude", "cursor"
 }
+
+// Framework is the only web framework Layrgo generates: the standard
+// library's net/http.
+const Framework = "stdlib"
+
+// Architecture is the only backend architecture Layrgo generates.
+const Architecture = "modular-monolith"

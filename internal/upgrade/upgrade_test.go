@@ -19,7 +19,10 @@ import (
 // The fixtures in testdata are what "layrgo init" wrote in v1.7.0 and v1.8.0,
 // reduced to the files an upgrade reads. Files that tools would take for this
 // repository's own (AGENTS.md, SKILL.md, go.mod, ...) end in ".fixture".
-var fixtures = []string{"v1.7.0-api", "v1.7.0-guided", "v1.8.0-fullstack", "v1.8.0-guided-backend"}
+// fixtures upgrade; the v1.7.0 ones, with the layered layout, are refused.
+var fixtures = []string{"v1.8.0-fullstack", "v1.8.0-guided-backend"}
+
+var retiredFixtures = []string{"v1.7.0-api", "v1.7.0-guided"}
 
 var now = time.Date(2026, 12, 10, 9, 0, 0, 0, time.UTC)
 
@@ -154,8 +157,7 @@ func TestUpgradeRealProjects(t *testing.T) {
 			if !cfg.Tracked() || !reflect.DeepEqual(cfg.Checks, DefaultChecks(cfg)) {
 				t.Errorf("config = %+v", cfg)
 			}
-			fullStack := strings.Contains(fixture, "fullstack") || strings.Contains(fixture, "backend")
-			if fullStack != (cfg.Checks[0].Run == "make check-generated") {
+			if cfg.Checks[0].Run != "make check-generated" {
 				t.Errorf("checks = %+v", cfg.Checks)
 			}
 
@@ -250,7 +252,7 @@ func TestUpgradeRefusesUncommittedChanges(t *testing.T) {
 }
 
 func TestUpgradeKeepsEditedSkills(t *testing.T) {
-	root := newProject(t, "v1.7.0-api")
+	root := newProject(t, "v1.8.0-guided-backend")
 	write(t, root, ".agents/skills/sdd-plan/references/plan.md", "# Our own plan template\n")
 	write(t, root, ".agents/skills/sdd-verify/notes.md", "an extra file\n")
 	commit(t, root)
@@ -273,7 +275,7 @@ func TestUpgradeKeepsEditedSkills(t *testing.T) {
 }
 
 func TestUpgradeTakesChecks(t *testing.T) {
-	root := newProject(t, "v1.7.0-api")
+	root := newProject(t, "v1.8.0-guided-backend")
 	checks := []project.Check{{Name: "test", Run: "make test"}}
 	if _, err := Workflow(Options{Root: root, Checks: checks, Now: now}); err != nil {
 		t.Fatal(err)
@@ -307,11 +309,35 @@ func TestUpgradeRefusesOtherProjects(t *testing.T) {
 		t.Errorf("err = %v", err)
 	}
 
-	root = newProject(t, "v1.7.0-api")
+	root = newProject(t, "v1.8.0-fullstack")
 	if err := os.RemoveAll(filepath.Join(root, ".git")); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := Workflow(Options{Root: root}); err == nil || !strings.Contains(err.Error(), "isn't in a Git repository") {
 		t.Errorf("err = %v", err)
+	}
+}
+
+// Projects with a choice this Layrgo dropped are refused before anything is
+// written, with the release that still upgrades them.
+func TestUpgradeRefusesRetiredProjects(t *testing.T) {
+	roots := map[string]string{}
+	for _, fixture := range retiredFixtures {
+		roots[fixture] = newProject(t, fixture)
+	}
+	gin := newProject(t, "v1.8.0-guided-backend")
+	cfg, _ := os.ReadFile(filepath.Join(gin, "layrgo.yaml"))
+	write(t, gin, "layrgo.yaml", strings.Replace(string(cfg), "framework: stdlib", "framework: gin", 1))
+	commit(t, gin)
+	roots["gin"] = gin
+
+	for name, root := range roots {
+		_, err := Workflow(Options{Root: root, Now: now})
+		if err == nil || !strings.Contains(err.Error(), project.LastRelease) {
+			t.Errorf("%s: err = %v, want a pointer to %s", name, err, project.LastRelease)
+		}
+		if out := git(t, root, "status", "--porcelain"); out != "" {
+			t.Errorf("%s: it wrote:\n%s", name, out)
+		}
 	}
 }

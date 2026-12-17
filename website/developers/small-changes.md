@@ -1,19 +1,18 @@
-# Small changes in an existing repository
+# Small changes
 
 ::: warning Experimental
-This is the first step of a new workflow. The commands and file formats can
-still change.
+The commands and file formats can still change.
 :::
 
-`layrgo adopt` sets up a Git repository you already have, in any language.
-After that, your coding agent records each small change before making it, and
+Projects made by `layrgo init` start with this workflow, and `layrgo adopt`
+sets up a Git repository you already have, in any language. After that, your
+coding agent records each small change before making it, and
 `layrgo spec` keeps track of where it stands, runs your checks, and only lets
 it be completed when they pass on committed code.
 
 This page is about **small, contained changes**. For features and other work in
-several steps, see [Larger work](./larger-work). Projects made with
-`layrgo init` have [their own workflow](./sdd-workflow); to use this one there,
-[upgrade the project](./upgrading) first.
+several steps, see [Larger work](./larger-work). Projects made by v1.8 or
+v1.9 move to it with [`layrgo update workflow`](./upgrading).
 
 ## Set up a repository
 
@@ -30,6 +29,7 @@ layrgo adopt --check "lint=npm run lint" --check "test=npm test"
 | `specs/constitution.md` | Created, unless you have one. Your team's rules go here |
 | `.agents/skills/` | Created: the skills that agents follow, `sdd-minimal` for small changes and `sdd-standard` for larger work |
 | `AGENTS.md` | Created, or a marked section is added at the end |
+| `.github/workflows/layrgo.yml` | Created, unless you have one: runs `layrgo spec check` on every pull request |
 | `CLAUDE.md`, `.claude/skills/` | Only with the `claude` agent. `CLAUDE.md` is created or gains the same section, unless it already imports `AGENTS.md`. The skills are linked |
 
 Nothing you have is overwritten, and running it again changes nothing more.
@@ -118,6 +118,21 @@ To end work you don't want any more, run
 `layrgo spec check` finds state files that are broken or contradict their spec,
 such as work marked completed without a passing check. It can't detect a
 carefully forged file.
+
+With `--base`, it also checks a branch the way a pull request needs: if the
+branch changes files since it left the base, a piece of work completed on the
+branch must have passed its checks on the branch's current files. Code with no
+recorded work, or changed after its work was completed, fails.
+
+```bash
+layrgo spec check --base origin/main
+layrgo spec check --base origin/main --allow 'docs/**' --allow '*.md'
+```
+
+Files under `specs/` never count. `--allow` takes globs of other files that
+may change without tracked work. In CI the checkout needs the branch's
+history (`fetch-depth: 0` on GitHub); the `layrgo.yml` workflow that `init`
+and `adopt` write has it.
 
 Every `spec` command takes `--json`. The ones that change existing work also
 take `--revision`, which refuses if the state has changed since you read it.

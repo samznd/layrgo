@@ -7,17 +7,20 @@ five-minute version.
 
 ## Requirements
 
-- Go 1.23 or newer to install the CLI. Generated projects target the Go
-  version you have installed; the `stdlib` framework needs Go 1.22 or newer,
-  and Layrgo refuses it on older toolchains.
-- For the generated app: Postgres or MySQL running somewhere (or Docker, to
-  run both with `docker compose up --build`). SQLite needs nothing extra.
-- For a full-stack project: Node 22 and pnpm 8. `make` is used by every
-  modular-monolith project.
-- An AI coding assistant if you're using the spec-driven workflow. See
-  [What works today](../what-works-today).
+- Go 1.23 or newer to install the CLI, and Git: `layrgo spec` works on
+  committed code.
+- For the generated app: PostgreSQL running somewhere (or Docker, for
+  `make db`). SQLite needs nothing extra.
+- With the frontend: Node 22 and pnpm 8. Every project uses `make`.
+- An AI coding assistant. See [What works today](../what-works-today).
 
 ## Install
+
+::: info Not released yet
+These pages describe `master`. Until the next release, build from source:
+`git clone https://github.com/samznd/layrgo.git && cd layrgo && make install`.
+`@latest` installs v1.9.0, which still has the earlier stacks and workflow.
+:::
 
 ```bash
 go install github.com/samznd/layrgo/cmd/layrgo@latest
@@ -30,37 +33,34 @@ Prebuilt binaries for macOS, Linux and Windows are on the
 ## Your first project, without the wizard
 
 ```bash
-layrgo init shop --framework gin --database Postgres --no-orm
+layrgo init shop --database sqlite --frontend vite
 cd shop
-go run ./cmd                              # needs the database in .env
-curl http://localhost:3000/api/v1/message
-```
-
-That creates a layered Go API with spec-driven development set up. Add
-`--sdd=false` for a project without it.
-
-For a full-stack project instead:
-
-```bash
-layrgo init shop --framework chi --database SQLite --frontend vite
-cd shop
+git init && git add -A && git commit -m "Project made by layrgo init"
 make dev      # API on :3000, app on http://localhost:5173
 ```
 
-See [Full-stack projects](./full-stack).
+Leave out `--frontend vite` for the API alone. See
+[the generated project](./project-layout).
+
+## In a repository you already have
+
+```bash
+layrgo adopt --check "test=go test ./..."
+```
+
+See [Small changes](./small-changes).
 
 ## In this section
 
 | Page | What's in it |
 |---|---|
 | [`layrgo init`](./cli/init) | Every flag, the wizard, what happens on failure |
-| [`layrgo add feature`](./cli/add-feature) | Names, field types, wiring, exit codes, JSON output |
 | [`layrgo update agents`](./cli/update-agents) | Refreshing agent instructions after an upgrade, and `version` |
-| [Project layout](./project-layout) | Every generated file of the layered API, with and without SDD |
-| [Full-stack projects](./full-stack) | The modular monolith, with or without React + Vite: layout, Makefile, the contract workflow, databases, adding a module |
+| [The generated project](./project-layout) | Layout, Makefile, the contract workflow, databases, adding a module |
 | [`layrgo.yaml`](./layrgo-yaml) | Each key and its allowed values |
-| [The SDD workflow](./sdd-workflow) | Statuses, tracks, the files and what goes in them |
+| [The workflow](./sdd-workflow) | What `layrgo spec` enforces, the files, and the CI check |
 | [Skills and agents](./skills-and-agents) | What each skill does, how each assistant finds them, customising |
-| [Recipes](./recipes) | Upgrading, CI, turning SDD off, troubleshooting |
-| [Small changes](./small-changes) | Experimental: `layrgo adopt` and `layrgo spec`, for a repository you already have |
-| [Larger work](./larger-work) | Experimental: the same for work in several dependent steps, with a plan you approve |
+| [Recipes](./recipes) | CI, scripts, turning the workflow off, troubleshooting |
+| [Small changes](./small-changes) | `layrgo adopt` and `layrgo spec` for a fix or a small change |
+| [Larger work](./larger-work) | Work in several dependent steps, with a plan you approve |
+| [Upgrading a project](./upgrading) | Moving a project made by v1.8 or v1.9 to the tracked workflow |

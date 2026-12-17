@@ -22,8 +22,6 @@
 GENERATED := backend/internal/api/api.gen.go[% if .Frontend %] frontend/src/api/schema.gen.ts[% end %]
 [%- if eq .Database "postgres" %]
 TEST_DATABASE_URL_LOCAL := postgres://app:app@localhost:5433/app_test?sslmode=disable
-[%- else if eq .Database "mysql" %]
-TEST_DATABASE_URL_LOCAL := app:app@tcp(localhost:3307)/app_test?parseTime=true&multiStatements=true
 [%- end %]
 
 install:

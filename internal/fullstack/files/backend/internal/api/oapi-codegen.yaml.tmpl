@@ -7,10 +7,3 @@ generate:
   strict-server: true
   models: true
   embedded-spec: true
-[%- if or (eq .Framework "gin") (eq .Framework "iris") %]
-output-options:
-  user-templates:
-    # Hands the handlers the request's context instead of [% .FrameworkName %]'s pooled
-    # one; see the file's header.
-    strict/strict-[% .Framework %].tmpl: templates/strict.tmpl
-[%- end %]

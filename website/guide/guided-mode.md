@@ -9,13 +9,18 @@ well-documented project.
 When Layrgo creates a project it asks **"Are you a software developer?"**
 Answer No and guided mode is on.
 
-## What you see at each step
+## What you see
 
-| Step | In guided mode |
+In guided mode every piece of work waits for your OK before it starts, small
+fixes included.
+
+| Moment | In guided mode |
 |---|---|
-| <span class="you">approve</span> the description | You get the whole description, with its technical sections summed up in everyday words. Everything on the checklist is something you can check yourself, such as "On the orders page, the newest order is first". |
-| <span class="you">approve</span> the plan | You get a summary in five parts: what changes for the people using the app, what new information it will store, what changes in features that already exist, the risks, and roughly how much work it is. |
-| <span class="you">accept</span> the result | You get a short summary like "6 of 7 checks passed", with the reason for any that didn't, and a few steps to try it yourself: what to click or type, and what you should see. |
+| <span class="you">approve</span> before any code | What's wrong or wanted, what will change, and how you'll be able to check it, in your words. Everything on the checklist is something you can check yourself, such as "On the orders page, the newest order is first". For larger work, also the steps in order, one plain sentence each, and the risks. |
+| At the end | A short summary like "all 3 checks passed", and a few steps to try it yourself: what to click or type, and what you should see. |
+
+The agent asks for your name the first time you approve, and records the
+approval with it.
 
 ## Risks the agent has to mention
 

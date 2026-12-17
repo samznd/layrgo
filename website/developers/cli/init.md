@@ -9,67 +9,49 @@ layrgo init <name> [flags]      # no questions; for scripts and CI
 
 ## Flags
 
-Run with a project name and `--framework` and `--database` to skip the wizard.
-Passing `--framework`, `--database`, `--orm`, `--no-orm` or any of the SDD
-flags without a name is an error, so a script can't end up waiting on a
-question.
+Run with a project name and `--database` to skip the wizard. Passing
+`--database` or any of the workflow flags without a name is an error, so a
+script can't end up waiting on a question.
 
 | Flag | Values | Default |
 |---|---|---|
-| `--framework` | `Fiber`, `Gin`, `Echo`, `Chi`, `Iris`, `stdlib` | required |
-| `--database` | `Postgres`, `MySQL`, `SQLite` | required |
-| `--orm` | `GORM`, `XORM`, `Ent` | none |
-| `--no-orm` | use `database/sql` | off |
-| `--force` | write into a folder that isn't empty, overwriting files | off |
-| `--sdd` | set up spec-driven development | `true` |
+| `--database` | `postgres`, `sqlite` | required |
+| `--frontend` | `none`, `vite` | `none` |
+| `--sdd` | set up the workflow | `true` |
 | `--sdd-mode` | `standard`, `guided` | `standard` |
 | `--agents` | any of `codex`, `claude`, `cursor`, comma-separated | all three |
-| `--architecture` | `layered`, `modular-monolith` | `layered` |
-| `--frontend` | `none`, `vite` | `none` |
-| `--repo` | `monorepo` | `monorepo` |
+| `--force` | write into a folder that isn't empty, overwriting files | off |
 
-Values aren't case-sensitive: `--framework gin` and `--framework Gin` are the
-same. `--orm` and `--no-orm` can't be combined, and neither can `--sdd=false`
-and `--sdd-mode` or `--agents`.
+Values aren't case-sensitive, and `postgresql` means `postgres`. `--sdd=false`
+can't be combined with `--sdd-mode` or `--agents`.
 
-`stdlib` routes with `http.ServeMux` method patterns, so it needs Go 1.22 or
-newer; on an older toolchain `init` refuses it.
-
-### Full-stack and modular-monolith projects
-
-`--frontend vite` makes a [full-stack project](../full-stack): the API contract,
-a modular-monolith Go backend and a React + Vite frontend. It implies
-`--architecture modular-monolith`. `--architecture modular-monolith` on its own
-gives the same backend and contract without the frontend.
+`--frontend vite` adds the React + Vite frontend to the
+[project](../project-layout); without it you get the API, its contract and
+the same backend. The backend routes with `http.ServeMux` method patterns, so
+it needs Go 1.22 or newer; on an older toolchain `init` refuses.
 
 ```bash
-layrgo init shop --framework chi --database Postgres --frontend vite
-layrgo init shop --framework echo --database SQLite --architecture modular-monolith
+layrgo init shop --database postgres --frontend vite
+layrgo init shop --database sqlite --sdd-mode guided --agents cursor
 ```
 
-These combinations are refused, before anything is written:
+### Options from earlier versions
 
-| Combination | Why |
-|---|---|
-| `--frontend vite --architecture layered` | The frontend is generated from the API contract, and the layered layout has none |
-| `--framework fiber` with the modular monolith | Its code generator targets Fiber v2; Layrgo uses Fiber v3. Not available yet |
-| `--orm` with the modular monolith | Its modules use `database/sql`. Not available yet |
+v1.9.0 was the last release with the layered layout, other frameworks, MySQL
+and the ORMs. `--database mysql` fails, naming v1.9.0. `--framework`, `--orm`,
+`--no-orm`, `--architecture` and `--repo` are hidden: they accept only what
+`init` makes (`stdlib`, `none`, `modular-monolith`, `monorepo`), so older
+scripts keep working, and anything else fails the same way.
+
+```text
+$ layrgo init shop --database postgres --framework gin
+--framework gin: projects use net/http now; Layrgo v1.9.0 was the last release with it: go install github.com/samznd/layrgo/cmd/layrgo@v1.9.0
+```
 
 ### Options that aren't available yet
 
-`--architecture`, `--frontend` and `--repo` also know values that don't ship
-yet. Each one fails before anything is written, saying where it stands:
-
-| Value | Where it stands |
-|---|---|
-| `--frontend nextjs` | Planned, with no date |
-| `--repo separate` | Deferred, with no date |
-| `--architecture microservices` | Deferred, with no date |
-
-```text
-$ layrgo init shop --framework gin --database Postgres --no-orm --architecture microservices
-architecture "microservices" is not available yet: it is deferred, with no date. Use "modular-monolith" or "layered" for now.
-```
+`--frontend nextjs` is planned, with no date. It fails before anything is
+written, saying so.
 
 ## The wizard
 
@@ -78,18 +60,27 @@ Without arguments, `layrgo init` asks, in order:
 1. Project name
 2. Frontend: *React + Vite (recommended)*, *None, API only*, *Next.js (not
    available yet)*
-3. Backend architecture: *Layered (recommended)*, *Modular monolith*,
-   *Microservices (not available yet)*. Skipped with React + Vite, which needs
-   the modular monolith.
-4. Web framework (Fiber isn't offered for the modular monolith)
-5. Database
-6. Whether to use an ORM, and which. Layered only.
-7. Set up spec-driven development? (default yes)
-8. Are you a software developer? (No turns on guided mode)
-9. Which coding agents will work on this project? (all three selected)
+3. Database: *PostgreSQL* or *SQLite*
+4. Set up spec-driven development? (default yes)
+5. Are you a software developer? (No turns on guided mode)
+6. Which coding agents will work on this project? (all three selected)
 
 Picking an option that isn't available says where it stands and asks again.
-Questions 8 and 9 are skipped when you answer No to question 7.
+Questions 5 and 6 are skipped when you answer No to question 4.
+
+## After `init`
+
+`layrgo spec` works on committed code, so make the first commit before your
+agent starts:
+
+```bash
+cd shop
+git init && git add -A && git commit -m "Project made by layrgo init"
+```
+
+From there, [small changes](../small-changes) and [larger work](../larger-work)
+describe what the agent does. `.github/workflows/layrgo.yml` runs
+`layrgo spec check` on every pull request once you push to GitHub.
 
 ## Project names
 
@@ -103,9 +94,8 @@ characters.
    stops here with nothing written.
 2. Refuses a folder that already has files in it, unless you pass `--force`.
 3. Writes the project files ([full list](../project-layout)).
-4. Runs `go mod init` and installs pinned versions of the dependencies for
-   your stack. For a modular-monolith project this happens in `backend/`, and
-   `init` also generates the Go server from `api/openapi.yaml`. With the
+4. Runs `go mod init` in `backend/`, installs pinned versions of the
+   dependencies, and generates the Go server from `api/openapi.yaml`. With the
    frontend, it then runs `pnpm install`; if pnpm isn't installed, it says so
    and every file is still written, so you can run `make install` later.
 

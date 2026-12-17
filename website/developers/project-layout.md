@@ -1,99 +1,119 @@
-# Project layout
+# The generated project
 
-This page is the layered API, Layrgo's default. Full-stack and
-modular-monolith projects have [their own layout](./full-stack).
+`layrgo init` makes one kind of project: an OpenAPI contract, a Go backend
+split into business modules (a modular monolith) on `net/http` and
+`database/sql`, and, with `--frontend vite`, a React + Vite frontend built
+from the same contract.
 
-A project from `layrgo init shop --framework gin --database Postgres --no-orm`
-looks like this. The code is packaged **by feature**: everything about one
-feature lives in one folder.
+```bash
+layrgo init shop --database postgres --frontend vite
+layrgo init shop --database sqlite             # the API only
+```
+
+The database is PostgreSQL or SQLite. Routing uses the `http.ServeMux` method
+patterns from Go 1.22, so no router is pulled in. Layrgo v1.9.0 has the
+layered layout, other frameworks, MySQL and the ORMs
+([why they went](../what-works-today#why-one-kind-of-project)).
+
+## Layout
 
 ```text
 shop/
-├── cmd/main.go               entry point: config, database, Migrate, wiring, routes, server on :3000
-├── config/database.go        opens the database pool (config.DB) and nothing else
-├── internal/
-│   ├── message/              the sample feature; copy its shape
-│   │   ├── handler.go        HTTP only: parse input, call the service, write the response
-│   │   ├── service.go        business rules and validation
-│   │   ├── service_test.go   tests the service with a fake store
-│   │   ├── store.go          the only file with SQL or ORM calls; Migrate creates its table
-│   │   └── routes.go         SetupRoutes: the feature's URLs
-│   └── middleware/           shared HTTP middleware (empty to start)
-├── pkg/utils/env_utils.go    loads .env in development
-├── scripts/                  empty, for your own scripts
-├── .env                      local settings; git-ignored
-├── .env.example              every variable the app reads; commit this one
-├── Dockerfile
-├── docker-compose.yml        the app plus your database
-├── go.mod, go.sum            pinned dependency versions
-├── AGENTS.md                 instructions for AI coding agents, written for this exact stack
-├── CLAUDE.md                 imports AGENTS.md for Claude Code
-├── GEMINI.md                 imports AGENTS.md for Gemini CLI
-└── .github/copilot-instructions.md   points GitHub Copilot to AGENTS.md
+├── api/openapi.yaml               the contract; both sides are generated from it
+├── backend/                       Go module shop/backend
+│   ├── cmd/server/main.go         config, database, migrations, server, graceful shutdown
+│   └── internal/
+│       ├── api/                   GENERATED server code (api.gen.go) and the contract's tests
+│       ├── app/                   app.go composes the modules; router.go mounts them on net/http
+│       ├── modules/notes/         the sample module: contract/, handler, service, repository, migrations/
+│       ├── platform/              config, db (migrations, SQL helpers), dbtest, httpx (errors, auth hook)
+│       └── archtest/              fails on cross-module imports and foreign table names
+├── frontend/                      full stack only
+│   ├── src/api/schema.gen.ts      GENERATED types for the client
+│   ├── src/shared/api/            the one API client (openapi-fetch)
+│   ├── src/features/notes/        the sample page: queries, form, components, tests
+│   └── cypress/                   the end-to-end test
+├── scripts/                       dev.sh, e2e.sh
+├── Makefile
+├── docker-compose.yml             PostgreSQL: `db`, and `db-test` for the tests
+├── .github/workflows/
+│   ├── ci.yml                     check-generated, lint, test
+│   └── layrgo.yml                 layrgo spec check, on every pull request
+├── layrgo.yaml                    the setup, and the checks `layrgo spec verify` runs
+├── specs/                         constitution.md, architecture/, and features/ for each piece of work
+├── .agents/skills/                sdd-minimal, sdd-standard, layrgo-backend (and layrgo-frontend)
+├── AGENTS.md                      for every agent; CLAUDE.md, GEMINI.md and
+└── .github/copilot-instructions.md   Copilot's file point to it
 ```
 
-The app listens on port 3000 and serves its API under `/api/v1`. The sample
-endpoint is `GET /api/v1/message`. Delete `internal/message` and its lines in
-`cmd/main.go` once you have features of your own.
+The checks in `layrgo.yaml` are `make check-generated`, `make lint` and
+`make test`. Edit the list to change what proves a change works.
 
-## With spec-driven development (the default)
+The backend serves the API under `/api/v1` on port 3000. In development the
+Vite server on port 5173 forwards `/api` to it.
 
-These are added, and `layrgo.yaml` takes the place of `.layrgo.json`:
+The frontend uses React 19, TypeScript, TanStack Router and Query, React Hook
+Form with Zod, Tailwind CSS 4, Vitest with Testing Library, and Cypress.
+Versions are pinned, with a committed `pnpm-lock.yaml`.
 
-```text
-shop/
-├── layrgo.yaml               how the project was set up; see the layrgo.yaml page
-├── specs/
-│   ├── constitution.md       the project's rules; plans and reviews are checked against it
-│   ├── architecture/
-│   │   └── overview.md       the architecture, for this stack
-│   └── features/             one folder per feature (spec, plan, tasks, verification)
-├── .agents/skills/           sdd, sdd-specify, sdd-plan, sdd-implement, sdd-verify, layrgo-api
-└── .claude/skills            a link to ../.agents/skills (only with claude in --agents)
-```
+## Makefile
 
-`AGENTS.md` also gains a short "How work happens here" section that points to
-`layrgo.yaml`, the constitution and the `sdd` skill, and states the gate rule.
-Commit all of it. The files under `specs/features/` are the record of what
-was agreed for each feature.
+Run everything from the project root.
 
-## With `--sdd=false`
-
-Exactly the first tree, plus `.layrgo.json`, which records the stack for
-`layrgo add feature`:
-
-```json
-{
-  "version": 1,
-  "framework": "gin",
-  "database": "postgres",
-  "orm": "none"
-}
-```
-
-## Settings
-
-The app reads its settings from environment variables, loaded from `.env` in
-development. Under Docker, compose sets them instead.
-
-| Database | Variables in `.env.example` |
+| Target | What it does |
 |---|---|
-| Postgres | `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` (5432), `DB_NAME` |
-| MySQL | `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` (3306), `DB_NAME` |
-| SQLite | `DB_NAME`, the database file |
+| `make install` | Go modules, and frontend packages with `pnpm install --frozen-lockfile` |
+| `make db` | Starts the development and test databases with `docker compose` (PostgreSQL) |
+| `make dev` | The backend and the frontend dev server together; Ctrl-C stops both |
+| `make generate` | Regenerates the Go server and the TypeScript types from `api/openapi.yaml` |
+| `make check-generated` | Regenerates, and fails if that changed anything |
+| `make lint` | gofmt and `go vet`; ESLint, Prettier and the type check for the frontend |
+| `make test` | Backend tests with `-race`; Vitest for the frontend |
+| `make test-db` | `make test`, with the database tests running against the `db-test` database |
+| `make e2e` | Cypress against the real backend and Vite |
+| `make check` | Everything CI runs, in order, plus `e2e` |
 
-When you add a variable, add it to `.env.example` too, and never commit
-`.env`.
+## The contract workflow
 
-## Rules the layout depends on
+1. Change `api/openapi.yaml`. With spec-driven development, this is part of
+   the plan a person approves.
+2. Run `make generate`.
+3. The compiler lists the operations the backend doesn't implement yet, and
+   the type check lists frontend calls that no longer match. Fix those.
+4. Commit the contract and the generated files together.
 
-These are written into `AGENTS.md` and, in SDD projects, the constitution, so
-agents follow them too:
+Generated files are committed and never edited by hand. The project's CI runs
+`make check-generated`, so a contract change without `make generate` fails.
+Every operation must declare `security` (`[]` for anonymous); a test in
+`internal/api` fails otherwise.
 
-- Dependencies point one way: handler → service → store.
-- Each layer depends on a small interface it declares itself, so tests can pass
-  fakes.
-- Only `cmd/main.go` reads `config.DB` and wires features, above the
-  `// layrgo:wire` and `// layrgo:routes` markers that `add feature` uses.
-- A feature that owns a table creates it in its store's `Migrate`.
-- Every feature has tests, at least for the service's rules.
+## Databases
+
+`DATABASE_URL` sets the database; the default matches `docker-compose.yml`
+(SQLite: `app.db`). The modules write portable SQL with the helpers in
+`platform/db`: `?` placeholders through `db.Rebind`, `db.InsertReturningID` for
+new rows, and `db.TimeLayout` for times stored as text. Migrations are plain SQL
+files per module, applied in order at startup and recorded in
+`schema_migrations`.
+
+Repository tests use `dbtest.Open`. On SQLite that's an in-memory database. On
+PostgreSQL it's the database at `TEST_DATABASE_URL`, which the tests
+wipe first; without it those tests are skipped. `make test-db` sets it to the
+`db-test` container, and the generated CI runs one as a service.
+
+## Adding a module
+
+Add a module, in the shape of `internal/modules/notes`: the contract,
+then `make generate`, then the module's `contract/` package, migrations,
+repository, service and handler, then embed the handler in `internal/app`. The
+`layrgo-backend` skill has the full walkthrough
+(`.agents/skills/layrgo-backend/references/module.md`), and agents follow it.
+
+Modules talk to each other only through their `contract` package, and never
+query another module's tables. `internal/archtest` fails the build otherwise.
+
+## Without the workflow
+
+With `--sdd=false` the project has no `layrgo.yaml`, `specs/`, skills or
+`layrgo.yml` workflow. Its stack is recorded in `.layrgo.json`, and
+`AGENTS.md` lists the rules itself. `layrgo update agents` works on both.

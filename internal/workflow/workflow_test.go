@@ -461,7 +461,7 @@ func TestOpenNeedsAnAdoptedRepository(t *testing.T) {
 	root := t.TempDir()
 	cfg := project.Config{
 		Version: 1, Name: "app", Frontend: project.Frontend{Framework: "none"}, Repository: "monorepo",
-		Backend: project.Backend{Architecture: "layered", Framework: "gin", Database: "sqlite", ORM: "none"},
+		Backend: project.Backend{Architecture: "modular-monolith", Framework: "stdlib", Database: "sqlite", ORM: "none"},
 		SDD:     project.SDD{Enabled: true, Mode: "standard"},
 	}
 	if err := os.WriteFile(filepath.Join(root, "layrgo.yaml"), []byte(cfg.Marshal()), 0o644); err != nil {
@@ -486,7 +486,7 @@ func TestGuidedModeAlwaysNeedsApproval(t *testing.T) {
 	r := newRepo(t)
 	cfg := project.Config{
 		Version: 1, Name: "app", Frontend: project.Frontend{Framework: "none"}, Repository: "monorepo",
-		Backend: project.Backend{Architecture: "layered", Framework: "gin", Database: "sqlite", ORM: "none"},
+		Backend: project.Backend{Architecture: "modular-monolith", Framework: "stdlib", Database: "sqlite", ORM: "none"},
 		SDD:     project.SDD{Enabled: true, Mode: "guided", Workflow: project.WorkflowTracked},
 		Checks:  []project.Check{{Name: "test", Run: "grep good code.txt"}},
 	}

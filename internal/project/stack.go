@@ -1,6 +1,6 @@
 // Package project reads what Layrgo knows about an existing generated project:
 // its module path and its stack (framework, database and ORM), recorded in
-// .layrgo.json or, for projects made before v1.5.0, detected from go.mod.
+// layrgo.yaml or .layrgo.json.
 package project
 
 import (
@@ -16,11 +16,21 @@ import (
 // StackFile is the file at the project root that records the stack.
 const StackFile = ".layrgo.json"
 
+// The stack this Layrgo generates and updates: net/http, PostgreSQL or SQLite,
+// and database/sql.
 var (
-	frameworks = []string{"fiber", "gin", "echo", "chi", "iris", "stdlib"}
-	databases  = []string{"postgres", "mysql", "sqlite"}
-	orms       = []string{"none", "gorm", "xorm", "ent"}
+	frameworks = []string{"stdlib"}
+	databases  = []string{"postgres", "sqlite"}
+	orms       = []string{"none"}
 )
+
+// LastRelease is the last Layrgo release that made and updated projects with
+// the layered layout, Gin, Echo, Chi, Iris, Fiber, MySQL or an ORM.
+const LastRelease = "v1.9.0"
+
+// ErrRetired marks a project made with a choice this Layrgo no longer
+// supports.
+var ErrRetired = fmt.Errorf("this Layrgo no longer supports; use Layrgo %s for it: go install github.com/samznd/layrgo/cmd/layrgo@%s", LastRelease, LastRelease)
 
 // Stack is the content of .layrgo.json. Values are lowercase.
 type Stack struct {
@@ -50,7 +60,7 @@ func (s Stack) Marshal() string {
 	return string(b) + "\n"
 }
 
-// Validate reports values Layrgo does not support.
+// Validate reports values Layrgo does not support, wrapping ErrRetired.
 func (s Stack) Validate() error {
 	var bad []string
 	if !slices.Contains(frameworks, s.Framework) {
@@ -63,7 +73,7 @@ func (s Stack) Validate() error {
 		bad = append(bad, fmt.Sprintf("orm %q", s.ORM))
 	}
 	if len(bad) > 0 {
-		return fmt.Errorf("unsupported %s", strings.Join(bad, ", "))
+		return fmt.Errorf("this project uses %s, which %w", strings.Join(bad, ", "), ErrRetired)
 	}
 	return nil
 }
@@ -73,82 +83,34 @@ func (s Stack) Validate() error {
 var ErrAdopted = errors.New("this repository was set up with layrgo adopt; this command only works in projects made with layrgo init")
 
 // LoadStack reads the stack from layrgo.yaml (projects made with SDD), then
-// .layrgo.json, or detects it from gomod when neither exists. detected
-// reports the last case, so the caller can write .layrgo.json for next time.
-func LoadStack(root string, gomod []byte) (stack Stack, detected bool, err error) {
+// .layrgo.json.
+func LoadStack(root string) (Stack, error) {
 	if cfg, ok, err := LoadConfig(root); err != nil {
-		return Stack{}, false, err
+		return Stack{}, err
 	} else if ok && cfg.Adopted {
-		return Stack{}, false, ErrAdopted
+		return Stack{}, ErrAdopted
 	} else if ok {
-		return cfg.Stack(), false, nil
+		return cfg.Stack(), nil
 	}
 
 	b, err := os.ReadFile(filepath.Join(root, StackFile))
 	if errors.Is(err, os.ErrNotExist) {
-		stack, err := DetectStack(gomod)
-		return stack, true, err
+		return Stack{}, fmt.Errorf("found neither %s nor %s; run this from the root of a project made with layrgo init", ConfigFile, StackFile)
 	}
 	if err != nil {
-		return Stack{}, false, fmt.Errorf("read %s: %w", StackFile, err)
+		return Stack{}, fmt.Errorf("read %s: %w", StackFile, err)
 	}
 
 	var raw Stack
 	if err := json.Unmarshal(b, &raw); err != nil {
-		return Stack{}, false, fmt.Errorf("read %s: %w", StackFile, err)
+		return Stack{}, fmt.Errorf("read %s: %w", StackFile, err)
 	}
-	stack = NewStack(raw.Framework, raw.Database, raw.ORM)
+	stack := NewStack(raw.Framework, raw.Database, raw.ORM)
 	stack.Version = raw.Version
 	if err := stack.Validate(); err != nil {
-		return Stack{}, false, fmt.Errorf("%s: %w", StackFile, err)
+		return Stack{}, fmt.Errorf("%s: %w", StackFile, err)
 	}
-	return stack, false, nil
-}
-
-// DetectStack works out the stack from the modules go.mod requires.
-func DetectStack(gomod []byte) (Stack, error) {
-	mods := requiredModules(gomod)
-	requires := func(path string) bool {
-		return slices.ContainsFunc(mods, func(m string) bool {
-			return m == path || strings.HasPrefix(m, path+"/")
-		})
-	}
-
-	s := NewStack("stdlib", "", "none")
-	switch {
-	case requires("github.com/gin-gonic/gin"):
-		s.Framework = "gin"
-	case requires("github.com/labstack/echo"):
-		s.Framework = "echo"
-	case requires("github.com/gofiber/fiber"):
-		s.Framework = "fiber"
-	case requires("github.com/go-chi/chi"):
-		s.Framework = "chi"
-	case requires("github.com/kataras/iris"):
-		s.Framework = "iris"
-	}
-
-	switch {
-	case requires("github.com/lib/pq"), requires("gorm.io/driver/postgres"):
-		s.Database = "postgres"
-	case requires("github.com/go-sql-driver/mysql"), requires("gorm.io/driver/mysql"):
-		s.Database = "mysql"
-	case requires("github.com/mattn/go-sqlite3"), requires("modernc.org/sqlite"), requires("gorm.io/driver/sqlite"):
-		s.Database = "sqlite"
-	default:
-		return s, fmt.Errorf("could not tell the database from go.mod (no lib/pq, go-sql-driver/mysql or go-sqlite3); create %s, e.g. %s",
-			StackFile, strings.TrimSpace(NewStack("gin", "postgres", "none").Marshal()))
-	}
-
-	switch {
-	case requires("gorm.io/gorm"):
-		s.ORM = "gorm"
-	case requires("xorm.io/xorm"):
-		s.ORM = "xorm"
-	case requires("entgo.io/ent"):
-		s.ORM = "ent"
-	}
-	return s, nil
+	return stack, nil
 }
 
 // ModulePath returns the module path declared in go.mod, or "".

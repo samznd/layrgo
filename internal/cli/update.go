@@ -26,12 +26,12 @@ var UpdateAgentsCmd = &cobra.Command{
 	Short: "Rewrite AGENTS.md and the files that point agents to it, for this Layrgo version",
 	Long: `Rewrite the instructions for AI coding agents in the Layrgo project in the
 current directory: AGENTS.md, CLAUDE.md, GEMINI.md and
-.github/copilot-instructions.md, written for the project's framework, database
-and ORM.
+.github/copilot-instructions.md, written for the project's database and
+frontend.
 
-Run it after upgrading Layrgo, so agents learn about new commands such as
-"layrgo add feature". Each file it changes is backed up first (AGENTS.md.bak);
-copy anything you added by hand from the backup, then delete it.
+Run it after upgrading Layrgo, so agents learn what changed. Each file it
+changes is backed up first (AGENTS.md.bak); copy anything you added by hand
+from the backup, then delete it. Layered projects need Layrgo v1.9.0.
 
 Examples:
   layrgo update agents --dry-run   # show the diff, write nothing
@@ -99,9 +99,6 @@ func printUpdateResult(out io.Writer, res *agents.Result) {
 		case agents.Unchanged:
 			fmt.Fprintf(out, "✓ %s is up to date\n", f.Path)
 		}
-	}
-	if res.StackFileWritten {
-		fmt.Fprintln(out, "✓ Recorded the stack in .layrgo.json (commit it)")
 	}
 	if len(backups) > 0 {
 		fmt.Fprintf(out, "\nNext: copy anything you added by hand from %s, then delete the backup.\n", strings.Join(backups, ", "))

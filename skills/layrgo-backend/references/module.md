@@ -3,7 +3,7 @@
 Walkthrough for a new module `orders`, in the shape of `internal/modules/notes`.
 Do these in task order; the project builds after each step.
 
-## 1. Contract (approved at gate 2)
+## 1. Contract (approved with the plan)
 
 Add the paths and schemas to `api/openapi.yaml`. Every operation gets an
 `operationId`, a `tags: [orders]`, and `security` (`[]` for anonymous). Then:
@@ -54,7 +54,7 @@ CREATE TABLE orders (
 );
 ```
 
-MySQL uses `BIGINT AUTO_INCREMENT PRIMARY KEY`; SQLite uses
+SQLite uses
 `INTEGER PRIMARY KEY AUTOINCREMENT` and `TEXT`.
 
 Embed them and expose them as `notes` does (`module.go`, `migrations.go`), then
@@ -99,7 +99,7 @@ ordersModule := orders.New(conn, notesModule.Reader())
 ## 5. Compose
 
 Embed the handler in `internal/app/app.go` and set it in `newServer`
-(`router.go`, which mounts the server on the framework, needs no change):
+(`router.go`, which mounts the server on net/http, needs no change):
 
 ```go
 type server struct {
@@ -115,7 +115,7 @@ type server struct {
 
 - `service_test.go`: the rules, with a fake repository (see `notes`).
 - `repository_test.go`: the SQL, against `dbtest.Open(t)` and the module's
-  migrations (see `notes`). On PostgreSQL or MySQL, run it with `make test-db`.
+  migrations (see `notes`). On PostgreSQL, run it with `make test-db`.
 - `internal/app/app_test.go`: one HTTP flow per new endpoint, including the
   error statuses the contract lists.
 

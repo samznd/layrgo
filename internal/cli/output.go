@@ -1,52 +1,23 @@
 package cli
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"strings"
 
 	"github.com/samznd/layrgo/internal/scaffold"
 )
 
 func printSuccess(cfg scaffold.Config) {
-	orm := cfg.ORM
-	if strings.EqualFold(orm, "none") {
-		orm = "database/sql"
-	}
-
-	fmt.Println()
-	if cfg.Architecture == "modular-monolith" {
-		printFullStackSteps(cfg)
-	} else {
-		fmt.Printf("✅ Project %q is ready (%s + %s + %s)\n\n", cfg.ProjectName, cfg.Framework, cfg.Database, orm)
-		fmt.Println("Next steps:")
-		fmt.Printf("  cd %s\n", cfg.ProjectName)
-		fmt.Println("  go run ./cmd")
-		fmt.Println("  curl http://localhost:3000/api/v1/message")
-		fmt.Println()
-		fmt.Println("Docker:")
-		fmt.Println("  docker compose up --build")
-		fmt.Println()
-	}
-	if cfg.SDD != nil {
-		fmt.Println("Spec-driven development is on (layrgo.yaml):")
-		fmt.Println("  Ask your coding agent for a feature. It writes a spec in specs/features/")
-		fmt.Println("  and waits for your approval, then a plan, then builds and verifies it.")
-		if cfg.SDD.Mode == "guided" {
-			fmt.Println("  Guided mode: each approval comes as a plain-language summary.")
-		}
-		fmt.Println()
-	}
-}
-
-// printFullStackSteps prints the next steps for a modular-monolith project,
-// with or without the frontend.
-func printFullStackSteps(cfg scaffold.Config) {
 	frontend := cfg.Frontend == "vite"
-	shape := "API, modular monolith"
+	shape := "API"
 	if frontend {
-		shape = "full stack: React + Vite and a modular-monolith API"
+		shape = "full stack: React + Vite and the API"
 	}
-	fmt.Printf("✅ Project %q is ready (%s; %s + %s)\n\n", cfg.ProjectName, shape, cfg.Framework, cfg.Database)
+	fmt.Println()
+	fmt.Printf("✅ Project %q is ready (%s; net/http + %s)\n\n", cfg.ProjectName, shape, cfg.Database)
 	fmt.Println("Next steps:")
 	fmt.Printf("  cd %s\n", cfg.ProjectName)
 	if !strings.EqualFold(cfg.Database, "sqlite") {
@@ -62,4 +33,37 @@ func printFullStackSteps(cfg scaffold.Config) {
 	fmt.Println()
 	fmt.Println("The API contract is api/openapi.yaml. After changing it, run `make generate`.")
 	fmt.Println()
+	if cfg.SDD != nil {
+		fmt.Println("Spec-driven development is on (layrgo.yaml). It needs a Git repository:")
+		fmt.Printf("  cd %s && git init && git add -A && git commit -m \"Project made by layrgo init\"\n", cfg.ProjectName)
+		fmt.Println()
+		fmt.Println("Then ask your coding agent for a change. It records the work with `layrgo spec`,")
+		fmt.Println("waits for your approval of the plan before it builds anything larger than a")
+		fmt.Println("small fix, and can't finish until the checks in layrgo.yaml pass.")
+		if cfg.SDD.Mode == "guided" {
+			fmt.Println("Guided mode: each approval comes as a plain-language summary.")
+		}
+		fmt.Println()
+	}
+}
+
+func writeJSON(out io.Writer, v any) error {
+	enc := json.NewEncoder(out)
+	enc.SetIndent("", "  ")
+	return enc.Encode(v)
+}
+
+// exitError ends the program with code. Its message was already printed.
+type exitError struct{ code int }
+
+func (e exitError) Error() string { return fmt.Sprintf("exit status %d", e.code) }
+
+// ExitCode reports the exit code a command asked for. ok is false for an
+// ordinary error, which main prints itself.
+func ExitCode(err error) (code int, ok bool) {
+	var e exitError
+	if errors.As(err, &e) {
+		return e.code, true
+	}
+	return 0, false
 }

@@ -14,13 +14,11 @@ import (
 // and run their own checks. They're skipped in short mode.
 //
 //   LAYRGO_IT_DATABASES   comma-separated databases to cover (default: sqlite).
-//                         postgres and mysql also need TEST_DATABASE_URL, which
+//                         postgres also needs TEST_DATABASE_URL, which
 //                         the generated tests wipe and use.
 //   LAYRGO_IT_FRONTEND=1  also run the full-stack check, Cypress included; it
 //                         needs pnpm. Without it, the check runs only when pnpm
 //                         is on PATH.
-
-var itFrameworks = []string{"stdlib", "chi", "gin", "echo", "iris"}
 
 func itDatabases() []string {
 	v := os.Getenv("LAYRGO_IT_DATABASES")
@@ -46,17 +44,14 @@ func tryRun(dir string, args ...string) (string, error) {
 	return string(out), err
 }
 
-func scaffoldIT(t *testing.T, fw, db, frontend string) string {
+func scaffoldIT(t *testing.T, db, frontend string) string {
 	t.Helper()
 	cfg := scaffold.Config{
-		ProjectName:  "shop",
-		ProjectPath:  filepath.Join(t.TempDir(), "shop"),
-		Framework:    fw,
-		Database:     db,
-		ORM:          "none",
-		Frontend:     frontend,
-		Architecture: "modular-monolith",
-		SDD:          &scaffold.SDD{Mode: "standard", Agents: allAgents},
+		ProjectName: "shop",
+		ProjectPath: filepath.Join(t.TempDir(), "shop"),
+		Database:    db,
+		Frontend:    frontend,
+		SDD:         &scaffold.SDD{Mode: "standard", Agents: allAgents},
 	}
 	if err := scaffold.Scaffold(cfg); err != nil {
 		t.Fatalf("Scaffold: %v", err)
@@ -64,9 +59,9 @@ func scaffoldIT(t *testing.T, fw, db, frontend string) string {
 	return cfg.ProjectPath
 }
 
-// Every framework and database: the API-only modular monolith generates,
-// and its own checks pass: generated code up to date, lint, tests (with the
-// database tests running against TEST_DATABASE_URL for postgres and mysql).
+// Every database: the API-only project generates, and its own checks pass:
+// generated code up to date, lint, tests (with the database tests running
+// against TEST_DATABASE_URL for postgres).
 func TestFullStackIntegration_Backends(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test in short mode")
@@ -76,16 +71,14 @@ func TestFullStackIntegration_Backends(t *testing.T) {
 			t.Logf("skipping %s: TEST_DATABASE_URL is not set", db)
 			continue
 		}
-		for _, fw := range itFrameworks {
-			t.Run(fw+"/"+db, func(t *testing.T) {
-				root := scaffoldIT(t, fw, db, "none")
-				run(t, root, "make", "check-generated", "lint")
-				out := run(t, filepath.Join(root, "backend"), "go", "test", "-race", "-p", "1", "-count=1", "-v", "./...")
-				if strings.Contains(out, "--- SKIP") {
-					t.Errorf("tests were skipped:\n%s", out)
-				}
-			})
-		}
+		t.Run(db, func(t *testing.T) {
+			root := scaffoldIT(t, db, "none")
+			run(t, root, "make", "check-generated", "lint")
+			out := run(t, filepath.Join(root, "backend"), "go", "test", "-race", "-p", "1", "-count=1", "-v", "./...")
+			if strings.Contains(out, "--- SKIP") {
+				t.Errorf("tests were skipped:\n%s", out)
+			}
+		})
 	}
 }
 
@@ -95,7 +88,7 @@ func TestFullStackIntegration_ChecksCatchMistakes(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test in short mode")
 	}
-	root := scaffoldIT(t, "chi", "sqlite", "none")
+	root := scaffoldIT(t, "sqlite", "none")
 	backend := filepath.Join(root, "backend")
 
 	t.Run("contract drift", func(t *testing.T) {
@@ -150,6 +143,6 @@ func TestFullStackIntegration_Frontend(t *testing.T) {
 		}
 		t.Skip("pnpm isn't on PATH")
 	}
-	root := scaffoldIT(t, "gin", "sqlite", "vite")
+	root := scaffoldIT(t, "sqlite", "vite")
 	run(t, root, "make", "check")
 }

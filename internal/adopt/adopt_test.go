@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/samznd/layrgo/internal/project"
+	"github.com/samznd/layrgo/internal/workflow"
 	"github.com/samznd/layrgo/skills"
 )
 
@@ -120,6 +121,10 @@ func TestAdoptKeepsWhatIsThere(t *testing.T) {
 	if statuses(res)["specs/constitution.md"] != Kept {
 		t.Errorf("constitution: %v", statuses(res))
 	}
+	if ci := after[workflow.CIFile]; statuses(res)[workflow.CIFile] != Created ||
+		!strings.Contains(ci, "layrgo@latest spec check --base") || !strings.Contains(ci, "fetch-depth: 0") {
+		t.Errorf("%s (%s):\n%s", workflow.CIFile, statuses(res)[workflow.CIFile], ci)
+	}
 	for _, file := range []string{"sdd-minimal/SKILL.md", "sdd-standard/SKILL.md", "sdd-standard/references/plan.md"} {
 		want, _ := fs.ReadFile(skills.FS(), file)
 		for _, dir := range []string{".agents/skills", ".claude/skills"} {
@@ -214,7 +219,7 @@ func TestAdoptFollowsLinksInsideTheRepositoryOnly(t *testing.T) {
 func TestAdoptRefuses(t *testing.T) {
 	made := project.Config{
 		Version: 1, Name: "app", Frontend: project.Frontend{Framework: "none"}, Repository: "monorepo",
-		Backend: project.Backend{Architecture: "layered", Framework: "gin", Database: "sqlite", ORM: "none"},
+		Backend: project.Backend{Architecture: "modular-monolith", Framework: "stdlib", Database: "sqlite", ORM: "none"},
 		SDD:     project.SDD{Enabled: true, Mode: "standard"},
 	}
 	tests := []struct {

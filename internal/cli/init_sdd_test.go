@@ -15,9 +15,7 @@ func baseFlags(t *testing.T) {
 	t.Helper()
 	resetInitFlags()
 	t.Cleanup(resetInitFlags)
-	flagFramework = "Gin"
 	flagDatabase = "Postgres"
-	flagNoORM = true
 }
 
 func changed(names ...string) func(string) bool {
@@ -33,8 +31,8 @@ func TestSDDFlags_DefaultsTurnSDDOn(t *testing.T) {
 	if cfg.SDD == nil || cfg.SDD.Mode != "standard" || !slices.Equal(cfg.SDD.Agents, []string{"codex", "claude", "cursor"}) {
 		t.Errorf("SDD = %+v, want standard with all three agents", cfg.SDD)
 	}
-	if cfg.Frontend != "none" || cfg.Repository != "monorepo" || cfg.Architecture != "layered" {
-		t.Errorf("shape = %q %q %q", cfg.Frontend, cfg.Repository, cfg.Architecture)
+	if cfg.Frontend != "none" {
+		t.Errorf("frontend = %q, want none", cfg.Frontend)
 	}
 }
 
@@ -79,66 +77,25 @@ func TestSDDFlags_ModeAndAgents(t *testing.T) {
 	}
 }
 
-func TestSDDFlags_UnshippedShapes(t *testing.T) {
-	for _, tc := range []struct {
-		set    func()
-		status string
-	}{
-		{func() { flagFrontend = "NextJS" }, "planned"},
-		{func() { flagRepo = "separate" }, "deferred"},
-		{func() { flagArchitecture = "Microservices" }, "deferred"},
-		{func() { flagArchitecture = "modular-monolith"; flagFramework = "fiber" }, "Fiber v2"},
-		{func() { flagFrontend = "vite"; flagNoORM = false; flagORM = "GORM" }, `orm "gorm"`},
-		{func() { flagArchitecture = "microservices"; flagSDD = false }, "deferred"},
-	} {
-		baseFlags(t)
-		tc.set()
-		_, err := configFromFlags("myapi")
-		if !errors.Is(err, project.ErrNotAvailable) || !strings.Contains(err.Error(), tc.status) {
-			t.Errorf("err = %v, want not available, saying %s", err, tc.status)
-		}
-	}
-
-	// A frontend with the layered layout is refused, not "not available".
+func TestSDDFlags_UnshippedFrontend(t *testing.T) {
 	baseFlags(t)
-	flagFrontend = "vite"
-	flagArchitecture = "layered"
-	flagChanged = changed("frontend", "architecture")
-	if _, err := configFromFlags("myapi"); err == nil || errors.Is(err, project.ErrNotAvailable) ||
-		!strings.Contains(err.Error(), "modular-monolith") {
-		t.Errorf("vite + layered: err = %v", err)
+	flagFrontend = "NextJS"
+	if _, err := configFromFlags("myapi"); !errors.Is(err, project.ErrNotAvailable) || !strings.Contains(err.Error(), "planned") {
+		t.Errorf("err = %v, want not available, saying planned", err)
 	}
 
-	baseFlags(t)
-	flagArchitecture = "hexagonal"
-	if _, err := configFromFlags("myapi"); err == nil || errors.Is(err, project.ErrNotAvailable) {
-		t.Errorf("unknown architecture: err = %v, want an invalid-value error", err)
-	}
-}
-
-func TestShapeFlags_PhaseTwo(t *testing.T) {
-	// --frontend vite alone implies the modular monolith.
 	baseFlags(t)
 	flagFrontend = "Vite"
 	flagChanged = changed("frontend")
 	cfg, err := configFromFlags("shop")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if cfg.Frontend != "vite" || cfg.Architecture != "modular-monolith" {
-		t.Errorf("shape = %q %q, want vite modular-monolith", cfg.Frontend, cfg.Architecture)
+	if err != nil || cfg.Frontend != "vite" {
+		t.Errorf("--frontend Vite: cfg %+v, err %v", cfg, err)
 	}
 
-	// The API-only modular monolith.
 	baseFlags(t)
-	flagArchitecture = "modular-monolith"
-	flagChanged = changed("architecture")
-	cfg, err = configFromFlags("shop")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if cfg.Frontend != "none" || cfg.Architecture != "modular-monolith" {
-		t.Errorf("shape = %q %q, want none modular-monolith", cfg.Frontend, cfg.Architecture)
+	flagFrontend = "angular"
+	if _, err := configFromFlags("myapi"); err == nil || errors.Is(err, project.ErrNotAvailable) {
+		t.Errorf("unknown frontend: err = %v, want an invalid-value error", err)
 	}
 }
 
@@ -189,14 +146,12 @@ func scripted(t *testing.T, answers ...any) *[]string {
 	return asked
 }
 
-func TestWizard_UnshippedArchitectureAsksAgain(t *testing.T) {
+func TestWizard_UnshippedFrontendAsksAgain(t *testing.T) {
 	asked := scripted(t,
 		"shop",
 		"Next.js (not available yet)", // not shipped: asked again
 		"None, API only",
-		"Microservices (not available yet)", // not shipped: asked again
-		"Layered (recommended)",
-		"Gin", "Postgres", false,
+		"PostgreSQL",
 		true,  // set up SDD
 		false, // not a developer: guided
 		[]string{"Cursor", "Claude Code"},
@@ -205,14 +160,11 @@ func TestWizard_UnshippedArchitectureAsksAgain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Architecture != "layered" || cfg.Frontend != "none" || cfg.Repository != "monorepo" {
-		t.Errorf("shape = %q %q %q", cfg.Architecture, cfg.Frontend, cfg.Repository)
+	if cfg.Frontend != "none" || cfg.Database != "postgres" {
+		t.Errorf("cfg = %+v", cfg)
 	}
 	if cfg.SDD == nil || cfg.SDD.Mode != "guided" || !slices.Equal(cfg.SDD.Agents, []string{"claude", "cursor"}) {
 		t.Errorf("SDD = %+v, want guided with claude, cursor", cfg.SDD)
-	}
-	if n := strings.Count(strings.Join(*asked, "\n"), "Choose the backend architecture:"); n != 2 {
-		t.Errorf("architecture asked %d times, want 2 (an unshipped pick, then layered)", n)
 	}
 	if n := strings.Count(strings.Join(*asked, "\n"), "Choose the frontend:"); n != 2 {
 		t.Errorf("frontend asked %d times, want 2", n)
@@ -223,57 +175,17 @@ func TestWizard_UnshippedArchitectureAsksAgain(t *testing.T) {
 }
 
 func TestWizard_SDDOffSkipsItsQuestions(t *testing.T) {
-	asked := scripted(t, "shop", "None, API only", "Layered (recommended)", "Chi", "SQLite", false, false)
+	asked := scripted(t, "shop", "React + Vite (recommended)", "SQLite", false)
 	cfg, err := promptConfig()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.SDD != nil {
-		t.Errorf("SDD = %+v, want off", cfg.SDD)
+	if cfg.SDD != nil || cfg.Frontend != "vite" || cfg.Database != "sqlite" {
+		t.Errorf("cfg = %+v, SDD %+v", cfg, cfg.SDD)
 	}
 	for _, q := range *asked {
 		if q == "Are you a software developer?" || q == "Which coding agents will work on this project?" {
 			t.Errorf("asked %q with SDD off", q)
 		}
-	}
-}
-
-// Choosing React + Vite skips the architecture and ORM questions, and Fiber
-// isn't offered.
-func TestWizard_FullStack(t *testing.T) {
-	var frameworks []string
-	asked := scripted(t, "shop", "React + Vite (recommended)", "Echo", "Postgres", true, true, []string{"Claude Code"})
-	prev := ask
-	ask = func(p survey.Prompt, response interface{}, opts ...survey.AskOpt) error {
-		if s, ok := p.(*survey.Select); ok && s.Message == "Choose your web framework:" {
-			frameworks = s.Options
-		}
-		return prev(p, response, opts...)
-	}
-	cfg, err := promptConfig()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if cfg.Frontend != "vite" || cfg.Architecture != "modular-monolith" || cfg.ORM != "none" || cfg.Framework != "Echo" {
-		t.Errorf("cfg = %+v", cfg)
-	}
-	for _, q := range *asked {
-		if q == "Choose the backend architecture:" || q == "Would you like to use an ORM?" {
-			t.Errorf("asked %q for a full-stack project", q)
-		}
-	}
-	if slices.Contains(frameworks, "Fiber") || !slices.Contains(frameworks, "Echo") {
-		t.Errorf("framework options = %q", frameworks)
-	}
-}
-
-func TestArchitectureChoicesSayWhatIsNotAvailable(t *testing.T) {
-	labels, values := architectureChoices()
-	want := []string{"Layered (recommended)", "Modular monolith", "Microservices (not available yet)"}
-	if !slices.Equal(labels, want) {
-		t.Errorf("labels = %q, want %q", labels, want)
-	}
-	if values[labels[0]] != "layered" || values[labels[2]] != "microservices" {
-		t.Errorf("values = %v", values)
 	}
 }

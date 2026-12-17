@@ -6,7 +6,7 @@ frontend:
 repository: monorepo             # monorepo | separate
 backend:
   architecture: modular-monolith # layered | modular-monolith | microservices
-  framework: gin
+  framework: stdlib
   database: postgres
   orm: none
 sdd:

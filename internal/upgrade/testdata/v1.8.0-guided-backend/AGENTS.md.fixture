@@ -27,7 +27,7 @@ Whenever you talk to them, follow
 
 ## Stack
 
-- Backend: Go, Gin, PostgreSQL through `database/sql`; a modular
+- Backend: Go, net/http, PostgreSQL through `database/sql`; a modular
   monolith on `:3000`, API under `/api/v1`
 - Contract: `api/openapi.yaml`; the server interface is
   generated from it

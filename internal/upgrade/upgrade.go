@@ -101,21 +101,8 @@ func (r *Result) Left() []workflow.FeatureMigration {
 	return out
 }
 
-// DefaultChecks are the checks a project of this shape gets. Full-stack
-// projects leave out the browser tests, which need the app running.
-func DefaultChecks(c project.Config) []project.Check {
-	if fullstack.IsFullStackShape(c.Backend.Architecture) {
-		return []project.Check{
-			{Name: "generated", Run: "make check-generated"},
-			{Name: "lint", Run: "make lint"},
-			{Name: "test", Run: "make test"},
-		}
-	}
-	return []project.Check{
-		{Name: "build", Run: "go build ./..."},
-		{Name: "test", Run: "go test ./..."},
-	}
-}
+// DefaultChecks are the checks a project gets: fullstack.Checks.
+func DefaultChecks(project.Config) []project.Check { return fullstack.Checks() }
 
 // Workflow upgrades the project at opts.Root, or with DryRun reports what it
 // would do.
@@ -272,7 +259,7 @@ func (p *planner) skills(dir string) {
 	if p.create == nil {
 		p.create = map[string][]byte{}
 	}
-	for _, name := range skills.Workflow {
+	for _, name := range skills.Legacy {
 		rel := path.Join(dir, name)
 		switch same, exists := p.matches(rel, name); {
 		case !exists:

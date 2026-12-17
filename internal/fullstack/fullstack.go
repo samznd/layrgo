@@ -8,9 +8,7 @@
 //   - root:     Makefile, docker-compose.yml, scripts/, CI, .gitignore
 //
 // The templates live in files/ and render with [% %] delimiters, so the Go,
-// TypeScript, YAML and shell they contain need no escaping. A file named
-// x.fw-gin.go.tmpl is the Gin variant of x.go; only the project's framework's
-// variant is written.
+// TypeScript, YAML and shell they contain need no escaping.
 package fullstack
 
 import (
@@ -21,7 +19,6 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 	"text/template"
@@ -32,33 +29,28 @@ import (
 //go:embed all:files all:sdd
 var files embed.FS
 
-// Frameworks lists the web frameworks the generator supports for this shape,
-// with the name oapi-codegen uses for its server target. Fiber is missing on
-// purpose: oapi-codegen targets Fiber v2, while Layrgo pins Fiber v3.
+// Frameworks lists the web frameworks the generator supports, with the name
+// oapi-codegen uses for its server target. Only net/http ("stdlib") is left:
+// v1.9.0 was the last release with Gin, Echo, Chi and Iris.
 var Frameworks = map[string]string{
 	"stdlib": "std-http",
-	"gin":    "gin",
-	"echo":   "echo",
-	"chi":    "chi",
-	"iris":   "iris",
 }
 
 var frameworkNames = map[string]string{
 	"stdlib": "net/http",
-	"gin":    "Gin",
-	"echo":   "Echo",
-	"chi":    "Chi",
-	"iris":   "Iris",
 }
 
-// Databases lists the supported databases.
-var Databases = []string{"postgres", "mysql", "sqlite"}
+// Databases lists the supported databases. v1.9.0 was the last release with
+// MySQL.
+var Databases = []string{"postgres", "sqlite"}
 
 var databaseNames = map[string]string{
 	"postgres": "PostgreSQL",
-	"mysql":    "MySQL",
 	"sqlite":   "SQLite",
 }
+
+// LastRelease is the last Layrgo release with the choices this one dropped.
+const LastRelease = project.LastRelease
 
 // AgentFileNames are the instruction files for AI coding agents, the ones
 // `layrgo update agents` rewrites.
@@ -67,8 +59,8 @@ var AgentFileNames = []string{"AGENTS.md", "CLAUDE.md", "GEMINI.md", ".github/co
 // Options are the inputs of a generated project.
 type Options struct {
 	Name      string // project name; the backend's module is <Name>/backend
-	Framework string // lowercase: stdlib, gin, echo, chi, iris
-	Database  string // lowercase: postgres, mysql, sqlite
+	Framework string // lowercase: stdlib
+	Database  string // lowercase: postgres, sqlite
 	Frontend  bool   // add the React + Vite frontend
 	SDD       bool   // the project uses spec-driven development
 	Guided    bool   // SDD guided mode: the person isn't a developer
@@ -97,22 +89,17 @@ type data struct {
 	Tracked       bool
 }
 
-var variant = regexp.MustCompile(`\.fw-([a-z]+)\.`)
-
 // Validate reports a framework or database this shape doesn't support.
 func (o Options) Validate() error {
 	if _, ok := Frameworks[o.Framework]; !ok {
-		if o.Framework == "fiber" {
-			return fmt.Errorf("framework %q is not available for the modular monolith yet: its code generator targets Fiber v2, and Layrgo uses Fiber v3. Choose gin, echo, chi, iris or stdlib, or use Fiber with --architecture layered", o.Framework)
-		}
-		return fmt.Errorf("unsupported framework %q for the modular monolith", o.Framework)
+		return fmt.Errorf("this Layrgo supports only net/http, and the project uses %q; Layrgo %s was the last release for it", o.Framework, LastRelease)
 	}
 	for _, d := range Databases {
 		if d == o.Database {
 			return nil
 		}
 	}
-	return fmt.Errorf("unsupported database %q", o.Database)
+	return fmt.Errorf("this Layrgo supports PostgreSQL and SQLite, and the project uses %q; Layrgo %s was the last release for it", o.Database, LastRelease)
 }
 
 // Files renders the project's files, sorted by path. The SDD files under
@@ -168,12 +155,6 @@ func renderDir(root string, o Options) ([]File, error) {
 			return err
 		}
 		rel := strings.TrimSuffix(strings.TrimPrefix(p, root+"/"), ".tmpl")
-		if m := variant.FindStringSubmatch(rel); m != nil {
-			if m[1] != o.Framework {
-				return nil
-			}
-			rel = variant.ReplaceAllString(rel, ".")
-		}
 		if !o.Frontend && strings.HasPrefix(rel, "frontend/") {
 			return nil
 		}
@@ -237,6 +218,17 @@ func Write(root string, o Options, onCreated func(rel string)) error {
 		}
 	}
 	return nil
+}
+
+// Checks are the checks a project's layrgo.yaml lists, which "layrgo spec"
+// runs before work is complete. They leave out the browser tests, which need
+// the app running.
+func Checks() []project.Check {
+	return []project.Check{
+		{Name: "generated", Run: "make check-generated"},
+		{Name: "lint", Run: "make lint"},
+		{Name: "test", Run: "make test"},
+	}
 }
 
 // IsFullStackShape reports whether a project with this architecture is made

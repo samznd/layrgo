@@ -10,20 +10,15 @@ import (
 	"github.com/samznd/layrgo/internal/sdd"
 )
 
-// isFullStack reports whether cfg asks for a modular-monolith project, which
-// the fullstack generator makes (with or without the frontend).
-func isFullStack(cfg Config) bool {
-	return fullstack.IsFullStackShape(strings.ToLower(cfg.Architecture))
-}
-
 func fullStackOptions(cfg Config) fullstack.Options {
 	return fullstack.Options{
 		Name:      cfg.ProjectName,
-		Framework: strings.ToLower(cfg.Framework),
+		Framework: Framework,
 		Database:  strings.ToLower(cfg.Database),
 		Frontend:  strings.ToLower(cfg.Frontend) == "vite",
 		SDD:       cfg.SDD != nil,
 		Guided:    cfg.SDD != nil && strings.ToLower(cfg.SDD.Mode) == "guided",
+		Tracked:   cfg.SDD != nil,
 	}
 }
 
@@ -34,7 +29,7 @@ func writeFullStack(cfg Config, layrgoYAML project.Config) error {
 		return err
 	}
 	if cfg.SDD == nil {
-		stack := project.NewStack(cfg.Framework, cfg.Database, "none").Marshal()
+		stack := project.NewStack(Framework, cfg.Database, "none").Marshal()
 		if err := fileutil.CreateFile(filepath.Join(cfg.ProjectPath, project.StackFile), stack); err != nil {
 			return err
 		}
@@ -42,6 +37,7 @@ func writeFullStack(cfg Config, layrgoYAML project.Config) error {
 		return nil
 	}
 	return sdd.Write(sdd.Options{
+		LayrgoRef:     cfg.LayrgoRef,
 		Root:          cfg.ProjectPath,
 		Module:        cfg.ProjectName,
 		Config:        layrgoYAML,

@@ -1,9 +1,0 @@
-package message
-
-import (
-	"github.com/gin-gonic/gin"
-)
-
-func SetupRoutes(api *gin.RouterGroup, h *Handler) {
-	api.GET("/message", h.Get)
-}

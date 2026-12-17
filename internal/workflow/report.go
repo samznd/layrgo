@@ -247,6 +247,12 @@ type Problem struct {
 type CheckResult struct {
 	Checked  []string  `json:"checked"`
 	Problems []Problem `json:"problems"`
+
+	// Set by CheckBranch: the base branch, the files the branch changes,
+	// and the work completed on the branch that was checked on them.
+	Base    string   `json:"base,omitempty"`
+	Changed []string `json:"changed,omitempty"`
+	Covered []string `json:"covered,omitempty"`
 }
 
 // Check looks for files that can't be used or contradict each other, such as

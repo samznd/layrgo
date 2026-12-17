@@ -214,7 +214,7 @@ func TestEmbedIncludesEverySkill(t *testing.T) {
 			t.Errorf("skills/%s is not in the //go:embed line in embed.go", dir)
 		}
 	}
-	for _, name := range append(append([]string{}, Workflow...), APIContext) {
+	for _, name := range append(append(append([]string{}, Legacy...), Adopted...), BackendContext, FrontendContext) {
 		if _, err := fs.Stat(FS(), name+"/SKILL.md"); err != nil {
 			t.Errorf("%s/SKILL.md is not embedded: %v", name, err)
 		}

@@ -16,7 +16,7 @@ func sampleConfig() Config {
 		Name:       "myapi",
 		Frontend:   Frontend{Framework: "none"},
 		Repository: "monorepo",
-		Backend:    Backend{Architecture: "layered", Framework: "gin", Database: "postgres", ORM: "none"},
+		Backend:    Backend{Architecture: "modular-monolith", Framework: "stdlib", Database: "postgres", ORM: "none"},
 		SDD:        SDD{Enabled: true, Mode: "standard"},
 		Agents:     []string{"codex", "claude", "cursor"},
 	}
@@ -33,11 +33,7 @@ func TestConfigRoundTrip(t *testing.T) {
 			c.Repository = "separate"
 			c.Backend.Architecture = "microservices"
 		},
-		func(c *Config) {
-			c.Backend.Architecture = "modular-monolith"
-			c.Backend.ORM = "gorm"
-			c.Backend.Database = "sqlite"
-		},
+		func(c *Config) { c.Backend.Database = "sqlite" },
 		func(c *Config) { c.Name = "my-api.v2"; c.Agents = []string{} },
 		func(c *Config) { c.Name = "yes" }, // a YAML boolean if unquoted
 	}
@@ -68,8 +64,8 @@ func TestConfigMarshalReadsLikeTheSpec(t *testing.T) {
 		"  framework: none",
 		"# none | vite | nextjs",
 		"repository: monorepo",
-		"  architecture: layered",
-		"# layered | modular-monolith | microservices",
+		"  architecture: modular-monolith",
+		"# modular-monolith | microservices",
 		"  enabled: true\n",
 		"  mode: standard",
 		"agents: [codex, claude, cursor]",
@@ -113,39 +109,28 @@ func TestConfigValidate(t *testing.T) {
 		}
 	}
 
-	// The Phase 2 shapes ship.
 	for _, fe := range []string{"vite", "none"} {
 		c := sampleConfig()
 		c.Frontend.Framework = fe
-		c.Backend.Architecture = "modular-monolith"
 		if err := c.Validate(); err != nil {
-			t.Errorf("modular monolith, frontend %s: %v", fe, err)
+			t.Errorf("frontend %s: %v", fe, err)
 		}
 	}
 }
 
-func TestCheckShape(t *testing.T) {
-	for _, tc := range []struct {
-		frontend, arch, framework, orm string
-		want                           string // "" for no error
-		notAvailable                   bool
-	}{
-		{"none", "layered", "fiber", "gorm", "", false},
-		{"none", "modular-monolith", "gin", "none", "", false},
-		{"vite", "modular-monolith", "stdlib", "", "", false},
-		{"vite", "layered", "gin", "none", `needs architecture "modular-monolith"`, false},
-		{"none", "modular-monolith", "fiber", "none", "Fiber v2", true},
-		{"vite", "modular-monolith", "gin", "gorm", `orm "gorm"`, true},
+// A project made with a choice this Layrgo dropped is refused, pointing to
+// the release that still supports it.
+func TestConfigValidateRetired(t *testing.T) {
+	for name, mutate := range map[string]func(*Config){
+		"layered": func(c *Config) { c.Backend.Architecture = "layered" },
+		"gin":     func(c *Config) { c.Backend.Framework = "gin" },
+		"mysql":   func(c *Config) { c.Backend.Database = "mysql" },
+		"gorm":    func(c *Config) { c.Backend.ORM = "gorm" },
 	} {
-		err := CheckShape(tc.frontend, tc.arch, tc.framework, tc.orm)
-		if tc.want == "" {
-			if err != nil {
-				t.Errorf("%+v: %v", tc, err)
-			}
-			continue
-		}
-		if err == nil || !strings.Contains(err.Error(), tc.want) || errors.Is(err, ErrNotAvailable) != tc.notAvailable {
-			t.Errorf("%+v: err = %v", tc, err)
+		c := sampleConfig()
+		mutate(&c)
+		if err := c.Validate(); !errors.Is(err, ErrRetired) || !strings.Contains(err.Error(), LastRelease) {
+			t.Errorf("%s: err = %v, want ErrRetired naming %s", name, err, LastRelease)
 		}
 	}
 }
@@ -153,21 +138,21 @@ func TestCheckShape(t *testing.T) {
 func TestLoadStackPrefersLayrgoYAML(t *testing.T) {
 	root := t.TempDir()
 	cfg := sampleConfig()
-	cfg.Backend.Framework = "chi"
+	cfg.Backend.Database = "sqlite"
 	if err := os.WriteFile(filepath.Join(root, ConfigFile), []byte(cfg.Marshal()), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	// A stale .layrgo.json must lose to layrgo.yaml.
-	if err := os.WriteFile(filepath.Join(root, StackFile), []byte(NewStack("gin", "mysql", "gorm").Marshal()), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, StackFile), []byte(NewStack("stdlib", "postgres", "none").Marshal()), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
-	stack, detected, err := LoadStack(root, nil)
+	stack, err := LoadStack(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if detected || stack.Framework != "chi" || stack.Database != "postgres" || stack.ORM != "none" {
-		t.Errorf("LoadStack = %+v, detected %v; want chi/postgres/none from layrgo.yaml", stack, detected)
+	if stack != NewStack("stdlib", "sqlite", "none") {
+		t.Errorf("LoadStack = %+v; want stdlib/sqlite/none from layrgo.yaml", stack)
 	}
 }
 
@@ -188,8 +173,8 @@ func ExampleConfig_Marshal() {
 	//   framework: none                # none | vite | nextjs
 	// repository: monorepo             # monorepo | separate
 	// backend:
-	//   architecture: layered          # layered | modular-monolith | microservices
-	//   framework: gin
+	//   architecture: modular-monolith # modular-monolith | microservices
+	//   framework: stdlib
 	//   database: postgres
 	//   orm: none
 	// sdd:
@@ -220,7 +205,7 @@ func TestAdoptedConfig(t *testing.T) {
 	if got, ok, err := LoadConfig(root); err != nil || !ok || !reflect.DeepEqual(got, want) {
 		t.Errorf("round trip\n got %+v, %v, %v\nwant %+v", got, ok, err, want)
 	}
-	if _, _, err := LoadStack(root, nil); !errors.Is(err, ErrAdopted) {
+	if _, err := LoadStack(root); !errors.Is(err, ErrAdopted) {
 		t.Errorf("LoadStack: err = %v, want ErrAdopted", err)
 	}
 

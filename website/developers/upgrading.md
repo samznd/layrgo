@@ -4,7 +4,7 @@
 The commands and file formats can still change.
 :::
 
-Projects made by `layrgo init` in v1.7 and v1.8 keep each feature's status in
+Projects made by `layrgo init` in v1.8 and v1.9 keep each feature's status in
 its `spec.md`, and their agents follow the `sdd` skills. `layrgo update workflow`
 moves such a project to the workflow `layrgo spec` keeps, the one used for
 [small changes](./small-changes) and [larger work](./larger-work). Features in
@@ -26,15 +26,14 @@ upgrade is one change you can review, and undo with
 ## What changes
 
 - **`layrgo.yaml`** says `workflow: tracked`, and lists the checks
-  `layrgo spec verify` runs. An API-only project gets `go build ./...` and
-  `go test ./...`; a full-stack one gets `make check-generated`, `make lint` and
+  `layrgo spec verify` runs: `make check-generated`, `make lint` and
   `make test` (the browser tests need the app running, so they aren't one).
   `--check "name=command"`, repeated, sets others. You can edit them later.
 - **Each feature** gets a `state.yaml`. The `status` and `approved` lines leave
   its `spec.md`; the rest of the spec stays as it was.
 - **Skills:** `sdd`, `sdd-specify`, `sdd-plan`, `sdd-implement` and
   `sdd-verify` are replaced by `sdd-minimal` and `sdd-standard`. The stack
-  skills, such as `layrgo-api`, stay.
+  skills, `layrgo-backend` and `layrgo-frontend`, stay.
 - **`AGENTS.md`**, `CLAUDE.md`, `GEMINI.md` and
   `.github/copilot-instructions.md` are rewritten to name the new skills, as
   [`layrgo update agents`](./cli/update-agents) does.
@@ -89,3 +88,17 @@ the person's approval before it starts.
 Use this version of Layrgo or a newer one. An older Layrgo can't tell that a
 project was upgraded, and its `layrgo update agents` would bring back the old
 instructions.
+
+The upgrade doesn't add the pull-request check that new projects get. To add
+it, copy `.github/workflows/layrgo.yml` from a project made by `layrgo init`,
+or from a repository set up with `layrgo adopt`.
+
+## Projects it refuses
+
+Projects on the layered layout, or on Gin, Echo, Chi, Iris, Fiber, MySQL or an
+ORM, can't be upgraded: `layrgo update workflow` and `layrgo update agents`
+stop and say so. Keep using Layrgo v1.9.0 for them:
+
+```bash
+go install github.com/samznd/layrgo/cmd/layrgo@v1.9.0
+```

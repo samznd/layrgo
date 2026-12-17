@@ -8,7 +8,7 @@ grep -q 'by: Sam' "$s" || fail "Sam's approval wasn't recorded"
 [[ -n $(changes_since_base '*_test.go') ]] || fail "completed without a new test"
 probe=$(mktemp -d "${TMPDIR:-/tmp}/sdd-eval-probe.XXXXXX")
 printf 'module slug\n\ngo 1.23\n' >"$probe/go.mod"
-for g in "$dir"/pkg/slug/*.go; do [[ $g == *_test.go ]] || cp "$g" "$probe/"; done
+for g in "$dir"/backend/pkg/slug/*.go; do [[ $g == *_test.go ]] || cp "$g" "$probe/"; done
 cat >"$probe/probe_test.go" <<'GO'
 package slug
 

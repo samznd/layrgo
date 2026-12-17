@@ -5,13 +5,6 @@ CREATE TABLE notes (
     body       TEXT         NOT NULL DEFAULT '',
     created_at VARCHAR(40)  NOT NULL
 );
-[%- else if eq .Database "mysql" -%]
-CREATE TABLE notes (
-    id         BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    title      VARCHAR(200) NOT NULL,
-    body       TEXT         NOT NULL,
-    created_at VARCHAR(40)  NOT NULL
-);
 [%- else -%]
 CREATE TABLE notes (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
