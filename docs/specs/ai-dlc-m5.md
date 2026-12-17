@@ -1,6 +1,6 @@
 # Plan: AI-DLC, Milestone 5 (fewer steps, for developers and agents)
 
-Status: **draft, not authorized** · Takes the M5 slot in
+Status: **authorized 2026-12-18**, for this milestone only, with the recommended answer to each decision · Takes the M5 slot in
 [M1's milestone table](ai-dlc-m1.md); operations and the product handbook
 move later · Builds on [M4](ai-dlc-m4.md), whose parts 4–6 are paused
 
