@@ -341,3 +341,25 @@ func TestUpgradeRefusesRetiredProjects(t *testing.T) {
 		}
 	}
 }
+
+// The upgrade rewrites layrgo.yaml; an allow list written by hand survives.
+func TestUpgradeKeepsAllow(t *testing.T) {
+	root := newProject(t, "v1.8.0-guided-backend")
+	path := filepath.Join(root, project.ConfigFile)
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b = append(b, "allow:\n  - \"docs/**\"\n  - \"*.md\"\n"...)
+	if err := os.WriteFile(path, b, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	commit(t, root)
+	if _, err := Workflow(Options{Root: root, Now: now}); err != nil {
+		t.Fatal(err)
+	}
+	cfg, _, err := project.LoadConfig(root)
+	if want := []string{"docs/**", "*.md"}; err != nil || !reflect.DeepEqual(cfg.Allow, want) {
+		t.Errorf("allow = %q, %v; want %q", cfg.Allow, err, want)
+	}
+}
