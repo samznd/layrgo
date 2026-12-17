@@ -54,7 +54,7 @@ func (s *Service) Done(o DoneOptions) (*Report, error) {
 		ref = rep.ID
 		// The checks run on committed files, the new spec included.
 		folder := path.Join(FeaturesDir, ref)
-		if err := (Git{Root: s.root}).commitPaths("layrgo: "+ref+" recorded", folder); err != nil {
+		if err := (Git{Root: s.root}).commitPaths(ref, "layrgo: "+ref+" recorded", folder); err != nil {
 			return nil, invalid("%s is recorded, but couldn't be committed (%v); commit %s, then run \"layrgo done %s\"", ref, err, folder, ref)
 		}
 	}
@@ -75,7 +75,7 @@ func (s *Service) Done(o DoneOptions) (*Report, error) {
 	case rep.Status != Completed:
 		msg = "layrgo: " + target(rep.ID, unit) + " completed"
 	}
-	if err := (Git{Root: s.root}).commitPaths(msg, path.Join(FeaturesDir, rep.ID)); err != nil {
+	if err := (Git{Root: s.root}).commitPaths(rep.ID, msg, path.Join(FeaturesDir, rep.ID)); err != nil {
 		if doneErr == nil {
 			doneErr = invalid("%s is recorded, but its state couldn't be committed (%v); commit %s yourself", rep.ID, err, path.Join(FeaturesDir, rep.ID))
 		}
@@ -256,8 +256,8 @@ func activeID(st *State) string {
 }
 
 // commitPaths commits what changed under paths, and nothing else that's
-// staged. Nothing changed is no error.
-func (g Git) commitPaths(msg string, paths ...string) error {
+// staged, tied to the work id. Nothing changed is no error.
+func (g Git) commitPaths(id, msg string, paths ...string) error {
 	if _, err := g.run(append([]string{"add", "--"}, paths...)...); err != nil {
 		return err
 	}
@@ -265,7 +265,7 @@ func (g Git) commitPaths(msg string, paths ...string) error {
 	if err != nil || strings.TrimSpace(out) == "" {
 		return err
 	}
-	_, err = g.run(append([]string{"commit", "-q", "-m", msg, "--"}, paths...)...)
+	_, err = g.run(append([]string{"commit", "-q", "-m", msg, "-m", WorkTrailer + ": " + id, "--"}, paths...)...)
 	return err
 }
 

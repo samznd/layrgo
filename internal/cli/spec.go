@@ -49,7 +49,8 @@ Exit codes:
 Experimental: the commands and file formats can still change.`,
 	}
 	cmd.AddCommand(specNewCmd(), specStatusCmd(), specApproveCmd(), specStartCmd(),
-		specVerifyCmd(), specCompleteCmd(), specCancelCmd(), specReopenCmd(), specUnlockCmd(), specCheckCmd())
+		specVerifyCmd(), specCompleteCmd(), specCancelCmd(), specReopenCmd(), specUnlockCmd(), specCheckCmd(),
+		specCurrentCmd(), specHookCmd())
 	return cmd
 }
 
@@ -270,10 +271,15 @@ func specCheckCmd() *cobra.Command {
 		Short: "Find state files that are broken or contradict their spec (for CI)",
 		Long: `Find state files that are broken or contradict their spec.
 
-With --base, also check the branch as a pull request: if it changes files
-since it left the base branch, a piece of work completed on the branch must
-have passed its checks on exactly those files. Files under specs/, and those
-matching --allow, don't count. It needs the branch's history (in GitHub
+With --base, also check the branch as a pull request, if it changes files
+since it left the base branch:
+  - a piece of work completed on the branch passed its checks on exactly
+    those files;
+  - each changed file is part of work completed on the branch. A commit is
+    part of the work its "Layrgo-Work: <id>" lines name (the hook from
+    "layrgo spec hook" adds them), or else of the next commit that records
+    or completes work, as "layrgo done" does.
+Files under specs/, and those matching --allow, don't count. It needs the branch's history (in GitHub
 Actions, actions/checkout with fetch-depth: 0).
 
 Examples:

@@ -11,10 +11,15 @@ import (
 // rather than with one feature.
 const BranchProblem = "(branch)"
 
-// CheckBranch is Check, plus the rule a pull request must follow: when the
-// branch changes files since it left base, a change completed on the branch
-// was checked on exactly those files. Files under specs/, and those matching
-// one of allow (globs such as "docs/**" or "*.md"), don't count as changes.
+// CheckBranch is Check, plus the rules a pull request must follow, when the
+// branch changes files since it left base:
+//
+//   - a change completed on the branch was checked on exactly those files;
+//   - each changed file is part of work completed on the branch, once its
+//     commits say which work they're part of (see branchLinks).
+//
+// Files under specs/, and those matching one of allow (globs such as
+// "docs/**" or "*.md"), don't count as changes.
 //
 // It needs the history back to where the branch left base; in a shallow CI
 // checkout, fetch it first.
@@ -46,6 +51,7 @@ func (s *Service) CheckBranch(base string, allow []string) (*CheckResult, error)
 		return nil, err
 	}
 	var stale []string
+	completed := map[string]bool{} // work with a unit completed on the branch
 	for _, id := range ids {
 		if !s.hasState(id) {
 			continue
@@ -59,6 +65,7 @@ func (s *Service) CheckBranch(base string, allow []string) (*CheckResult, error)
 			if u.Status != Completed || before != nil && before.unitStatus(u.ID) == Completed {
 				continue
 			}
+			completed[id] = true
 			name := id
 			if st.Depth == DepthStandard {
 				name = id + "/" + u.ID
@@ -83,7 +90,88 @@ func (s *Service) CheckBranch(base string, allow []string) (*CheckResult, error)
 		}
 		res.Problems = append(res.Problems, Problem{ID: BranchProblem, Problem: msg})
 	}
+
+	links, linked, err := s.branchLinks(g, from)
+	if err != nil {
+		return nil, err
+	}
+	if !linked {
+		return res, nil // no commit says which work it's part of
+	}
+	var outside []string
+	for _, f := range changed {
+		if !slices.ContainsFunc(links[f], func(id string) bool { return completed[id] }) {
+			outside = append(outside, f)
+		}
+	}
+	if len(outside) > 0 {
+		res.Problems = append(res.Problems, Problem{ID: BranchProblem, Problem: fmt.Sprintf(
+			"%s changed in commits that aren't part of any work completed on this branch. Complete the work they're part of with \"layrgo done\", or name it in a commit message line \"%s: <id>\"",
+			listFiles(outside), WorkTrailer)})
+	}
 	return res, nil
+}
+
+// branchLinks says which work each file changed since from is part of.
+// A commit is part of the work its "Layrgo-Work:" lines name, and of the
+// work whose record under specs/features it changes. A commit with neither
+// is part of the work of the next commit that has one: the code comes
+// first, then "layrgo done" records or completes it. linked is false when
+// no commit on the branch says which work it's part of.
+func (s *Service) branchLinks(g Git, from string) (links map[string][]string, linked bool, err error) {
+	out, err := g.run("-c", "core.quotePath=false", "log", "--reverse", "--no-merges", "--format=%x1e%B%x1f", "--name-only", from+"..HEAD")
+	if err != nil {
+		return nil, false, err
+	}
+	links = map[string][]string{}
+	var pending []string
+	for _, rec := range strings.Split(out, "\x1e") {
+		msg, names, ok := strings.Cut(rec, "\x1f")
+		if !ok {
+			continue
+		}
+		var files []string
+		for _, f := range strings.Split(names, "\n") {
+			if f = strings.TrimSpace(f); f != "" {
+				files = append(files, f)
+			}
+		}
+		var work []string
+		for _, ref := range workTrailers(msg) {
+			if id, err := s.resolve(ref); err == nil {
+				work = append(work, id)
+			}
+		}
+		for _, f := range files {
+			if id := recordOf(f); id != "" {
+				work = append(work, id)
+			}
+		}
+		if len(work) == 0 {
+			pending = append(pending, files...)
+			continue
+		}
+		linked = true
+		for _, f := range append(pending, files...) {
+			links[f] = append(links[f], work...)
+		}
+		pending = nil
+	}
+	return links, linked, nil
+}
+
+// recordOf returns the work whose folder under specs/features holds file,
+// or "".
+func recordOf(file string) string {
+	_, rest, ok := strings.Cut("/"+file, "/"+FeaturesDir+"/")
+	if !ok {
+		return ""
+	}
+	id, _, ok := strings.Cut(rest, "/")
+	if !ok {
+		return ""
+	}
+	return id
 }
 
 // checkedOnHead reports whether every check of a completed unit passed, on

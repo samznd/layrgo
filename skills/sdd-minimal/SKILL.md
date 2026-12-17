@@ -82,7 +82,9 @@ say no, record that with `--reject --reason "<why>"`.
 
 Make the change, and a test that fails without it. Keep to what's asked: no
 unrelated clean-up. Then commit it. If the person hasn't already said you may
-commit, ask.
+commit, ask. Something unrelated you fix on the way is work of its own, in a
+commit of its own: the pull-request check wants each changed file to be part
+of completed work.
 
 - **You find a risk on the way:** stop. If the work isn't recorded yet, record
   it with `layrgo spec new ... --risk <risk>`; if it is, run

@@ -102,6 +102,10 @@ layrgo done <id> <unit>
 It runs the unit's checks on the commit, completes the unit if they pass, and
 commits the record. After the last unit it completes the whole work too.
 
+If more than one piece of work is in progress, end each commit message with a
+line naming the work it's part of, `Layrgo-Work: <id>`. With only one, the Git
+hook adds it.
+
 Keep to the unit: no work from later units, no unrelated clean-up. If a check
 fails, fix the cause, commit, and run it again. Checks passing isn't the whole answer:
 make sure a test really covers the unit's part of each criterion.
