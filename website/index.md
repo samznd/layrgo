@@ -2,7 +2,7 @@
 layout: home
 
 hero:
-  name: AI builds it.
+  name: You or AI builds it.
   text: You press go.
   tagline: Layrgo sets up a software project so that the AI assistant building it tells you what it's about to do, and waits for your OK first.
   image:
