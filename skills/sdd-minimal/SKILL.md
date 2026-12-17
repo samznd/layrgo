@@ -78,6 +78,10 @@ layrgo spec approve <id> --by "<their name>"
 Never approve on their behalf. Silence or a question isn't approval. If they
 say no, record that with `--reject --reason "<why>"`.
 
+On GitHub, they can approve the pull request instead, once the recorded spec
+is pushed: `layrgo done` counts an approving review by someone who can write
+to the repository, of the spec as it is.
+
 ## 4. Do the work
 
 Make the change, and a test that fails without it. Keep to what's asked: no

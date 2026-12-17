@@ -18,7 +18,8 @@ import (
 // "good".
 type repo struct {
 	*testing.T
-	root string
+	root    string
+	reviews Reviews // nil: no pull request reviews
 }
 
 func newRepo(t *testing.T) *repo {
@@ -90,6 +91,7 @@ func (r *repo) open() *Service {
 	if err != nil {
 		r.Fatal(err)
 	}
+	s.reviews = r.reviews
 	return s
 }
 

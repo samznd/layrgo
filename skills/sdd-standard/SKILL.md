@@ -87,6 +87,11 @@ Never approve on their behalf. Silence or a question isn't approval. If they say
 no, record that with `--reject --reason "<why>"`, change the spec or plan, and
 ask again.
 
+On GitHub, they can approve the pull request instead, once the spec and plan
+are pushed: `layrgo spec approve <id> --from-review` records an approving
+review by someone who can write to the repository, of the spec and plan as
+they are.
+
 ## 5. Do one unit at a time
 
 Completing a unit needs its checks to have passed on **committed** code. If the
