@@ -308,7 +308,7 @@ func writeChecks(b *strings.Builder, checks []Check) {
 	if len(checks) == 0 {
 		return
 	}
-	b.WriteString("# The commands \"layrgo spec verify\" runs, from this folder.\nchecks:\n")
+	b.WriteString("# The commands \"layrgo done\" runs, from this folder.\nchecks:\n")
 	for _, check := range checks {
 		fmt.Fprintf(b, "  - name: %s\n    run: %s\n", yamlScalar(check.Name), yamlScalar(check.Run))
 	}

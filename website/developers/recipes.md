@@ -73,10 +73,12 @@ follow `AGENTS.md`. Check that it loaded the skills (in Claude Code,
 `/skills`; in Cursor, Settings → Skills). `layrgo spec check --base` in CI
 fails the pull request either way.
 
-**`layrgo spec check --base` fails on a pull request.** The branch changes
-code that no work completed on it was checked on. Record the work with
-`layrgo spec new`, or, if it was completed before the last code change, run
-`layrgo spec verify` and `layrgo spec complete` again and commit. If the files
+**`layrgo spec check --base` fails on a pull request.** The message names the
+files. Code no completed work was checked on: commit it and run
+`layrgo done` (with `--new` and a description, if it's a change of its own).
+Work completed before the last code change: run `layrgo done` again. A file
+that's part of the wrong work, or none: end a commit's message with a line
+`Layrgo-Work: <id>`. If the files
 don't need tracked work (documentation, say), add `--allow` globs in
 `layrgo.yml`. "Can't find where the branch left" means the checkout has no
 history: use `fetch-depth: 0`.

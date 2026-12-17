@@ -26,7 +26,7 @@ upgrade is one change you can review, and undo with
 ## What changes
 
 - **`layrgo.yaml`** says `workflow: tracked`, and lists the checks
-  `layrgo spec verify` runs: `make check-generated`, `make lint` and
+  `layrgo done` runs: `make check-generated`, `make lint` and
   `make test` (the browser tests need the app running, so they aren't one).
   `--check "name=command"`, repeated, sets others. You can edit them later.
 - **Each feature** gets a `state.yaml`. The `status` and `approved` lines leave
@@ -63,7 +63,7 @@ approver is `unrecorded (upgraded)`. Completed features have no check results
 from before; `layrgo spec check` accepts that for upgraded features only.
 
 Features marked `verified` were waiting for a person to accept the results. Now
-checks decide: run `layrgo spec verify` and `layrgo spec complete`.
+checks decide: run `layrgo done <id>`.
 
 ## What it leaves alone
 

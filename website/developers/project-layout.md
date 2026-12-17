@@ -39,7 +39,7 @@ shop/
 ├── .github/workflows/
 │   ├── ci.yml                     check-generated, lint, test
 │   └── layrgo.yml                 layrgo spec check, on every pull request
-├── layrgo.yaml                    the setup, and the checks `layrgo spec verify` runs
+├── layrgo.yaml                    the setup, and the checks `layrgo done` runs   
 ├── specs/                         constitution.md, architecture/, and features/ for each piece of work
 ├── .agents/skills/                sdd-minimal, sdd-standard, layrgo-backend (and layrgo-frontend)
 ├── AGENTS.md                      for every agent; CLAUDE.md, GEMINI.md and

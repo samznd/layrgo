@@ -50,7 +50,7 @@ project's name):
 
 ```bash
 cd shop
-git init && git add -A && git commit -m "Project made by layrgo init"
+git init && layrgo spec hook && git add -A && git commit -m "Project made by layrgo init"
 ```
 
 ## 3. Open the project in your assistant

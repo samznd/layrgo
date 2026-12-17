@@ -20,7 +20,7 @@ sdd:
   mode: standard                 # standard | guided
   workflow: tracked              # "layrgo spec" keeps each feature's state
 agents: [codex, claude, cursor]  # codex | claude | cursor
-# The commands "layrgo spec verify" runs, from this folder.
+# The commands "layrgo done" runs, from this folder.
 checks:
   - name: generated
     run: make check-generated
@@ -46,7 +46,8 @@ checks:
 | `sdd.mode` | `standard`, `guided` | `guided`: plain-language approvals, and every piece of work waits for one |
 | `sdd.workflow` | `tracked` | `layrgo spec` keeps each piece of work's state |
 | `agents` | any of `codex`, `claude`, `cursor` | The assistants the project was set up for |
-| `checks` | a list of `name` and `run` | The commands `layrgo spec verify` runs, from the project root |
+| `checks` | a list of `name` and `run` | The commands `layrgo done` (and `layrgo spec verify`) runs, from the project root |
+| `untracked` | `checkout` (default), `ignore` | With untracked files around, the checks run in a clean temporary checkout of the commit, so only committed code counts. `ignore` runs them in place, for projects where a fresh checkout is too slow or needs set-up such as `node_modules` |
 
 A project made by v1.9.0 or earlier with another layout, framework, database or
 ORM is refused by these commands, which point to v1.9.0.
@@ -56,8 +57,8 @@ accepts; they're written by `init` and don't need to be kept.
 
 ## Who reads it
 
-- **`layrgo spec`** runs the `checks`, and reads `sdd.mode` to decide whether
-  every piece of work needs an approval.
+- **`layrgo done`** and **`layrgo spec`** run the `checks`, and read
+  `sdd.mode` to decide whether every piece of work needs an approval.
 - **`layrgo update agents`** checks `sdd.enabled` and `sdd.mode` to decide
   whether `AGENTS.md` gets the workflow section and the guided-mode note.
 - **The skills** read `sdd.mode` to decide how to talk to you. Which stack
