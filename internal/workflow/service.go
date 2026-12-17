@@ -409,6 +409,29 @@ func (s *Service) Verify(ref, unit string, revision int, output io.Writer) (*Rep
 		}
 	}
 
+	// Where the checks run: here, unless untracked files could take part.
+	// Then a clean checkout of the commit, so only committed code counts.
+	dir, inCheckout := s.root, false
+	head, clean, err := s.snapshot()
+	if err != nil {
+		return nil, err
+	}
+	if clean && s.cfg.Untracked != project.UntrackedIgnore {
+		untracked, err := s.repo.Untracked()
+		if err != nil {
+			return nil, err
+		}
+		if len(untracked) > 0 {
+			d, remove, err := (Git{Root: s.root}).checkout(head)
+			if err != nil {
+				return nil, invalid("can't make a clean checkout to run the checks in (%v); commit or remove the untracked files (%s), or set \"untracked: ignore\" in %s", err, list(untracked), project.ConfigFile)
+			}
+			defer remove()
+			dir, inCheckout = d, true
+			fmt.Fprintf(output, "Running the checks in a clean checkout of %s, because of untracked files (%s)\n", head[:min(7, len(head))], list(untracked))
+		}
+	}
+
 	allPassed := true
 	for _, name := range checks {
 		check, _ := s.cfg.Check(name)
@@ -416,18 +439,32 @@ func (s *Service) Verify(ref, unit string, revision int, output io.Writer) (*Rep
 		if err != nil {
 			return nil, err
 		}
+		untrackedBefore, err := s.repo.Untracked()
+		if err != nil {
+			return nil, err
+		}
 		fmt.Fprintf(output, "→ %s: %s\n", name, check.Run)
-		result := s.run(s.root, check.Run, output)
+		result := s.run(dir, check.Run, output)
 		headAfter, cleanAfter, err := s.snapshot()
 		if err != nil {
 			return nil, err
 		}
+		untrackedAfter, err := s.repo.Untracked()
+		if err != nil {
+			return nil, err
+		}
+		// New files from the check, read by the check, aren't committed code.
+		cleanAfter = cleanAfter && slices.Equal(untrackedBefore, untrackedAfter)
 		allPassed = allPassed && result == Passed
+		// A check that changes files or commits didn't test one fixed version.
+		// In a checkout, what happens here doesn't reach it.
+		ok := cleanBefore && cleanAfter && head == headAfter
+		if inCheckout {
+			ok = head == headAfter
+		}
 		st.Evidence = append(st.Evidence, Evidence{
 			Unit: unit, Check: name, Command: check.Run, Result: result, Commit: head,
-			// A check that changes files or commits didn't test one fixed version.
-			Clean:    cleanBefore && cleanAfter && head == headAfter,
-			SpecHash: sp.hash, At: s.now(),
+			Clean: ok, SpecHash: sp.hash, At: s.now(),
 		})
 	}
 	if err := s.save(st); err != nil {

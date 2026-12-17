@@ -224,3 +224,29 @@ func TestAdoptedConfig(t *testing.T) {
 		}
 	}
 }
+
+func TestConfigUntracked(t *testing.T) {
+	root := t.TempDir()
+	for _, v := range []string{"", UntrackedCheckout, UntrackedIgnore} {
+		c := adoptedConfig()
+		c.Untracked = v
+		if err := os.WriteFile(filepath.Join(root, ConfigFile), []byte(c.Marshal()), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		got, _, err := LoadConfig(root)
+		if err != nil || got.Untracked != v {
+			t.Errorf("%q: got %q, %v", v, got.Untracked, err)
+		}
+		if strings.Contains(c.Marshal(), "untracked:") != (v != "") {
+			t.Errorf("%q:\n%s", v, c.Marshal())
+		}
+	}
+	c := adoptedConfig()
+	c.Untracked = "sometimes"
+	if err := os.WriteFile(filepath.Join(root, ConfigFile), []byte(c.Marshal()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := LoadConfig(root); err == nil || !strings.Contains(err.Error(), `"sometimes"`) {
+		t.Errorf("err = %v", err)
+	}
+}
