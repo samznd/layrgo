@@ -30,7 +30,8 @@ already tied to the spec, plan and commit; the README just doesn't say so.
 2. **One workflow.** `layrgo init` sets up the workflow `layrgo spec` keeps
    (`sdd-minimal`, `sdd-standard`, `state.yaml`), the one `adopt` already
    uses. The old five `sdd*` skills are no longer installed by any command.
-   `layrgo update workflow` stays for projects made by v1.7 to v1.9.
+   `layrgo update workflow` and `layrgo update agents` stay for modular-monolith
+   projects made by v1.8 and v1.9, and refuse layered ones, pointing to v1.9.0.
 3. **A CI check that the workflow was followed.** A pull request whose code
    changes don't belong to a completed change fails. `adopt` and `init` add it
    to the project's CI.
@@ -67,6 +68,9 @@ Agreed in discussion on 2026-12-17:
    `database/sql`; React + Vite optional.
 2. **Dropped:** the layered layout and MySQL, with the other frameworks and the
    ORMs. Git history keeps them, and a stack can come back if someone asks.
+
+3a. **Old layered projects** (decided 2026-12-17): the update commands refuse
+    them rather than keep the layered templates alive.
 
 Still open:
 
