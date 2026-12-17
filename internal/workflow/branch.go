@@ -77,9 +77,9 @@ func (s *Service) CheckBranch(base string, allow []string) (*CheckResult, error)
 	if len(res.Covered) == 0 {
 		msg := fmt.Sprintf("this branch changes %s, and no work completed on it was checked on those changes", listFiles(changed))
 		if len(stale) > 0 {
-			msg += fmt.Sprintf(". %s was completed, but the code changed after its checks ran; run \"layrgo spec verify\" and \"layrgo spec complete\" again", strings.Join(stale, ", "))
+			msg += fmt.Sprintf(". %s was completed, but the code changed after its checks ran; commit, and run \"layrgo done\" again", strings.Join(stale, ", "))
 		} else {
-			msg += `. Record the work with "layrgo spec new", and complete it with "layrgo spec complete" once its checks pass`
+			msg += `. Once the code is committed, record and complete it with "layrgo done --new"; work with a risk is recorded with "layrgo spec new" first`
 		}
 		res.Problems = append(res.Problems, Problem{ID: BranchProblem, Problem: msg})
 	}

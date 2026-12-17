@@ -25,7 +25,7 @@ of framework, database, and ORM.`,
 		return nil
 	})
 
-	root.AddCommand(cli.InitCmd, cli.UpdateCmd, cli.AdoptCmd(), cli.SpecCmd(), cli.VersionCmd)
+	root.AddCommand(cli.InitCmd, cli.UpdateCmd, cli.AdoptCmd(), cli.SpecCmd(), cli.DoneCmd(), cli.VersionCmd)
 
 	if err := root.Execute(); err != nil {
 		if code, ok := cli.ExitCode(err); ok {
