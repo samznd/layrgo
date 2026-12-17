@@ -35,7 +35,7 @@ func printSuccess(cfg scaffold.Config) {
 	fmt.Println()
 	if cfg.SDD != nil {
 		fmt.Println("Spec-driven development is on (layrgo.yaml). It needs a Git repository:")
-		fmt.Printf("  cd %s && git init && git add -A && git commit -m \"Project made by layrgo init\"\n", cfg.ProjectName)
+		fmt.Printf("  cd %s && git init && layrgo spec hook && git add -A && git commit -m \"Project made by layrgo init\"\n", cfg.ProjectName)
 		fmt.Println()
 		fmt.Println("Then ask your coding agent for a change. It records the work with `layrgo spec`,")
 		fmt.Println("waits for your approval of the plan before it builds anything larger than a")

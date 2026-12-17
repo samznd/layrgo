@@ -64,6 +64,8 @@ type Options struct {
 type Result struct {
 	Files  []File `json:"files"`
 	DryRun bool   `json:"dry_run,omitempty"`
+	// Hook is what happened to the commit-msg hook, when it was set up.
+	Hook *File `json:"hook,omitempty"`
 }
 
 // File is the outcome for one path.

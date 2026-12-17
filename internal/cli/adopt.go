@@ -7,6 +7,7 @@ import (
 
 	"github.com/samznd/layrgo/internal/adopt"
 	"github.com/samznd/layrgo/internal/project"
+	"github.com/samznd/layrgo/internal/workflow"
 	"github.com/spf13/cobra"
 )
 
@@ -17,6 +18,7 @@ func AdoptCmd() *cobra.Command {
 		checks []string
 		agents []string
 		asJSON bool
+		noHook bool
 	)
 	cmd := &cobra.Command{
 		Use:   "adopt",
@@ -27,6 +29,10 @@ coding agents record, verify and complete their changes with "layrgo spec".
 It only adds files: layrgo.yaml, specs/constitution.md, and the sdd-minimal and
 sdd-standard skills. An existing AGENTS.md or CLAUDE.md gains a marked section at the end.
 Nothing that exists is overwritten, and running it again changes nothing.
+
+It also adds a Git hook that ends each commit message with the work it's part
+of ("Layrgo-Work: <id>"), when one piece of work is in progress. The hook isn't
+committed; each clone adds it with "layrgo spec hook". Skip it with --no-hook.
 
 Experimental: the commands and file formats can still change.
 
@@ -52,6 +58,13 @@ Examples:
 			if err != nil {
 				return reportError(out, asJSON, err, nil)
 			}
+			if !noHook && !opts.DryRun {
+				path, status, err := workflow.InstallHook(opts.Root)
+				if err != nil {
+					return reportError(out, asJSON, err, res)
+				}
+				res.Hook = &adopt.File{Path: hookName(opts.Root, path), Status: status}
+			}
 			if asJSON {
 				return writeJSON(out, res)
 			}
@@ -64,6 +77,7 @@ Examples:
 	f.StringVar(&opts.Name, "name", "", "the project's name (default: the folder's name)")
 	f.StringSliceVar(&agents, "agents", project.Agents, "coding agents to set up: codex, claude, cursor")
 	f.BoolVar(&opts.DryRun, "dry-run", false, "print what would change; write nothing")
+	f.BoolVar(&noHook, "no-hook", false, "don't add the Git hook that ties commits to work")
 	f.BoolVar(&asJSON, "json", false, "print the result as JSON")
 	return cmd
 }
@@ -85,6 +99,14 @@ func printAdoptResult(out io.Writer, res *adopt.Result) {
 		}
 		if f.Diff != "" {
 			fmt.Fprintf(out, "\n%s\n", f.Diff)
+		}
+	}
+	if h := res.Hook; h != nil {
+		switch h.Status {
+		case workflow.HookKept:
+			fmt.Fprintf(out, "• %s: kept yours; add a \"%s: <id>\" line to commit messages yourself\n", h.Path, workflow.WorkTrailer)
+		default:
+			fmt.Fprintf(out, "✓ %s: %s\n", h.Path, h.Status)
 		}
 	}
 	if !res.DryRun && res.Changed() {
