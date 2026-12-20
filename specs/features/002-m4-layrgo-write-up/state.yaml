@@ -1,0 +1,21 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 002-m4-layrgo-write-up
+revision: 1
+depth: minimal
+status: ready
+risks: []
+units:
+  - id: U1
+    title: Write up the M4 feature in Layrgo
+    status: ready
+    depends_on: []
+    criteria: [AC-1]
+    checks: [fmt, test, vet]
+approvals: []
+evidence: []
+history:
+  - at: 2026-12-20T07:42:56Z
+    by: samzd
+    to: ready
+    reason: created
