@@ -516,3 +516,31 @@ func TestCheckOutputIsNotSaved(t *testing.T) {
 		t.Errorf("output %q\nstate %s", out.String(), r.read(stateOfID))
 	}
 }
+
+func TestApprovingTwiceRecordsOnce(t *testing.T) {
+	r := newRepo(t)
+	must := ok(t)
+	r.create("payments")
+	must(r.open().Approve(id, ApproveOptions{By: "Ana"}))
+	rep := must(r.open().Approve(id, ApproveOptions{By: "Ana"}))
+	if !strings.Contains(rep.Note, "already approved by Ana") {
+		t.Errorf("note = %q, want it to say it's already approved", rep.Note)
+	}
+	if n := strings.Count(r.read(stateOfID), "decision: approved"); n != 1 {
+		t.Errorf("%d approvals recorded, want 1", n)
+	}
+
+	// Someone else's approval is theirs to record.
+	rep = must(r.open().Approve(id, ApproveOptions{By: "Bo"}))
+	if rep.Note != "" {
+		t.Errorf("note = %q, want none", rep.Note)
+	}
+	// So is one after the spec changed.
+	r.replace(specOfID, "it is good", "it is free")
+	if rep = must(r.open().Approve(id, ApproveOptions{By: "Bo"})); rep.Note != "" {
+		t.Errorf("note = %q, want none after the spec changed", rep.Note)
+	}
+	if n := strings.Count(r.read(stateOfID), "decision: approved"); n != 3 {
+		t.Errorf("%d approvals recorded, want 3", n)
+	}
+}

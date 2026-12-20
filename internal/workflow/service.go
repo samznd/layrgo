@@ -250,6 +250,16 @@ func (s *Service) Approve(ref string, o ApproveOptions) (*Report, error) {
 			}
 		}
 	}
+	// The same person approving the same spec, plan and risks again, while
+	// that approval still stands, changes nothing.
+	if prev := st.standingApproval(sp, gate, o.By); !o.Reject && prev != nil {
+		rep, err := s.report(st, sp)
+		if err != nil {
+			return nil, err
+		}
+		rep.Note = fmt.Sprintf("already approved by %s at %s; nothing new was recorded", prev.By, prev.At.Format(time.RFC3339))
+		return rep, nil
+	}
 	st.Approvals = append(st.Approvals, Approval{
 		Gate: gate, Decision: decision, By: o.By, At: s.now(), Reason: o.Reason, Review: o.Review,
 		Risks: append([]string{}, st.Risks...), SpecHash: sp.hash, PlanHash: sp.plan.hash,

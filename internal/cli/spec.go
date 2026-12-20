@@ -390,6 +390,9 @@ func printSpecResult(out io.Writer, res any) {
 }
 
 func printReport(out io.Writer, r *workflow.Report) {
+	if r.Note != "" {
+		fmt.Fprintf(out, "✓ %s: %s\n", r.ID, r.Note)
+	}
 	fmt.Fprintf(out, "%s: %s\n", r.ID, r.Title)
 	fmt.Fprintf(out, "  Status:  %s (revision %d)\n", r.Status, r.Revision)
 	fmt.Fprintf(out, "  Spec:    %s\n", r.Spec)

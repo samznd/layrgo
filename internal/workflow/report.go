@@ -28,6 +28,9 @@ type Report struct {
 	Eligible []string      `json:"eligible_units"`  // units that can be started now
 	Checks   []CheckReport `json:"checks"`          // what the whole feature needs
 	Next     Next          `json:"next"`
+	// Note says why a command changed nothing, such as an approval that was
+	// already recorded.
+	Note string `json:"note,omitempty"`
 }
 
 // UnitReport is where one unit of a Standard feature stands.
