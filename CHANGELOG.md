@@ -5,6 +5,8 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+## v2.2.0 — 2026-12-20
+
 ### Changed
 - **`layrgo done` makes one commit per completed piece of work.** The checks
   run on the code's own commit, and the record is committed once, when the
