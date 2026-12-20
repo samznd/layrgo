@@ -256,6 +256,9 @@ type CheckResult struct {
 	Base    string   `json:"base,omitempty"`
 	Changed []string `json:"changed,omitempty"`
 	Covered []string `json:"covered,omitempty"`
+	// Uncommitted lists files with changes that aren't committed, which the
+	// branch check doesn't look at.
+	Uncommitted []string `json:"uncommitted,omitempty"`
 }
 
 // Check looks for files that can't be used or contradict each other, such as
