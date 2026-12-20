@@ -10,10 +10,6 @@
 [![CI](https://github.com/samznd/layrgo/actions/workflows/ci.yml/badge.svg)](https://github.com/samznd/layrgo/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-samznd.github.io%2Flayrgo-0284C7)](https://samznd.github.io/layrgo/)
 
-<p align="center">
-  <img src="docs/assets/layrgo-banner.png" width="600" alt="Layrgo. You or AI builds it. You press go. For you and your coding agent: commit the code, run one command. It checks the committed code, records the work, and won't call it done until the tests pass. A terminal shows layrgo done refusing a commit whose test fails, then completing the work after the fix is committed, and layrgo spec check --base origin/main confirming in CI that the changed file was checked. New: layrgo done, one command from committed code to completed.">
-</p>
-
 **You or AI builds it. You press go.**
 
 Layrgo keeps a record of each change in your repository, whether you write
@@ -116,7 +112,9 @@ layrgo adopt --check "test=go test ./..."   # use your own test command
 ```
 
 It adds the skills, a section in `AGENTS.md`, `layrgo.yaml` with your checks,
-the CI workflow and a Git hook, and overwrites nothing. See
+the CI workflow and a Git hook, and overwrites nothing. Then it runs each
+check once and says which pass, so a broken one shows before any work
+depends on it (`--no-try` skips this). See
 [small changes](https://samznd.github.io/layrgo/developers/small-changes) and
 [larger work](https://samznd.github.io/layrgo/developers/larger-work).
 
