@@ -63,7 +63,14 @@ type Config struct {
 	// Allow lists globs of files a branch may change without tracked work;
 	// "layrgo spec check --base" leaves them out.
 	Allow []string `yaml:"allow"`
+	// Approval says what counts as a person's approval: one given at a
+	// terminal or in a pull request review (the default), or only a review
+	// (ApprovalReview), which "layrgo spec check --base" enforces.
+	Approval string `yaml:"approval"`
 }
+
+// ApprovalReview makes an approving pull request review the only approval.
+const ApprovalReview = "review"
 
 // The values of Config.Untracked.
 const (
@@ -284,6 +291,7 @@ func (c Config) Marshal() string {
 	writeChecks(&b, c.Checks)
 	writeUntracked(&b, c.Untracked)
 	writeAllow(&b, c.Allow)
+	writeApproval(&b, c.Approval)
 	return b.String()
 }
 
@@ -298,6 +306,7 @@ func (c Config) marshalAdopted() string {
 	writeChecks(&b, c.Checks)
 	writeUntracked(&b, c.Untracked)
 	writeAllow(&b, c.Allow)
+	writeApproval(&b, c.Approval)
 	return b.String()
 }
 
@@ -309,6 +318,14 @@ func writeAllow(b *strings.Builder, globs []string) {
 	for _, g := range globs {
 		fmt.Fprintf(b, "  - %s\n", yamlScalar(g))
 	}
+}
+
+func writeApproval(b *strings.Builder, v string) {
+	if v == "" {
+		return
+	}
+	b.WriteString("# Approvals count only from pull request reviews (review).\n")
+	fmt.Fprintf(b, "approval: %s\n", v)
 }
 
 func writeUntracked(b *strings.Builder, v string) {
@@ -354,6 +371,7 @@ func ParseConfig(b []byte) (Config, error) {
 	lower(&c.SDD.Mode)
 	lower(&c.SDD.Workflow)
 	lower(&c.Untracked)
+	lower(&c.Approval)
 	if c.Backend.ORM == "" && !c.Adopted {
 		c.Backend.ORM = "none"
 	}
@@ -392,6 +410,9 @@ func LoadConfig(root string) (c Config, ok bool, err error) {
 	}
 	if err == nil && c.Untracked != "" && c.Untracked != UntrackedCheckout && c.Untracked != UntrackedIgnore {
 		err = fmt.Errorf("unsupported untracked %q (allowed: %s, %s)", c.Untracked, UntrackedCheckout, UntrackedIgnore)
+	}
+	if err == nil && c.Approval != "" && c.Approval != ApprovalReview {
+		err = fmt.Errorf("unsupported approval %q (allowed: %s, or leave it out)", c.Approval, ApprovalReview)
 	}
 	if err == nil {
 		err = validateAllow(c.Allow)

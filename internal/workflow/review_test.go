@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/samznd/layrgo/v2/internal/project"
 )
 
 // riskyReady records risky work and commits its code, waiting for approval.
@@ -73,7 +75,7 @@ func TestDoneCountsPullRequestReviews(t *testing.T) {
 			}
 			_, err := r.open().Done(DoneOptions{})
 			wantErr(t, err, KindRefused, tt.reason)
-			if !strings.Contains(err.Error(), "Approve its pull request") {
+			if !strings.Contains(err.Error(), "approves its pull request") {
 				t.Errorf("err = %v", err)
 			}
 		})
@@ -126,4 +128,69 @@ esac
 	if !slices.Equal(got, want) {
 		t.Errorf("got %+v", got)
 	}
+}
+
+func TestApprovalReviewOnly(t *testing.T) {
+	reviewOnly := func(r *repo) {
+		r.Helper()
+		cfg, _, err := project.LoadConfig(r.root)
+		if err != nil {
+			r.Fatal(err)
+		}
+		cfg.Approval = project.ApprovalReview
+		r.write("layrgo.yaml", cfg.Marshal())
+		r.commitMsg("Approvals only from reviews")
+	}
+	approvalProblem := func(res *CheckResult) string {
+		for _, p := range res.Problems {
+			if p.ID == id {
+				return p.Problem
+			}
+		}
+		return ""
+	}
+
+	t.Run("an approval given any other way is refused", func(t *testing.T) {
+		r := newRepo(t)
+		reviewOnly(r)
+		riskyReady(r)
+		_, err := r.open().Approve(id, ApproveOptions{By: "Ana"})
+		wantErr(t, err, KindRefused, "only from pull request reviews")
+		// A rejection still stops the work.
+		ok(t)(r.open().Approve(id, ApproveOptions{By: "Ana", Reject: true, Reason: "not now"}))
+	})
+
+	t.Run("a review approves it, and the branch check passes", func(t *testing.T) {
+		r := newRepo(t)
+		reviewOnly(r)
+		branchFromMain(r)
+		at := riskyReady(r)
+		r.reviews = reviewed(Review{PR: 7, URL: "https://github.com/o/r/pull/7", By: "ana", Commit: at, CanWrite: true})
+		if rep := ok(t)(r.open().Done(DoneOptions{})); rep.Status != Completed {
+			t.Fatalf("status %q", rep.Status)
+		}
+		res, err := r.open().CheckBranch("main", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p := approvalProblem(res); p != "" {
+			t.Errorf("problem %q", p)
+		}
+	})
+
+	t.Run("the branch check refuses work approved without a review", func(t *testing.T) {
+		r := newRepo(t)
+		branchFromMain(r)
+		riskyReady(r)
+		ok(t)(r.open().Approve(id, ApproveOptions{By: "Ana"}))
+		ok(t)(r.open().Done(DoneOptions{}))
+		reviewOnly(r) // turned on afterwards, as a team would
+		res, err := r.open().CheckBranch("main", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p := approvalProblem(res); !strings.Contains(p, "without a pull request review") {
+			t.Errorf("problem %q; all: %+v", p, res.Problems)
+		}
+	})
 }

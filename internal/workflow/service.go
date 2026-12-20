@@ -230,6 +230,9 @@ func (s *Service) Approve(ref string, o ApproveOptions) (*Report, error) {
 	if o.Reject && o.Reason == "" {
 		return nil, invalid("say why it's rejected (--reason)")
 	}
+	if s.ReviewOnly() && !o.Reject && o.Review == "" {
+		return nil, refuse("%s: approvals here count only from pull request reviews (approval: review in %s); approve the branch's pull request, then run \"layrgo done\"", ref, project.ConfigFile)
+	}
 	st, sp, err := s.open(ref, o.Revision)
 	if err != nil {
 		return nil, err

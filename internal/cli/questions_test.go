@@ -111,13 +111,14 @@ func TestDoneAsksWhichUnit(t *testing.T) {
 		t.Fatal(err)
 	}
 	commit()
+	terminal(t, true)
+	scripted(t, true) // approve it
 	want(0, "spec", "approve", "1", "--by", "Ana")
 	if err := os.WriteFile("code.txt", []byte("good\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	commit()
 
-	terminal(t, true)
 	asked := scripted(t, "U2 Second")
 	out := want(0, "done")
 	if !strings.Contains(strings.Join(*asked, "\n"), "Which unit of 001-big") {
@@ -145,4 +146,49 @@ func TestSpecNewAsksAtATerminal(t *testing.T) {
 	if !strings.Contains(string(spec), "The newest note is first") {
 		t.Errorf("spec.md:\n%s", spec)
 	}
+}
+
+func TestApprovingNeedsAPerson(t *testing.T) {
+	risky := func(t *testing.T) (func(code int, args ...string) string, func()) {
+		want, commit := specRepo(t)
+		want(0, "adopt", "--check", "test=grep good code.txt")
+		want(0, "spec", "new", "add-login", "--risk", "logins", "--problem", "p", "--fix", "f", "--ac", "a")
+		commit()
+		if err := os.WriteFile("code.txt", []byte("good\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		commit()
+		return want, commit
+	}
+
+	t.Run("not at a terminal, as a coding agent runs it", func(t *testing.T) {
+		want, _ := risky(t)
+		terminal(t, false)
+		if out := want(3, "spec", "approve", "1", "--by", "Ana"); !strings.Contains(out, "at a terminal") {
+			t.Errorf("out:\n%s", out)
+		}
+		if out := want(3, "done"); !strings.Contains(out, "needs a person's approval") {
+			t.Errorf("out:\n%s", out)
+		}
+	})
+
+	t.Run("saying no records nothing", func(t *testing.T) {
+		want, _ := risky(t)
+		terminal(t, true)
+		scripted(t, false)
+		want(3, "spec", "approve", "1")
+		if out := want(0, "spec", "status", "1"); !strings.Contains(out, "approve") {
+			t.Errorf("status:\n%s", out)
+		}
+	})
+
+	t.Run("layrgo done asks, and goes on when approved", func(t *testing.T) {
+		want, _ := risky(t)
+		terminal(t, true)
+		asked := scripted(t, true)
+		out := want(0, "done")
+		if !strings.Contains(strings.Join(*asked, "\n"), "Approve it as") || !strings.Contains(out, "completed") {
+			t.Errorf("asked %v; out:\n%s", *asked, out)
+		}
+	})
 }

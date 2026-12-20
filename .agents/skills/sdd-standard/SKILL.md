@@ -76,21 +76,22 @@ wrong with the file.
 ## 4. Stop for approval
 
 Show the person the criteria, the design, the units in order, and the risks.
-Ask them to approve, and **stop**. Only after they clearly say yes, record it
-with the name they go by:
+Ask them to approve, and **stop**. Approving is theirs to do, at their own
+terminal:
 
 ```bash
-layrgo spec approve <id> --by "<their name>"
+layrgo spec approve <id>
 ```
 
-Never approve on their behalf. Silence or a question isn't approval. If they say
-no, record that with `--reject --reason "<why>"`, change the spec or plan, and
-ask again.
+It shows them the work and asks them to confirm. You can't run it for them:
+without a terminal it refuses. When they say it's approved, check with
+`layrgo spec status <id>`. If they say no, change the spec or plan, and ask
+again.
 
 On GitHub, they can approve the pull request instead, once the spec and plan
 are pushed: `layrgo spec approve <id> --from-review` records an approving
 review by someone who can write to the repository, of the spec and plan as
-they are.
+they are. With `approval: review` in `layrgo.yaml`, that's the only way.
 
 ## 5. Do one unit at a time
 

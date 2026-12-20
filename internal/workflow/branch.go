@@ -101,6 +101,12 @@ func (s *Service) CheckBranch(base string, allow []string) (*CheckResult, error)
 				stale = append(stale, name)
 			}
 		}
+		if s.ReviewOnly() && completed[id] && (len(st.Risks) > 0 || st.Depth == DepthStandard) {
+			if n := len(st.Approvals); n == 0 || st.Approvals[n-1].Review == "" {
+				res.Problems = append(res.Problems, Problem{ID: id, Problem: fmt.Sprintf(
+					"%s was approved without a pull request review, and approvals here count only from reviews (approval: review in %s). Approve the pull request, run \"layrgo done %s\" so it records the review, and push", id, project.ConfigFile, id)})
+			}
+		}
 	}
 	if len(res.Covered) == 0 {
 		msg := fmt.Sprintf("this branch changes %s, and no work completed on it was checked on those changes", listFiles(changed))

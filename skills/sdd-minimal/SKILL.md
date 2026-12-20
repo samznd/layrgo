@@ -68,19 +68,22 @@ layrgo spec new fix-note-order \
 ```
 
 Then **stop.** Show the person the problem, the fix, the criteria and the
-risks, and ask for their approval. Only after they clearly say yes, record it
-with the name they go by:
+risks, and ask them to approve it. Approving is theirs to do, at their own
+terminal:
 
 ```bash
-layrgo spec approve <id> --by "<their name>"
+layrgo spec approve <id>
 ```
 
-Never approve on their behalf. Silence or a question isn't approval. If they
-say no, record that with `--reject --reason "<why>"`.
+It shows them the work and asks them to confirm; `layrgo done` asks them the
+same question once the code is committed. You can't run it for them: without
+a terminal it refuses. When they say it's approved, check with
+`layrgo spec status <id>`. If they say no, change the spec and ask again.
 
 On GitHub, they can approve the pull request instead, once the recorded spec
 is pushed: `layrgo done` counts an approving review by someone who can write
-to the repository, of the spec as it is.
+to the repository, of the spec as it is. With `approval: review` in
+`layrgo.yaml`, that's the only way.
 
 ## 4. Do the work
 

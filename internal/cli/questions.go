@@ -1,6 +1,8 @@
 package cli
 
 import (
+	"fmt"
+	"io"
 	"os"
 	"slices"
 	"strings"
@@ -82,7 +84,30 @@ func askNewWork(n *workflow.NewOptions, done bool) error {
 
 // askDone fills in what "layrgo done" needs and wasn't given: new work when
 // none is in progress, which work when there are several, and which unit.
-func askDone(s *workflow.Service, o *workflow.DoneOptions) error {
+// atTerminalOnly is why approving needs a person at a terminal.
+const atTerminalOnly = `approving is a person's decision, so it's done at a terminal: run "layrgo spec approve <id>" or "layrgo done" yourself and answer its question, or approve the branch's pull request`
+
+// confirmApproval shows rep's work and asks the person at the terminal
+// whether to approve it as by, or reject it.
+func confirmApproval(w io.Writer, rep *workflow.Report, by string, reject bool) (bool, error) {
+	fmt.Fprintf(w, "%s: %s\n", rep.ID, rep.Title)
+	if len(rep.Risks) > 0 {
+		fmt.Fprintf(w, "  Risks:   %s\n", strings.Join(rep.Risks, ", "))
+	}
+	fmt.Fprintf(w, "  Spec:    %s\n", rep.Spec)
+	if rep.Plan != "" {
+		fmt.Fprintf(w, "  Plan:    %s\n", rep.Plan)
+	}
+	verb := "Approve"
+	if reject {
+		verb = "Reject"
+	}
+	yes := false
+	err := ask(&survey.Confirm{Message: fmt.Sprintf("%s it as %s?", verb, by)}, &yes)
+	return yes, err
+}
+
+func askDone(w io.Writer, s *workflow.Service, o *workflow.DoneOptions) error {
 	if dirty, err := s.Uncommitted(); err != nil || len(dirty) > 0 {
 		return err // done says what to do about it
 	}
@@ -119,12 +144,23 @@ func askDone(s *workflow.Service, o *workflow.DoneOptions) error {
 			}
 		}
 	}
-	if o.Unit != "" {
-		return nil
-	}
 	rep, err := s.Status(o.Ref)
 	if err != nil {
 		return nil // done reports it
+	}
+	// The person is here: waiting for their approval is asking for it.
+	if rep.Next.Action == "approve" && !s.ReviewOnly() {
+		by := s.User()
+		yes, err := confirmApproval(w, rep, by, false)
+		if err != nil || !yes {
+			return err // done says what's missing
+		}
+		if rep, err = s.Approve(rep.ID, workflow.ApproveOptions{By: by, Revision: rep.Revision}); err != nil {
+			return err
+		}
+	}
+	if o.Unit != "" {
+		return nil
 	}
 	for _, u := range rep.Units {
 		if u.Status == workflow.Active {

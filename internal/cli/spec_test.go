@@ -135,6 +135,8 @@ func TestStandardSpecCommands(t *testing.T) {
 	if err := os.WriteFile("code.txt", []byte("good\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	terminal(t, true)
+	scripted(t, true) // approve it
 	want(0, "spec", "approve", "1", "--by", "Ana")
 	commit()
 	want(3, "spec", "start", "1", "U2")

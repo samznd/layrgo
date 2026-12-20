@@ -53,9 +53,11 @@ layrgo done --new fix-note-order \
 ```
 
 That records the change, runs the checks in `layrgo.yaml` on the commit,
-completes it, and commits its record (`layrgo: 001-fix-note-order completed`).
-If a check fails, it shows the output and completes nothing: fix it, commit,
-and run `layrgo done` again, without the description this time.
+completes it, and commits its record in one commit
+(`layrgo: 001-fix-note-order completed`). If a check fails, it shows the
+output, completes nothing and commits nothing: the record waits, uncommitted,
+in `specs/features/`. Fix the code, commit, and run `layrgo done` again,
+without the description this time.
 
 At a terminal, plain `layrgo done` asks for what it needs: a short name, what
 was wrong, what changed, and how someone will check it works. With `--json`,
@@ -86,21 +88,32 @@ The agent decides which risks apply, so check that when it tells you what it
 recorded. An approval covers the spec as it is then; changing the spec or
 finding another risk needs a new one.
 
+Approving is a person's decision, so it happens at a terminal. When the code
+is committed, run `layrgo done` yourself: it shows the work and its risks,
+asks whether to approve it as you, and goes on to check and complete it. To
+approve before the code is written, run:
+
 ```bash
-layrgo spec approve 1 --by "Ana"
-layrgo spec approve 1 --by "Ana" --reject --reason "Ask support first"
+layrgo spec approve 1
+layrgo spec approve 1 --reject --reason "Ask support first"
 ```
 
-Then the code, a commit, and `layrgo done 1`, as above.
+Both ask you to confirm, with your name from Git (`--by` gives another).
+Without a terminal they refuse, so a coding agent can't approve its own
+work: it stops and asks you.
 
-This is a record, not proof: Layrgo can't tell who typed the command. On
-GitHub, a pull request review is proof. Push the recorded spec, and once
-someone with write access approves the pull request, `layrgo done` counts
-their review as the approval, through the `gh` command. It counts the
-reviewer's latest decision, and only for the spec as they reviewed it. When a
-review doesn't count, `layrgo done` says why.
+On GitHub, a pull request review is proof of who approved. Push the recorded
+spec, and once someone with write access approves the pull request,
+`layrgo done` counts their review as the approval, through the `gh` command.
+It counts the reviewer's latest decision, and only for the spec as they
+reviewed it. When a review doesn't count, `layrgo done` says why.
 `layrgo spec approve 1 --from-review` records it without completing
 anything.
+
+A team can make the review the only way: with
+[`approval: review`](./layrgo-yaml) in `layrgo.yaml`, approving at a terminal
+is refused, and `layrgo spec check --base` fails a pull request with risky
+or larger work that wasn't approved by a review.
 
 ## What counts as verified
 
@@ -133,7 +146,9 @@ Each change has a folder, such as `specs/features/001-fix-note-order/`:
 - **`spec.md`**: the problem, the fix, and the acceptance criteria. You can
   edit it.
 - **`state.yaml`**: status, risks, approvals, check results and history. Only
-  `layrgo` commands should change it. `layrgo done` commits it for you.
+  `layrgo` commands should change it. `layrgo done` commits it for you, with
+  `spec.md`, when the work is completed. Until then, changes under
+  `specs/features/` don't count as uncommitted code.
 
 | Status | Meaning |
 |---|---|

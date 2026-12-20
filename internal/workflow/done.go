@@ -5,6 +5,8 @@ import (
 	"io"
 	"path"
 	"strings"
+
+	"github.com/samznd/layrgo/v2/internal/project"
 )
 
 // DoneOptions are the inputs of Done.
@@ -157,7 +159,7 @@ func (s *Service) done(ref string, o DoneOptions) (*Report, string, error) {
 			if err != nil {
 				return nil, "", err
 			}
-			return rep, "", refuse("%s needs a person's approval first: %s. Approve its pull request, or run \"layrgo spec approve %s --by <name>\"; then run \"layrgo done %s\" again", st.ID, why, st.ID, st.ID)
+			return rep, "", refuse("%s needs a person's approval first: %s. A person runs \"layrgo done %s\" or \"layrgo spec approve %s\" at a terminal and approves it, or approves its pull request", st.ID, why, st.ID, st.ID)
 		}
 	}
 
@@ -286,6 +288,12 @@ func (g Git) commitPaths(id, msg string, paths ...string) error {
 	_, err = g.run(append([]string{"commit", "-q", "-m", msg, "-m", WorkTrailer + ": " + id, "--"}, paths...)...)
 	return err
 }
+
+// ReviewOnly reports whether only pull request reviews count as approvals.
+func (s *Service) ReviewOnly() bool { return s.cfg.Approval == project.ApprovalReview }
+
+// User is who Git says is making the changes here.
+func (s *Service) User() string { return s.repo.User() }
 
 // Uncommitted lists the uncommitted changes that "layrgo done" refuses to
 // go on with.
