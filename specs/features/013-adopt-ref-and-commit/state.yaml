@@ -1,21 +1,55 @@
 # Written by layrgo. Change it with "layrgo spec" commands, not by hand.
 version: 1
 id: 013-adopt-ref-and-commit
-revision: 1
+revision: 4
 depth: minimal
-status: ready
+status: completed
 risks: []
 units:
   - id: U1
     title: CI runs a release, and adopting isn't counted as work
-    status: ready
+    status: completed
     depends_on: []
     criteria: [AC-1, AC-2]
     checks: [fmt, test, vet]
 approvals: []
-evidence: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 68b4ab6e115f64f83b9c53dee9461e5284780706
+    clean: true
+    spec_hash: 8f30a93ec895cb01dfb1eec9e59c795d0625be39b0580d22969ed77d3b04412f
+    at: 2026-12-20T13:54:03Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 68b4ab6e115f64f83b9c53dee9461e5284780706
+    clean: true
+    spec_hash: 8f30a93ec895cb01dfb1eec9e59c795d0625be39b0580d22969ed77d3b04412f
+    at: 2026-12-20T13:54:05Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 68b4ab6e115f64f83b9c53dee9461e5284780706
+    clean: true
+    spec_hash: 8f30a93ec895cb01dfb1eec9e59c795d0625be39b0580d22969ed77d3b04412f
+    at: 2026-12-20T13:54:05Z
 history:
   - at: 2026-12-20T13:54:03Z
     by: samzd
     to: ready
     reason: created
+  - at: 2026-12-20T13:54:03Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-20T13:54:05Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed
