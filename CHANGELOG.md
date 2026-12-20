@@ -5,6 +5,8 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+## v2.1.1 — 2026-12-20
+
 ### Changed
 - **Adopting Layrgo isn't counted as work.** On a branch that adopts Layrgo,
   `layrgo spec check --base` treats the commit that adds `layrgo.yaml` as
