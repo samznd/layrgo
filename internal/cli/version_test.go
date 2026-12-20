@@ -216,3 +216,19 @@ func TestFormatVersion(t *testing.T) {
 		})
 	}
 }
+
+func TestLayrgoRef(t *testing.T) {
+	saved := Version
+	t.Cleanup(func() { Version = saved })
+
+	Version = "v2.1.0"
+	if got := layrgoRef(); got != "v2.1.0" {
+		t.Errorf("a release: ref = %q, want v2.1.0", got)
+	}
+	// A build from source isn't a release, so CI runs the newest one, never
+	// unreleased code.
+	Version = "dev"
+	if got := layrgoRef(); got != "latest" {
+		t.Errorf("a build from source: ref = %q, want latest", got)
+	}
+}

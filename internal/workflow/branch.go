@@ -6,6 +6,8 @@ import (
 	"path"
 	"slices"
 	"strings"
+
+	"github.com/samznd/layrgo/v2/internal/project"
 )
 
 // BranchProblem is the Problem.ID of a problem with the branch as a whole,
@@ -48,6 +50,13 @@ func (s *Service) CheckBranch(base string, allow []string) (*CheckResult, error)
 	if err != nil {
 		return nil, err
 	}
+	links, linked, setup, err := s.branchLinks(g, from)
+	if err != nil {
+		return nil, err
+	}
+	// Files that only the commit adopting Layrgo changed are its setup, not
+	// part of any work.
+	changed = slices.DeleteFunc(changed, func(f string) bool { return setup[f] })
 	res.Changed = changed
 	res.Covered = []string{}
 	if len(changed) == 0 {
@@ -106,10 +115,6 @@ func (s *Service) CheckBranch(base string, allow []string) (*CheckResult, error)
 		res.Problems = append(res.Problems, Problem{ID: BranchProblem, Problem: msg})
 	}
 
-	links, linked, err := s.branchLinks(g, from)
-	if err != nil {
-		return nil, err
-	}
 	if !linked {
 		return res, nil // no commit says which work it's part of
 	}
@@ -133,23 +138,36 @@ func (s *Service) CheckBranch(base string, allow []string) (*CheckResult, error)
 // is part of the work of the next commit that has one: the code comes
 // first, then "layrgo done" records or completes it. linked is false when
 // no commit on the branch says which work it's part of.
-func (s *Service) branchLinks(g Git, from string) (links map[string][]string, linked bool, err error) {
-	out, err := g.run("-c", "core.quotePath=false", "log", "--reverse", "--no-merges", "--format=%x1e%B%x1f", "--name-only", from+"..HEAD")
+//
+// The commit that adds layrgo.yaml adopts Layrgo. It isn't part of any work,
+// and setup holds the files it changed that no later commit changes.
+func (s *Service) branchLinks(g Git, from string) (links map[string][]string, linked bool, setup map[string]bool, err error) {
+	out, err := g.run("-c", "core.quotePath=false", "log", "--reverse", "--no-merges", "--format=%x1e%H%x1d%B%x1f", "--name-only", from+"..HEAD")
 	if err != nil {
-		return nil, false, err
+		return nil, false, nil, err
 	}
-	links = map[string][]string{}
+	links, setup = map[string][]string{}, map[string]bool{}
 	var pending []string
 	for _, rec := range strings.Split(out, "\x1e") {
-		msg, names, ok := strings.Cut(rec, "\x1f")
+		head, names, ok := strings.Cut(rec, "\x1f")
 		if !ok {
 			continue
 		}
+		hash, msg, _ := strings.Cut(head, "\x1d")
 		var files []string
 		for _, f := range strings.Split(names, "\n") {
 			if f = strings.TrimSpace(f); f != "" {
 				files = append(files, f)
 			}
+		}
+		if slices.Contains(files, project.ConfigFile) && !g.hasFile(hash+"^", project.ConfigFile) {
+			for _, f := range files {
+				setup[f] = true
+			}
+			continue
+		}
+		for _, f := range files {
+			delete(setup, f) // changed again, so it's a change like any other
 		}
 		var work []string
 		for _, ref := range workTrailers(msg) {
@@ -172,7 +190,14 @@ func (s *Service) branchLinks(g Git, from string) (links map[string][]string, li
 		}
 		pending = nil
 	}
-	return links, linked, nil
+	return links, linked, setup, nil
+}
+
+// hasFile reports whether rel exists at commit; a commit with no parent has
+// no files.
+func (g Git) hasFile(commit, rel string) bool {
+	_, err := g.run("cat-file", "-e", commit+":"+rel)
+	return err == nil
 }
 
 // recordOf returns the work whose folder under specs/features holds file,

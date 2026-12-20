@@ -5,6 +5,15 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+### Changed
+- **Adopting Layrgo isn't counted as work.** On a branch that adopts Layrgo,
+  `layrgo spec check --base` treats the commit that adds `layrgo.yaml` as
+  setup: its files don't count as changes, so they're no longer credited to
+  the first piece of work. A later change to one of them counts as usual.
+- **CI runs a released Layrgo.** A build of Layrgo from source now writes
+  `@latest`, the newest release, into the CI workflow that `init` and
+  `adopt` create, instead of `@master`.
+
 ## v2.1.0 — 2026-12-20
 
 ### Changed

@@ -121,6 +121,42 @@ func TestCheckBranch(t *testing.T) {
 		}
 	})
 
+	t.Run("adopting Layrgo on the branch isn't part of the first work", func(t *testing.T) {
+		r := newRepo(t)
+		config := r.read("layrgo.yaml")
+		r.git("rm", "-q", "layrgo.yaml")
+		r.commit()
+		branchFromMain(r)
+		// The adoption commit: it adds layrgo.yaml, with other setup.
+		r.write("layrgo.yaml", config)
+		r.write("AGENTS.md", "# Agents\n")
+		r.commit()
+		res, err := r.open().CheckBranch("main", nil)
+		if err != nil || len(res.Problems) != 0 || len(res.Changed) != 0 {
+			t.Fatalf("adoption alone: %+v %v", res, err)
+		}
+
+		completeWork(r)
+		res, err = r.open().CheckBranch("main", nil)
+		if err != nil || len(res.Problems) != 0 {
+			t.Fatalf("%+v %v", res, err)
+		}
+		if !slices.Equal(res.Changed, []string{"code.txt"}) {
+			t.Errorf("changed = %v, want only the work's code", res.Changed)
+		}
+
+		// A later change to a setup file is a change like any other.
+		r.write("AGENTS.md", "# Agents\n\nMore.\n")
+		r.commit()
+		res, err = r.open().CheckBranch("main", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p := branchProblem(res); !strings.Contains(p, "AGENTS.md") {
+			t.Errorf("problem = %q, want AGENTS.md named", p)
+		}
+	})
+
 	t.Run("work completed before the branch doesn't count", func(t *testing.T) {
 		r := newRepo(t)
 		completeWork(r)
