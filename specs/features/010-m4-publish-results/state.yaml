@@ -1,0 +1,21 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 010-m4-publish-results
+revision: 1
+depth: minimal
+status: ready
+risks: []
+units:
+  - id: U1
+    title: Publish the M4 comparison results
+    status: ready
+    depends_on: []
+    criteria: [AC-1, AC-2]
+    checks: [fmt, test, vet]
+approvals: []
+evidence: []
+history:
+  - at: 2026-12-20T13:05:01Z
+    by: samzd
+    to: ready
+    reason: created
