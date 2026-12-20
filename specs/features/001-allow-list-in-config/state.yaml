@@ -1,7 +1,7 @@
 # Written by layrgo. Change it with "layrgo spec" commands, not by hand.
 version: 1
 id: 001-allow-list-in-config
-revision: 5
+revision: 8
 depth: standard
 status: active
 risks: [api-contract]
@@ -15,7 +15,7 @@ units:
     definition: a76cdc2d1c6b644f0a21a94219fed698eeb7619536b3b0ba33d31af75fdcba68
   - id: U2
     title: spec check --base uses the key
-    status: pending
+    status: completed
     depends_on: [U1]
     criteria: [AC-1, AC-2]
     checks: [fmt, test, vet]
@@ -60,6 +60,30 @@ evidence:
     clean: true
     spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
     at: 2026-12-17T22:52:22Z
+  - unit: U2
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 47df8a151f900c8838c21a6b6962618f6f7f1063
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-20T07:40:13Z
+  - unit: U2
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 47df8a151f900c8838c21a6b6962618f6f7f1063
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-20T07:41:00Z
+  - unit: U2
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 47df8a151f900c8838c21a6b6962618f6f7f1063
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-20T07:41:01Z
 history:
   - at: 2026-12-17T22:50:39Z
     by: samzd
@@ -84,6 +108,18 @@ history:
   - at: 2026-12-17T22:52:23Z
     by: samzd
     unit: U1
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-17T22:52:45Z
+    by: samzd
+    unit: U2
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-20T07:41:01Z
+    by: samzd
+    unit: U2
     from: active
     to: completed
     reason: every check passed
