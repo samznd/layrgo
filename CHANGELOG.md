@@ -5,6 +5,8 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+## v2.1.0 — 2026-12-20
+
 ### Changed
 - **`layrgo adopt` tries each check once.** After setting up, it runs each
   check given with `--check` and says whether it passed, failed or couldn't
