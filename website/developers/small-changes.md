@@ -34,7 +34,12 @@ layrgo adopt --check "lint=npm run lint" --check "test=npm test"
 | `CLAUDE.md`, `.claude/skills/` | Only with the `claude` agent. `CLAUDE.md` is created or gains the same section, unless it already imports `AGENTS.md`. The skills are linked |
 
 Nothing you have is overwritten, and running it again changes nothing more.
-Other flags are `--name`, `--agents` and `--json`.
+
+Then it runs each check once and says whether it passed, failed or couldn't
+run. A check that fails here would stop every piece of work, so fix it, or
+change it in `layrgo.yaml`, before you start. Skip this with `--no-try`, for
+example when the tests take long. Other flags are `--name`, `--agents` and
+`--json`.
 
 ## From request to done
 

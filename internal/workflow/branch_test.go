@@ -4,6 +4,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -83,6 +84,40 @@ func TestCheckBranch(t *testing.T) {
 		}
 		if p := branchProblem(res); !strings.Contains(p, "changed after its checks ran") || !strings.Contains(p, id) {
 			t.Errorf("problem = %q", p)
+		}
+	})
+
+	t.Run("checked at a commit the branch doesn't have", func(t *testing.T) {
+		// As when the branch's commits were copied, rebased or squashed.
+		r := newRepo(t)
+		branchFromMain(r)
+		completeWork(r)
+		for _, c := range regexp.MustCompile(`commit: ([0-9a-f]{40})`).FindAllStringSubmatch(r.read(stateOfID), -1) {
+			r.replace(stateOfID, c[1], strings.Repeat("a", 40))
+		}
+		r.commit()
+		res, err := r.open().CheckBranch("main", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p := branchProblem(res)
+		if !strings.Contains(p, "commit aaaaaaa, which isn't in this branch") || strings.Contains(p, "changed after its checks ran") {
+			t.Errorf("problem = %q", p)
+		}
+	})
+
+	t.Run("uncommitted changes are listed, not checked", func(t *testing.T) {
+		r := newRepo(t)
+		branchFromMain(r)
+		completeWork(r)
+		r.write("code.txt", "good, and more\n")
+		r.write("new.txt", "new\n")
+		res, err := r.open().CheckBranch("main", nil)
+		if err != nil || len(res.Problems) != 0 {
+			t.Fatalf("%+v %v", res, err)
+		}
+		if !slices.Equal(res.Uncommitted, []string{"code.txt", "new.txt"}) {
+			t.Errorf("uncommitted = %v", res.Uncommitted)
 		}
 	})
 

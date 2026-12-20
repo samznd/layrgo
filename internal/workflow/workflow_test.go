@@ -330,10 +330,11 @@ func TestStaleUpdatesAreRefused(t *testing.T) {
 	if err := os.WriteFile(lock, nil, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	_, err = r.open().Approve(id, ApproveOptions{By: "Ana"})
+	// (Bo's approval is new; Ana approving again wouldn't write anything.)
+	_, err = r.open().Approve(id, ApproveOptions{By: "Bo"})
 	wantErr(t, err, KindStale, "layrgo spec unlock "+id)
 	os.Remove(lock)
-	ok(t)(r.open().Approve(id, ApproveOptions{By: "Ana"}))
+	ok(t)(r.open().Approve(id, ApproveOptions{By: "Bo"}))
 	if _, err := os.Stat(lock); !os.IsNotExist(err) {
 		t.Error("the lock was left behind")
 	}
@@ -514,5 +515,33 @@ func TestCheckOutputIsNotSaved(t *testing.T) {
 	ok(t)(r.open().Verify(id, "", 0, &out))
 	if !strings.Contains(out.String(), "s3cret") || strings.Contains(r.read(stateOfID), "s3cret") {
 		t.Errorf("output %q\nstate %s", out.String(), r.read(stateOfID))
+	}
+}
+
+func TestApprovingTwiceRecordsOnce(t *testing.T) {
+	r := newRepo(t)
+	must := ok(t)
+	r.create("payments")
+	must(r.open().Approve(id, ApproveOptions{By: "Ana"}))
+	rep := must(r.open().Approve(id, ApproveOptions{By: "Ana"}))
+	if !strings.Contains(rep.Note, "already approved by Ana") {
+		t.Errorf("note = %q, want it to say it's already approved", rep.Note)
+	}
+	if n := strings.Count(r.read(stateOfID), "decision: approved"); n != 1 {
+		t.Errorf("%d approvals recorded, want 1", n)
+	}
+
+	// Someone else's approval is theirs to record.
+	rep = must(r.open().Approve(id, ApproveOptions{By: "Bo"}))
+	if rep.Note != "" {
+		t.Errorf("note = %q, want none", rep.Note)
+	}
+	// So is one after the spec changed.
+	r.replace(specOfID, "it is good", "it is free")
+	if rep = must(r.open().Approve(id, ApproveOptions{By: "Bo"})); rep.Note != "" {
+		t.Errorf("note = %q, want none after the spec changed", rep.Note)
+	}
+	if n := strings.Count(r.read(stateOfID), "decision: approved"); n != 3 {
+		t.Errorf("%d approvals recorded, want 3", n)
 	}
 }

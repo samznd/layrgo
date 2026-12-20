@@ -386,10 +386,20 @@ func printSpecResult(out io.Writer, res any) {
 				fmt.Fprintf(out, "✓ The branch's %d changed %s checked by %s\n", len(r.Changed), files, strings.Join(r.Covered, ", "))
 			}
 		}
+		if n := len(r.Uncommitted); n > 0 {
+			files := "files have"
+			if n == 1 {
+				files = "file has"
+			}
+			fmt.Fprintf(out, "! %d %s changes that aren't committed, which this check doesn't look at: %s\n", n, files, listNames(r.Uncommitted))
+		}
 	}
 }
 
 func printReport(out io.Writer, r *workflow.Report) {
+	if r.Note != "" {
+		fmt.Fprintf(out, "✓ %s: %s\n", r.ID, r.Note)
+	}
 	fmt.Fprintf(out, "%s: %s\n", r.ID, r.Title)
 	fmt.Fprintf(out, "  Status:  %s (revision %d)\n", r.Status, r.Revision)
 	fmt.Fprintf(out, "  Spec:    %s\n", r.Spec)
@@ -432,4 +442,12 @@ func printChecks(out io.Writer, checks []workflow.CheckReport) {
 		}
 		fmt.Fprintf(out, "  Check:   %s: %s\n", c.Name, line)
 	}
+}
+
+// listNames lists up to three names, then how many more there are.
+func listNames(names []string) string {
+	if len(names) <= 3 {
+		return strings.Join(names, ", ")
+	}
+	return fmt.Sprintf("%s and %d more", strings.Join(names[:3], ", "), len(names)-3)
 }

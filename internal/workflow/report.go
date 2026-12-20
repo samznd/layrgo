@@ -28,6 +28,9 @@ type Report struct {
 	Eligible []string      `json:"eligible_units"`  // units that can be started now
 	Checks   []CheckReport `json:"checks"`          // what the whole feature needs
 	Next     Next          `json:"next"`
+	// Note says why a command changed nothing, such as an approval that was
+	// already recorded.
+	Note string `json:"note,omitempty"`
 }
 
 // UnitReport is where one unit of a Standard feature stands.
@@ -253,6 +256,9 @@ type CheckResult struct {
 	Base    string   `json:"base,omitempty"`
 	Changed []string `json:"changed,omitempty"`
 	Covered []string `json:"covered,omitempty"`
+	// Uncommitted lists files with changes that aren't committed, which the
+	// branch check doesn't look at.
+	Uncommitted []string `json:"uncommitted,omitempty"`
 }
 
 // Check looks for files that can't be used or contradict each other, such as

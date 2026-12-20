@@ -167,6 +167,23 @@ func (s *State) move(to Status, by, reason string, at time.Time) error {
 	return nil
 }
 
+// standingApproval returns by's latest approval at gate if it's the last
+// decision, covers this spec and plan, and still lets the work go on.
+func (s *State) standingApproval(sp spec, gate, by string) *Approval {
+	if len(s.Approvals) == 0 || s.Status == Draft || s.Status == Blocked {
+		return nil
+	}
+	last := s.Approvals[len(s.Approvals)-1]
+	if last.Decision != Approved || last.Gate != gate || last.By != by ||
+		last.SpecHash != sp.hash || last.PlanHash != sp.plan.hash {
+		return nil
+	}
+	if ok, _ := s.approval(sp, true); !ok {
+		return nil
+	}
+	return &last
+}
+
 // approval reports whether work may go on with this version of the spec, and
 // why not. Minimal work needs an approval only for its risks, unless always is
 // set (guided mode); Standard work always needs one, for its plan too.

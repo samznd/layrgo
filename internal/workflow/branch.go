@@ -2,6 +2,7 @@ package workflow
 
 import (
 	"fmt"
+	"maps"
 	"path"
 	"slices"
 	"strings"
@@ -35,6 +36,13 @@ func (s *Service) CheckBranch(base string, allow []string) (*CheckResult, error)
 	}
 	from = strings.TrimSpace(from)
 	res.Base = base
+	if dirty, untracked, err := g.status(); err == nil {
+		for _, f := range append(dirty, untracked...) {
+			if !strings.HasPrefix(f, "specs/") {
+				res.Uncommitted = append(res.Uncommitted, f)
+			}
+		}
+	}
 
 	changed, err := g.changedFiles(from, append(slices.Clone(s.cfg.Allow), allow...))
 	if err != nil {
@@ -51,6 +59,7 @@ func (s *Service) CheckBranch(base string, allow []string) (*CheckResult, error)
 		return nil, err
 	}
 	var stale []string
+	missing := map[string]string{} // work checked at a commit this branch doesn't have
 	completed := map[string]bool{} // work with a unit completed on the branch
 	for _, id := range ids {
 		if !s.hasState(id) {
@@ -70,22 +79,28 @@ func (s *Service) CheckBranch(base string, allow []string) (*CheckResult, error)
 			if st.Depth == DepthStandard {
 				name = id + "/" + u.ID
 			}
-			ok, err := s.checkedOnHead(st, u)
+			ok, gone, err := s.checkedOnHead(st, u)
 			if err != nil {
 				return nil, err
 			}
-			if ok {
+			switch {
+			case ok:
 				res.Covered = append(res.Covered, name)
-			} else {
+			case gone != "":
+				missing[name] = gone
+			default:
 				stale = append(stale, name)
 			}
 		}
 	}
 	if len(res.Covered) == 0 {
 		msg := fmt.Sprintf("this branch changes %s, and no work completed on it was checked on those changes", listFiles(changed))
+		for _, name := range slices.Sorted(maps.Keys(missing)) {
+			msg += fmt.Sprintf(". %s was checked at commit %s, which isn't in this branch; that happens when commits are copied, rebased or squashed. Merge the branch that has %s into this one, or push it", name, short(missing[name]), short(missing[name]))
+		}
 		if len(stale) > 0 {
 			msg += fmt.Sprintf(". %s was completed, but the code changed after its checks ran; commit, and run \"layrgo done\" again", strings.Join(stale, ", "))
-		} else {
+		} else if len(missing) == 0 {
 			msg += `. Once the code is committed, record and complete it with "layrgo done --new"; work with a risk is recorded with "layrgo spec new" first`
 		}
 		res.Problems = append(res.Problems, Problem{ID: BranchProblem, Problem: msg})
@@ -176,9 +191,10 @@ func recordOf(file string) string {
 
 // checkedOnHead reports whether every check of a completed unit passed, on
 // committed code, at a commit whose files are the current ones.
-func (s *Service) checkedOnHead(st *State, u Unit) (bool, error) {
+// gone is set when a check ran at a commit this repository doesn't have.
+func (s *Service) checkedOnHead(st *State, u Unit) (ok bool, gone string, err error) {
 	if len(u.Checks) == 0 {
-		return false, nil
+		return false, "", nil
 	}
 	for _, name := range u.Checks {
 		e, ok := st.latest(u.ID, name)
@@ -186,14 +202,17 @@ func (s *Service) checkedOnHead(st *State, u Unit) (bool, error) {
 			e, ok = st.latest("", name)
 		}
 		if !ok || e.Result != Passed || !e.Clean {
-			return false, nil
+			return false, "", nil
+		}
+		if _, err := (Git{Root: s.root}).run("rev-parse", "--verify", "--quiet", e.Commit+"^{commit}"); err != nil {
+			return false, e.Commit, nil
 		}
 		changed, err := s.repo.ChangedSince(e.Commit)
 		if err != nil || changed {
-			return false, err
+			return false, "", err
 		}
 	}
-	return true, nil
+	return true, "", nil
 }
 
 func (st *State) unitStatus(id string) Status {

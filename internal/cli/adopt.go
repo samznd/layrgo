@@ -19,12 +19,14 @@ func AdoptCmd() *cobra.Command {
 		agents []string
 		asJSON bool
 		noHook bool
+		noTry  bool
 	)
 	cmd := &cobra.Command{
 		Use:   "adopt",
 		Short: "Set up an existing repository for tracked changes (experimental)",
 		Long: `Set up the Git repository in the current directory, in any language, so that
-coding agents record, verify and complete their changes with "layrgo spec".
+each change is recorded, checked on committed code and completed with
+"layrgo done", whether a developer or a coding agent makes it.
 
 It only adds files: layrgo.yaml, specs/constitution.md, and the sdd-minimal and
 sdd-standard skills. An existing AGENTS.md or CLAUDE.md gains a marked section at the end.
@@ -33,6 +35,10 @@ Nothing that exists is overwritten, and running it again changes nothing.
 It also adds a Git hook that ends each commit message with the work it's part
 of ("Layrgo-Work: <id>"), when one piece of work is in progress. The hook isn't
 committed; each clone adds it with "layrgo spec hook". Skip it with --no-hook.
+
+Each check given with --check is then run once, to show whether it works
+before any work depends on it. A check that fails is still added; fix it, or
+change it in layrgo.yaml. Skip this with --no-try.
 
 Experimental: the commands and file formats can still change.
 
@@ -65,10 +71,29 @@ Examples:
 				}
 				res.Hook = &adopt.File{Path: hookName(opts.Root, path), Status: status}
 			}
+			if !noTry && !opts.DryRun && len(opts.Checks) > 0 {
+				if !asJSON {
+					printAdoptResult(out, res)
+					fmt.Fprintln(out, "\nTrying each check once:")
+				}
+				for _, c := range opts.Checks {
+					r := workflow.RunShell(opts.Root, c.Run, io.Discard)
+					res.Tried = append(res.Tried, adopt.Tried{Name: c.Name, Result: r})
+					if !asJSON {
+						printTried(out, c, r)
+					}
+				}
+				if asJSON {
+					return writeJSON(out, res)
+				}
+				printNext(out, res)
+				return nil
+			}
 			if asJSON {
 				return writeJSON(out, res)
 			}
 			printAdoptResult(out, res)
+			printNext(out, res)
 			return nil
 		},
 	}
@@ -78,6 +103,7 @@ Examples:
 	f.StringSliceVar(&agents, "agents", project.Agents, "coding agents to set up: codex, claude, cursor")
 	f.BoolVar(&opts.DryRun, "dry-run", false, "print what would change; write nothing")
 	f.BoolVar(&noHook, "no-hook", false, "don't add the Git hook that ties commits to work")
+	f.BoolVar(&noTry, "no-try", false, "don't run each check once after setting up")
 	f.BoolVar(&asJSON, "json", false, "print the result as JSON")
 	return cmd
 }
@@ -109,7 +135,21 @@ func printAdoptResult(out io.Writer, res *adopt.Result) {
 			fmt.Fprintf(out, "✓ %s: %s\n", h.Path, h.Status)
 		}
 	}
+}
+
+func printTried(out io.Writer, c project.Check, result string) {
+	switch result {
+	case workflow.Passed:
+		fmt.Fprintf(out, "✓ %s: passed\n", c.Name)
+	case workflow.Failed:
+		fmt.Fprintf(out, "✗ %s: failed (%s). Every piece of work needs it to pass, so fix it, or change it in layrgo.yaml\n", c.Name, c.Run)
+	default:
+		fmt.Fprintf(out, "? %s: couldn't be run (%s). Check the command, or change it in layrgo.yaml\n", c.Name, c.Run)
+	}
+}
+
+func printNext(out io.Writer, res *adopt.Result) {
 	if !res.DryRun && res.Changed() {
-		fmt.Fprintln(out, "\nNext: review and commit these files, then ask your coding agent for a fix or a feature.")
+		fmt.Fprintln(out, "\nNext: review and commit these files. Then, after each change you commit, run \"layrgo done\", or ask your coding agent for a fix or a feature.")
 	}
 }

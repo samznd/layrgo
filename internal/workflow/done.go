@@ -72,7 +72,8 @@ func (s *Service) Done(o DoneOptions) (*Report, error) {
 	msg := "layrgo: " + rep.ID + " completed"
 	switch {
 	case doneErr != nil:
-		msg = "layrgo: " + rep.ID + " recorded"
+		// What's saved is the checks' results, not the record.
+		msg = "layrgo: " + target(rep.ID, unit) + " checked, not completed"
 	case rep.Status != Completed:
 		msg = "layrgo: " + target(rep.ID, unit) + " completed"
 	}
