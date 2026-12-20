@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 005-m4-portfolio-write-up
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: Write up the M4 feature in the portfolio site
+    status: completed
+    depends_on: []
+    criteria: [AC-1]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 777869e8580db7bc57db2a25fb75c60a8f4917e4
+    clean: true
+    spec_hash: 1caf979cfbb9a40de0c96a2cee42ef5fa30ab3fca34f7a39d03600e4a11ea9df
+    at: 2026-12-20T10:45:21Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 777869e8580db7bc57db2a25fb75c60a8f4917e4
+    clean: true
+    spec_hash: 1caf979cfbb9a40de0c96a2cee42ef5fa30ab3fca34f7a39d03600e4a11ea9df
+    at: 2026-12-20T10:46:01Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 777869e8580db7bc57db2a25fb75c60a8f4917e4
+    clean: true
+    spec_hash: 1caf979cfbb9a40de0c96a2cee42ef5fa30ab3fca34f7a39d03600e4a11ea9df
+    at: 2026-12-20T10:46:02Z
+history:
+  - at: 2026-12-20T10:45:21Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-20T10:45:21Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-20T10:46:02Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed

@@ -306,7 +306,7 @@ are set, and each milestone is approved before it starts.
 - [x] M2a: larger work in dependent steps, and recovery ([plan](docs/specs/ai-dlc-m2a.md)). In v1.9.0
 - [x] M2b: upgrading projects made with v1.7 and v1.8 ([plan](docs/specs/ai-dlc-m2b.md)). In v1.9.0
 - [x] M3: the skills evaluated in Cursor ([results](docs/sdd/m3-results.md))
-- [ ] M4: one stack, the workflow in new projects, a CI check, and evidence from real code ([plan](docs/specs/ai-dlc-m4.md)). One stack, the CI check and the first real feature are in v2.0.0; the comparison is next
+- [ ] M4: one stack, the workflow in new projects, a CI check, and evidence from real code ([plan](docs/specs/ai-dlc-m4.md)). One stack, the CI check and the real features ([Layrgo](docs/sdd/m4-layrgo-feature.md), [a Next.js site](docs/sdd/m4-portfolio-feature.md)) are done; the comparison is next
 - [x] M5: fewer steps, for developers and agents alike: `layrgo done`, questions at a terminal, commits tied to work, approval from pull request reviews ([plan](docs/specs/ai-dlc-m5.md)). In v2.0.0
 - [ ] Later, not yet planned: Next.js frontend, MCP server, release readiness
 - Deferred, with no date: separate frontend and backend repositories; microservices
