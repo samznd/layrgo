@@ -47,7 +47,7 @@ type Result struct {
 // File is the outcome for one agent file.
 type File struct {
 	Path   string `json:"path"`
-	Status string `json:"status"`           // Created, Updated or Unchanged
+	Status string `json:"status"`           // Created, Updated, Unchanged or Kept
 	Backup string `json:"backup,omitempty"` // where the old content went
 	Diff   string `json:"diff,omitempty"`   // dry runs only
 }
@@ -55,7 +55,7 @@ type File struct {
 // Changed reports whether any file was, or would be, written.
 func (r *Result) Changed() bool {
 	for _, f := range r.Files {
-		if f.Status != Unchanged {
+		if f.Status != Unchanged && f.Status != Kept {
 			return true
 		}
 	}
@@ -64,20 +64,34 @@ func (r *Result) Changed() bool {
 
 // Update renders the agent files for the project's stack and writes the ones
 // that differ, backing up the old content of each file it replaces.
+//
+// It also brings the workflow skills up to date. In a repository set up with
+// "layrgo adopt", whose AGENTS.md has only Layrgo's section, the skills are
+// all it updates.
 func Update(opts Options) (*Result, error) {
-	files, err := render(opts.Root, opts.Config)
+	res := &Result{DryRun: opts.DryRun}
+	cfg, ok, err := loadConfig(opts.Root, opts.Config)
 	if err != nil {
 		return nil, err
 	}
-
-	res := &Result{DryRun: opts.DryRun}
-	for _, f := range files {
-		change, err := update(opts, f)
+	if !ok || !cfg.Adopted {
+		files, err := render(opts.Root, opts.Config)
 		if err != nil {
 			return nil, err
 		}
-		res.Files = append(res.Files, change)
+		for _, f := range files {
+			change, err := update(opts, f)
+			if err != nil {
+				return nil, err
+			}
+			res.Files = append(res.Files, change)
+		}
 	}
+	skillFiles, err := refreshSkills(opts.Root, opts.DryRun)
+	if err != nil {
+		return nil, err
+	}
+	res.Files = append(res.Files, skillFiles...)
 	return res, nil
 }
 
