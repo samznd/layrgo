@@ -170,6 +170,10 @@ is part of the work that the next `layrgo done` records or completes. So a
 file changed after the last `layrgo done`, or only for work that isn't
 completed, fails the check, and the message names it.
 
+The commit that adds `layrgo.yaml`, when you adopt Layrgo on the branch, sets
+Layrgo up and isn't part of any work. Its files don't count as changes, unless
+a later commit changes them again.
+
 The hook can't tell what a commit is for: an unrelated fix committed while
 other work is in progress counts as part of it. Make it a change of its own.
 
