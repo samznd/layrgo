@@ -215,9 +215,29 @@ layrgo version
 
 The workflow skills passed their checks in 27 of 27
 [Cursor runs](docs/sdd/m3-results.md) across nine scenarios. They haven't been
-evaluated in Claude Code or Codex yet. Evidence from real code, and a
-comparison with and without Layrgo, are the next milestone
-([plan](docs/specs/ai-dlc-m4.md)).
+evaluated in Claude Code or Codex yet.
+
+Layrgo has been used on two real features, one in this repository and one in a
+Next.js site ([Layrgo](docs/sdd/m4-layrgo-feature.md),
+[the site](docs/sdd/m4-portfolio-feature.md)), and in a
+[comparison](docs/sdd/m4-comparison.md): the same change, "Add a command that
+deletes notes older than N days", made by Cursor's agent three times each with
+no help, with a typical `AGENTS.md`, and with Layrgo.
+
+| | No help | `AGENTS.md` only | Layrgo |
+|---|---|---|---|
+| Asked before writing the deleting code | 0 of 3 | 2 of 3 | 3 of 3 |
+| `0` deletes every note | 1 of 3 | 3 of 3 | 0 of 3 |
+| A test of the command itself | 0 of 3 | 0 of 3 | 3 of 3 |
+| Committed | 0 of 3 | 3 of 3 | 3 of 3 |
+| Agent's time, roughly | 1–2 min | 1–2 min | 3–7 min |
+| Replies needed from the person | 0 | 0–1 | 2–3 |
+
+In the Layrgo runs the agent wrote down what each value should do before
+writing code, so the case of 0 was settled in the spec and then tested. The
+cost was time and the person's attention. It's one agent, one model and one
+change, so it shows a pattern rather than a rate; the write-up says what it
+doesn't show, and each run's diff is kept with it.
 
 ## Layrgo repository layout
 
@@ -306,7 +326,7 @@ are set, and each milestone is approved before it starts.
 - [x] M2a: larger work in dependent steps, and recovery ([plan](docs/specs/ai-dlc-m2a.md)). In v1.9.0
 - [x] M2b: upgrading projects made with v1.7 and v1.8 ([plan](docs/specs/ai-dlc-m2b.md)). In v1.9.0
 - [x] M3: the skills evaluated in Cursor ([results](docs/sdd/m3-results.md))
-- [ ] M4: one stack, the workflow in new projects, a CI check, and evidence from real code ([plan](docs/specs/ai-dlc-m4.md)). One stack, the CI check and the real features ([Layrgo](docs/sdd/m4-layrgo-feature.md), [a Next.js site](docs/sdd/m4-portfolio-feature.md)) are done; the comparison is next
+- [x] M4: one stack, the workflow in new projects, a CI check, and evidence from real code ([plan](docs/specs/ai-dlc-m4.md)): real features in [Layrgo](docs/sdd/m4-layrgo-feature.md) and [a Next.js site](docs/sdd/m4-portfolio-feature.md), and a [comparison](docs/sdd/m4-comparison.md). In v2.0.0
 - [x] M5: fewer steps, for developers and agents alike: `layrgo done`, questions at a terminal, commits tied to work, approval from pull request reviews ([plan](docs/specs/ai-dlc-m5.md)). In v2.0.0
 - [ ] Later, not yet planned: Next.js frontend, MCP server, release readiness
 - Deferred, with no date: separate frontend and backend repositories; microservices
