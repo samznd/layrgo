@@ -330,10 +330,11 @@ func TestStaleUpdatesAreRefused(t *testing.T) {
 	if err := os.WriteFile(lock, nil, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	_, err = r.open().Approve(id, ApproveOptions{By: "Ana"})
+	// (Bo's approval is new; Ana approving again wouldn't write anything.)
+	_, err = r.open().Approve(id, ApproveOptions{By: "Bo"})
 	wantErr(t, err, KindStale, "layrgo spec unlock "+id)
 	os.Remove(lock)
-	ok(t)(r.open().Approve(id, ApproveOptions{By: "Ana"}))
+	ok(t)(r.open().Approve(id, ApproveOptions{By: "Bo"}))
 	if _, err := os.Stat(lock); !os.IsNotExist(err) {
 		t.Error("the lock was left behind")
 	}
