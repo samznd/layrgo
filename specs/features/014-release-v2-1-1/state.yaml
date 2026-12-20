@@ -1,0 +1,21 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 014-release-v2-1-1
+revision: 1
+depth: minimal
+status: ready
+risks: []
+units:
+  - id: U1
+    title: Release v2.1.1
+    status: ready
+    depends_on: []
+    criteria: [AC-1, AC-2, AC-3]
+    checks: [fmt, test, vet]
+approvals: []
+evidence: []
+history:
+  - at: 2026-12-20T14:01:55Z
+    by: samzd
+    to: ready
+    reason: created
