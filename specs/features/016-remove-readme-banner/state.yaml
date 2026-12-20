@@ -1,0 +1,21 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 016-remove-readme-banner
+revision: 1
+depth: minimal
+status: ready
+risks: []
+units:
+  - id: U1
+    title: Remove the README banner
+    status: ready
+    depends_on: []
+    criteria: [AC-1, AC-2]
+    checks: [fmt, test, vet]
+approvals: []
+evidence: []
+history:
+  - at: 2026-12-20T14:04:06Z
+    by: samzd
+    to: ready
+    reason: created
