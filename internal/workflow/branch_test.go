@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/samznd/layrgo/internal/project"
+	"github.com/samznd/layrgo/v2/internal/project"
 )
 
 // branchFromMain puts the repository on a branch, "main" being where it

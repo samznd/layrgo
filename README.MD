@@ -30,10 +30,6 @@ and Gemini CLI all read the instructions it sets up.
 
 📖 **Documentation: [samznd.github.io/layrgo](https://samznd.github.io/layrgo/)**. It explains the workflow for people who don't write code, and has the full reference for developers.
 
-> **Not released yet.** This README describes the code on `master`. Until the
-> next release, build from source (below); `@latest` installs v1.9.0, which
-> still has the earlier stacks and workflow.
-
 ## The loop
 
 ```bash
@@ -176,13 +172,11 @@ project's own CI:
 **Requirements:** Go 1.23+. The frontend needs Node and pnpm 8.
 
 ```bash
-git clone https://github.com/samznd/layrgo.git
-cd layrgo
-make install
+go install github.com/samznd/layrgo/v2/cmd/layrgo@latest
 layrgo version
 ```
 
-After the next release: `go install github.com/samznd/layrgo/cmd/layrgo@latest`.
+Or from source: `git clone https://github.com/samznd/layrgo.git && cd layrgo && make install`.
 
 ## Commands
 

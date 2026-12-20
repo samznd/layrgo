@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/samznd/layrgo/internal/project"
-	"github.com/samznd/layrgo/internal/scaffold"
+	"github.com/samznd/layrgo/v2/internal/project"
+	"github.com/samznd/layrgo/v2/internal/scaffold"
 )
 
 // TestMain turns off per-file progress output.

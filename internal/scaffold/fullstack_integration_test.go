@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/samznd/layrgo/internal/scaffold"
+	"github.com/samznd/layrgo/v2/internal/scaffold"
 )
 
 // The integration tests generate real projects, install their dependencies

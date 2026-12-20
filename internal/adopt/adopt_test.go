@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/samznd/layrgo/internal/project"
-	"github.com/samznd/layrgo/internal/workflow"
-	"github.com/samznd/layrgo/skills"
+	"github.com/samznd/layrgo/v2/internal/project"
+	"github.com/samznd/layrgo/v2/internal/workflow"
+	"github.com/samznd/layrgo/v2/skills"
 )
 
 func gitRepo(t *testing.T, files map[string]string) string {

@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/samznd/layrgo/internal/fullstack"
-	"github.com/samznd/layrgo/internal/project"
+	"github.com/samznd/layrgo/v2/internal/fullstack"
+	"github.com/samznd/layrgo/v2/internal/project"
 )
 
 // Scaffold generates a complete project at cfg.ProjectPath and installs its

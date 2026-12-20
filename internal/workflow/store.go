@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/samznd/layrgo/internal/fileutil"
-	"github.com/samznd/layrgo/internal/project"
+	"github.com/samznd/layrgo/v2/internal/fileutil"
+	"github.com/samznd/layrgo/v2/internal/project"
 )
 
 // FeaturesDir holds one folder per feature.

@@ -23,7 +23,7 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/samznd/layrgo/internal/project"
+	"github.com/samznd/layrgo/v2/internal/project"
 )
 
 //go:embed all:files all:sdd

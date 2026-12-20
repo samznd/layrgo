@@ -12,18 +12,12 @@ You'll need three things installed:
 If someone on your team writes code, they can do steps 1 and 2 for you in a few
 minutes.
 
-::: info Not released yet
-These steps describe the next version of Layrgo. Until it's released, install
-it from the source code: `git clone https://github.com/samznd/layrgo.git`,
-then `cd layrgo && make install`.
-:::
-
 ## 1. Install Layrgo
 
 Open a terminal (on a Mac, that's the Terminal app) and run:
 
 ```bash
-go install github.com/samznd/layrgo/cmd/layrgo@latest
+go install github.com/samznd/layrgo/v2/cmd/layrgo@latest
 ```
 
 ## 2. Create a project

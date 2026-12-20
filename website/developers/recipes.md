@@ -20,7 +20,7 @@ layrgo spec check --base origin/main
 ## Upgrade Layrgo in an existing project
 
 ```bash
-go install github.com/samznd/layrgo/cmd/layrgo@latest
+go install github.com/samznd/layrgo/v2/cmd/layrgo@latest
 cd your-project
 layrgo update agents --dry-run   # see what changes
 layrgo update agents

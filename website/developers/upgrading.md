@@ -91,7 +91,9 @@ instructions.
 
 The upgrade doesn't add the pull-request check that new projects get. To add
 it, copy `.github/workflows/layrgo.yml` from a project made by `layrgo init`,
-or from a repository set up with `layrgo adopt`.
+or from a repository set up with `layrgo adopt`. A `layrgo.yml` written
+before v2.0.0 runs `github.com/samznd/layrgo/cmd/layrgo`, which stays on
+v1.9.0; change it to `github.com/samznd/layrgo/v2/cmd/layrgo`.
 
 ## Projects it refuses
 

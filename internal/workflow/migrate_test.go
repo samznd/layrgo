@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samznd/layrgo/internal/project"
+	"github.com/samznd/layrgo/v2/internal/project"
 )
 
 // oldSpec is a spec.md as the sdd-specify skill wrote it before "layrgo spec".

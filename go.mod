@@ -1,4 +1,4 @@
-module github.com/samznd/layrgo
+module github.com/samznd/layrgo/v2
 
 go 1.23.4
 

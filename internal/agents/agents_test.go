@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/samznd/layrgo/internal/agents"
-	"github.com/samznd/layrgo/internal/fullstack"
-	"github.com/samznd/layrgo/internal/project"
-	"github.com/samznd/layrgo/internal/scaffold"
+	"github.com/samznd/layrgo/v2/internal/agents"
+	"github.com/samznd/layrgo/v2/internal/fullstack"
+	"github.com/samznd/layrgo/v2/internal/project"
+	"github.com/samznd/layrgo/v2/internal/scaffold"
 )
 
 func TestMain(m *testing.M) {

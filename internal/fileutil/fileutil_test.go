@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/samznd/layrgo/internal/fileutil"
+	"github.com/samznd/layrgo/v2/internal/fileutil"
 )
 
 func TestCreateFile_CreatesParentDirs(t *testing.T) {

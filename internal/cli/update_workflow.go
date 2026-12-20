@@ -5,9 +5,9 @@ import (
 	"io"
 	"strings"
 
-	"github.com/samznd/layrgo/internal/project"
-	"github.com/samznd/layrgo/internal/upgrade"
-	"github.com/samznd/layrgo/internal/workflow"
+	"github.com/samznd/layrgo/v2/internal/project"
+	"github.com/samznd/layrgo/v2/internal/upgrade"
+	"github.com/samznd/layrgo/v2/internal/workflow"
 	"github.com/spf13/cobra"
 )
 

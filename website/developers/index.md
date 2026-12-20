@@ -16,14 +16,8 @@ five-minute version.
 
 ## Install
 
-::: info Not released yet
-These pages describe `master`. Until the next release, build from source:
-`git clone https://github.com/samznd/layrgo.git && cd layrgo && make install`.
-`@latest` installs v1.9.0, which still has the earlier stacks and workflow.
-:::
-
 ```bash
-go install github.com/samznd/layrgo/cmd/layrgo@latest
+go install github.com/samznd/layrgo/v2/cmd/layrgo@latest
 layrgo version
 ```
 

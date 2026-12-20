@@ -5,6 +5,8 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+## v2.0.0 — 2026-12-20
+
 Layrgo now makes one stack and puts the workflow first. Testing it with
 coding agents showed the useful part wasn't the choice of framework. It was
 the workflow: the agent writes a plan, waits for your approval, and can't call
@@ -13,6 +15,8 @@ spread the work thinner and made that workflow harder to keep right, so the
 effort now goes into the workflow and into showing it works on real code.
 The workflow also takes fewer steps now, and fits a developer working alone
 as well as an agent: commit the code and run `layrgo done`.
+The Go module path is now `github.com/samznd/layrgo/v2`, so install it with
+`go install github.com/samznd/layrgo/v2/cmd/layrgo@latest`.
 v1.9.0 keeps the earlier options:
 `go install github.com/samznd/layrgo/cmd/layrgo@v1.9.0`.
 
@@ -54,6 +58,11 @@ v1.9.0 keeps the earlier options:
   kept by `layrgo spec`.
 
 ### Changed
+- **The module path ends in `/v2`.** Go installs v2 releases only by
+  `github.com/samznd/layrgo/v2/cmd/layrgo`, and the CI workflow that
+  `layrgo init` and `layrgo adopt` write runs Layrgo by that path. An older
+  `.github/workflows/layrgo.yml` keeps running v1.9.0; change
+  `layrgo/cmd/layrgo` to `layrgo/v2/cmd/layrgo` in it to move it to v2.
 - **One stack.** `layrgo init` makes a Go modular monolith on `net/http` and
   `database/sql`, with PostgreSQL or SQLite, and the React + Vite frontend as
   an option. The flags are `--database`, `--frontend` and the workflow ones.

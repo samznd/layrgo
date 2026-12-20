@@ -8,9 +8,9 @@ import (
 	"strings"
 
 	"github.com/AlecAivazis/survey/v2"
-	"github.com/samznd/layrgo/internal/fullstack"
-	"github.com/samznd/layrgo/internal/project"
-	"github.com/samznd/layrgo/internal/scaffold"
+	"github.com/samznd/layrgo/v2/internal/fullstack"
+	"github.com/samznd/layrgo/v2/internal/project"
+	"github.com/samznd/layrgo/v2/internal/scaffold"
 	"github.com/spf13/cobra"
 )
 
