@@ -5,6 +5,20 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+### Changed
+- **`layrgo adopt` tries each check once.** After setting up, it runs each
+  check given with `--check` and says whether it passed, failed or couldn't
+  run, so a broken check shows before any work depends on it. `--no-try`
+  skips this.
+- **Clearer `layrgo spec check`.** When a piece of work was checked at a
+  commit the branch doesn't have, as after copying, rebasing or squashing
+  commits, it names the commit and says how to bring it in. It also lists
+  files with uncommitted changes, which it doesn't look at.
+- **`layrgo spec approve` says when the work is already approved.** The same
+  person approving the same spec, plan and risks again records nothing.
+- **`layrgo done` names the commit it makes when it stops.** When the checks
+  fail, the commit that saves their results says "checked, not completed".
+
 ## v2.0.1 — 2026-12-20
 
 ### Changed
