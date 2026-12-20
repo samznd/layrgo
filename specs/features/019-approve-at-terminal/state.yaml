@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 019-approve-at-terminal
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: Approving happens at a person's terminal, or in a review
+    status: completed
+    depends_on: []
+    criteria: [AC-1, AC-2, AC-3]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 6238b146aa59c7c24fe1bce78b68a8679a91b0c0
+    clean: true
+    spec_hash: 1f63ab090bd2c725fdb71c50eabd709d2e58a6f6f030ae1575f164a705c37fb4
+    at: 2026-12-20T14:59:09Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 6238b146aa59c7c24fe1bce78b68a8679a91b0c0
+    clean: true
+    spec_hash: 1f63ab090bd2c725fdb71c50eabd709d2e58a6f6f030ae1575f164a705c37fb4
+    at: 2026-12-20T14:59:10Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 6238b146aa59c7c24fe1bce78b68a8679a91b0c0
+    clean: true
+    spec_hash: 1f63ab090bd2c725fdb71c50eabd709d2e58a6f6f030ae1575f164a705c37fb4
+    at: 2026-12-20T14:59:11Z
+history:
+  - at: 2026-12-20T14:59:08Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-20T14:59:08Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-20T14:59:11Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed

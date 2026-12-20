@@ -22,7 +22,7 @@ layrgo spec new note-tags --depth standard \
   --ac "A note saved with tags has them when it's read again" \
   --ac "Filtering by a tag returns only the notes that have it"
 # the agent writes specs/features/001-note-tags/plan.md
-layrgo spec approve 1 --by "Ana"      # or Ana approves the pull request
+layrgo spec approve 1                 # a person, at their terminal, or the pull request review
 
 # change the code for U1, with tests, and commit
 layrgo done

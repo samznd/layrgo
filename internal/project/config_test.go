@@ -257,6 +257,30 @@ func TestConfigUntracked(t *testing.T) {
 	}
 }
 
+func TestConfigApproval(t *testing.T) {
+	root := t.TempDir()
+	for _, v := range []string{"", ApprovalReview, "sometimes"} {
+		c := adoptedConfig()
+		c.Approval = v
+		if err := os.WriteFile(filepath.Join(root, ConfigFile), []byte(c.Marshal()), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		got, _, err := LoadConfig(root)
+		if v == "sometimes" {
+			if err == nil || !strings.Contains(err.Error(), `"sometimes"`) {
+				t.Errorf("err = %v", err)
+			}
+			continue
+		}
+		if err != nil || got.Approval != v {
+			t.Errorf("%q: got %q, %v", v, got.Approval, err)
+		}
+		if strings.Contains(c.Marshal(), "approval:") != (v != "") {
+			t.Errorf("%q:\n%s", v, c.Marshal())
+		}
+	}
+}
+
 // The allow list is checked whatever kind of project the file is for, kept
 // when the file is written again, and left out when there is none.
 func TestConfigAllow(t *testing.T) {

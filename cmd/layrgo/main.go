@@ -11,10 +11,15 @@ import (
 func main() {
 	root := &cobra.Command{
 		Use:   "layrgo",
-		Short: "Scaffold production-ready Go web APIs in seconds",
-		Long: `Layrgo generates Go web projects with clean architecture,
-wired handlers/services/repositories, Docker support, and your choice
-of framework, database, and ORM.`,
+		Short: "Keep a checked record of every change, whoever writes the code",
+		Long: `Layrgo keeps a record of each change in a repository, whether you or a
+coding agent writes the code. Commit the code and run "layrgo done": it runs
+your checks on the committed code and completes the work only when they
+pass. Work that touches something risky waits for a person's approval, and a
+check in CI fails a pull request with code that isn't part of checked work.
+
+Set up a repository you already have with "layrgo adopt", or start a Go and
+React project with "layrgo init".`,
 	}
 
 	root.SetHelpCommand(&cobra.Command{Hidden: true})

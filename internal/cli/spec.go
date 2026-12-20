@@ -22,7 +22,7 @@ var exitCodes = map[workflow.Kind]int{
 func SpecCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "spec",
-		Short: "Record, verify and complete changes (experimental)",
+		Short: "Record, verify and complete changes",
 		Long: `Keep track of changes in a repository set up with "layrgo adopt". Each one has a
 folder in specs/features/ with its spec.md and its state.yaml.
 
@@ -139,25 +139,50 @@ plan if it's standard work. Changing any of them afterwards needs a new approval
 Approving a plan makes its units the ones to work on. A completed unit stays
 completed, unless its criteria, dependencies or checks changed.
 
-This is a record, not proof: Layrgo can't tell who typed the command. Where
-proof matters, use pull request reviews: on GitHub, with the gh command signed
-in, --from-review records the approval of an approving review of this
-branch's pull request, by someone who can write to the repository, of the
-spec and plan as they are now. "layrgo done" counts such a review by itself.`,
+It works only at a terminal: it shows what's being approved and asks you to
+confirm, so a coding agent running commands can't approve its own work.
+"layrgo done" asks the same question when it reaches work waiting for approval.
+The name is yours from Git unless --by gives another.
+
+Where proof of who approved matters, use pull request reviews: on GitHub, with
+the gh command signed in, --from-review records the approval of an approving
+review of this branch's pull request, by someone who can write to the
+repository, of the spec and plan as they are now. "layrgo done" counts such a
+review by itself, and "approval: review" in layrgo.yaml makes it the only way.`,
 		Args: cobra.ExactArgs(1),
 	}
 	f := cmd.Flags()
-	f.StringVar(&o.By, "by", "", "who decided")
+	f.StringVar(&o.By, "by", "", "who decided (default: your name in Git)")
 	f.BoolVar(&o.Reject, "reject", false, "record a rejection instead")
 	f.StringVar(&o.Reason, "reason", "", "why (required with --reject)")
 	f.BoolVar(&fromReview, "from-review", false, "record the approval of the branch's pull request review, on GitHub")
 	revisionFlag(cmd, &o.Revision)
-	return specCommand(cmd, func(_ *cobra.Command, args []string, s *workflow.Service) (any, error) {
+	return specCommand(cmd, func(c *cobra.Command, args []string, s *workflow.Service) (any, error) {
 		if fromReview {
 			if o.By != "" || o.Reject {
 				return nil, &workflow.Error{Kind: workflow.KindInvalid, Msg: "--from-review takes who decided from the review; leave out --by and --reject"}
 			}
 			return orNil(s.ApproveFromReview(args[0], o.Revision))
+		}
+		if s.ReviewOnly() && !o.Reject {
+			return nil, &workflow.Error{Kind: workflow.KindRefused, Msg: "approvals here count only from pull request reviews (approval: review in layrgo.yaml); approve the branch's pull request, then run \"layrgo done\" or \"layrgo spec approve " + args[0] + " --from-review\""}
+		}
+		if !atTerminal() {
+			return nil, &workflow.Error{Kind: workflow.KindRefused, Msg: atTerminalOnly}
+		}
+		if o.By == "" {
+			o.By = s.User()
+		}
+		rep, err := s.Status(args[0])
+		if err != nil {
+			return nil, err
+		}
+		yes, err := confirmApproval(c.ErrOrStderr(), rep, o.By, o.Reject)
+		if err != nil {
+			return nil, cancelErr(err)
+		}
+		if !yes {
+			return nil, &workflow.Error{Kind: workflow.KindRefused, Msg: "nothing was recorded"}
 		}
 		return orNil(s.Approve(args[0], o))
 	})
@@ -397,10 +422,10 @@ func printSpecResult(out io.Writer, res any) {
 }
 
 func printReport(out io.Writer, r *workflow.Report) {
-	if r.Note != "" {
-		fmt.Fprintf(out, "✓ %s: %s\n", r.ID, r.Note)
-	}
 	fmt.Fprintf(out, "%s: %s\n", r.ID, r.Title)
+	if r.Note != "" {
+		fmt.Fprintf(out, "  Note:    %s\n", r.Note)
+	}
 	fmt.Fprintf(out, "  Status:  %s (revision %d)\n", r.Status, r.Revision)
 	fmt.Fprintf(out, "  Spec:    %s\n", r.Spec)
 	if len(r.Risks) > 0 {

@@ -136,7 +136,7 @@ func (s *Service) next(st *State, sp spec, r *Report, approved bool, why string)
 		if why == "" {
 			why = "it's waiting for an approval"
 		}
-		return Next{Action: "approve", Who: "person", Why: why, Command: fmt.Sprintf(`layrgo spec approve %s --by "<name>"`, st.ID)}, nil
+		return Next{Action: "approve", Who: "person", Why: why, Command: "layrgo spec approve " + st.ID}, nil
 	case st.Depth == DepthStandard && len(r.Eligible) > 0:
 		why := "nothing is in the way of " + r.Eligible[0]
 		if st.activeUnit() != nil {

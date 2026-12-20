@@ -46,6 +46,10 @@ func TestDone(t *testing.T) {
 		if got := r.lastCommit(); got != "layrgo: "+id+" completed" {
 			t.Errorf("commit %q", got)
 		}
+		// One commit for the whole record: the code's commit is the one before.
+		if got := strings.TrimSpace(r.git("log", "-1", "--format=%s", "HEAD~1")); strings.HasPrefix(got, "layrgo:") {
+			t.Errorf("commit before %q; want the code's", got)
+		}
 		if !strings.Contains(r.git("ls-files"), specOfID) {
 			t.Error("the spec wasn't committed")
 		}
@@ -69,22 +73,28 @@ func TestDone(t *testing.T) {
 		if rep == nil || rep.Status != Active {
 			t.Fatalf("report %+v", rep)
 		}
-		r.clean()
-		// The spec is committed as recorded; the failed results say what they are.
-		if got := r.lastCommit(); got != "layrgo: "+id+" checked, not completed" {
-			t.Errorf("commit %q", got)
+		// Nothing is committed: the record waits, uncommitted, for a pass.
+		before := r.git("rev-parse", "HEAD")
+		if !strings.Contains(rep.Note, "nothing was committed") {
+			t.Errorf("note %q", rep.Note)
 		}
-		if got := r.git("log", "-1", "--format=%s", "HEAD~1"); strings.TrimSpace(got) != "layrgo: "+id+" recorded" {
-			t.Errorf("commit before %q", got)
+		if !strings.Contains(r.git("status", "--porcelain"), "specs/") {
+			t.Error("the record is gone")
 		}
 
-		// Fixed and committed: done, with no id, finds the work.
+		// Fixed and committed: done, with no id, finds the work, and makes the
+		// one commit.
 		r.write("code.txt", "good\n")
-		r.commit()
+		r.git("add", "code.txt")
+		r.git("commit", "-q", "-m", "Fix")
 		if rep := ok(t)(r.open().Done(DoneOptions{})); rep.Status != Completed {
 			t.Fatalf("status %q", rep.Status)
 		}
 		r.clean()
+		if n := strings.TrimSpace(r.git("rev-list", "--count", strings.TrimSpace(before)+"..HEAD")); n != "2" {
+			t.Errorf("%s commits after the failed run; want the fix and the record", n)
+		}
+		r.noProblems()
 	})
 
 	t.Run("checks that are current don't run again", func(t *testing.T) {
@@ -127,11 +137,7 @@ func TestDone(t *testing.T) {
 		r := newRepo(t)
 		r.write("code.txt", "good\n")
 		r.commit()
-		_, err := r.open().Done(DoneOptions{New: newFixIt(), NoCommit: true})
-		wantErr(t, err, KindInvalid, "--no-commit")
-		r.create()
-		r.commit()
-		ok(t)(r.open().Done(DoneOptions{NoCommit: true}))
+		ok(t)(r.open().Done(DoneOptions{New: newFixIt(), NoCommit: true}))
 		if out := r.git("status", "--porcelain"); !strings.Contains(out, "specs/") {
 			t.Errorf("status:\n%s", out)
 		}

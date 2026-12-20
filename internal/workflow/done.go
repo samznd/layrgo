@@ -5,6 +5,8 @@ import (
 	"io"
 	"path"
 	"strings"
+
+	"github.com/samznd/layrgo/v2/internal/project"
 )
 
 // DoneOptions are the inputs of Done.
@@ -42,9 +44,6 @@ func (s *Service) Done(o DoneOptions) (*Report, error) {
 		if ref != "" {
 			return nil, invalid("give the id of recorded work, or what the new work is, not both")
 		}
-		if o.NoCommit {
-			return nil, invalid("new work's spec has to be committed for its checks to count; leave out --no-commit, or record it with \"layrgo spec new\" and commit it yourself")
-		}
 		if err := s.canRecordAtDone(*o.New); err != nil {
 			return nil, err
 		}
@@ -52,12 +51,9 @@ func (s *Service) Done(o DoneOptions) (*Report, error) {
 		if err != nil {
 			return nil, err
 		}
+		// The checks run on the committed code; the record is committed with
+		// the result, once the work is completed.
 		ref = rep.ID
-		// The checks run on committed files, the new spec included.
-		folder := path.Join(FeaturesDir, ref)
-		if err := (Git{Root: s.root}).commitPaths(ref, "layrgo: "+ref+" recorded", folder); err != nil {
-			return nil, invalid("%s is recorded, but couldn't be committed (%v); commit %s, then run \"layrgo done %s\"", ref, err, folder, ref)
-		}
 	}
 	if ref == "" {
 		if ref, err = s.unfinished(); err != nil {
@@ -69,12 +65,17 @@ func (s *Service) Done(o DoneOptions) (*Report, error) {
 	if rep == nil || o.NoCommit {
 		return rep, doneErr
 	}
+	if doneErr != nil {
+		// Nothing is committed until the work completes: the record stays as
+		// it is, uncommitted, for the next run.
+		folder := path.Join(FeaturesDir, rep.ID)
+		if out, err := (Git{Root: s.root}).run("status", "--porcelain", "--", folder); err == nil && strings.TrimSpace(out) != "" {
+			rep.Note = "nothing was committed; the record in " + folder + " stays uncommitted until the work is completed"
+		}
+		return rep, doneErr
+	}
 	msg := "layrgo: " + rep.ID + " completed"
-	switch {
-	case doneErr != nil:
-		// What's saved is the checks' results, not the record.
-		msg = "layrgo: " + target(rep.ID, unit) + " checked, not completed"
-	case rep.Status != Completed:
+	if rep.Status != Completed {
 		msg = "layrgo: " + target(rep.ID, unit) + " completed"
 	}
 	if err := (Git{Root: s.root}).commitPaths(rep.ID, msg, path.Join(FeaturesDir, rep.ID)); err != nil {
@@ -158,7 +159,7 @@ func (s *Service) done(ref string, o DoneOptions) (*Report, string, error) {
 			if err != nil {
 				return nil, "", err
 			}
-			return rep, "", refuse("%s needs a person's approval first: %s. Approve its pull request, or run \"layrgo spec approve %s --by <name>\"; then run \"layrgo done %s\" again", st.ID, why, st.ID, st.ID)
+			return rep, "", refuse("%s needs a person's approval first: %s. A person runs \"layrgo done %s\" or \"layrgo spec approve %s\" at a terminal and approves it, or approves its pull request", st.ID, why, st.ID, st.ID)
 		}
 	}
 
@@ -287,6 +288,12 @@ func (g Git) commitPaths(id, msg string, paths ...string) error {
 	_, err = g.run(append([]string{"commit", "-q", "-m", msg, "-m", WorkTrailer + ": " + id, "--"}, paths...)...)
 	return err
 }
+
+// ReviewOnly reports whether only pull request reviews count as approvals.
+func (s *Service) ReviewOnly() bool { return s.cfg.Approval == project.ApprovalReview }
+
+// User is who Git says is making the changes here.
+func (s *Service) User() string { return s.repo.User() }
 
 // Uncommitted lists the uncommitted changes that "layrgo done" refuses to
 // go on with.

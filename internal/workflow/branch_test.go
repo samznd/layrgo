@@ -121,6 +121,21 @@ func TestCheckBranch(t *testing.T) {
 		}
 	})
 
+	t.Run("done's one commit after the code passes", func(t *testing.T) {
+		r := newRepo(t)
+		branchFromMain(r)
+		r.write("code.txt", "good\n")
+		r.commit()
+		ok(t)(r.open().Done(DoneOptions{New: newFixIt()}))
+		res, err := r.open().CheckBranch("main", nil)
+		if err != nil || len(res.Problems) != 0 {
+			t.Fatalf("%+v %v", res, err)
+		}
+		if !slices.Equal(res.Changed, []string{"code.txt"}) {
+			t.Errorf("changed = %v", res.Changed)
+		}
+	})
+
 	t.Run("adopting Layrgo on the branch isn't part of the first work", func(t *testing.T) {
 		r := newRepo(t)
 		config := r.read("layrgo.yaml")

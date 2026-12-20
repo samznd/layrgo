@@ -5,6 +5,23 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+### Changed
+- **`layrgo done` makes one commit per completed piece of work.** The checks
+  run on the code's own commit, and the record is committed once, when the
+  work completes: a small fix gets one commit instead of two, and a run whose
+  checks fail commits nothing, leaving the record for the next run. Changes
+  under `specs/features/` no longer count as uncommitted code.
+- **Approving happens at a person's terminal.** When `layrgo done` reaches
+  work waiting for approval, it shows the work and its risks and asks whether
+  to approve it, then goes on. `layrgo spec approve` asks you to confirm, takes
+  your name from Git, and refuses without a terminal, so a coding agent can't
+  approve its own work. The skills now ask the person to approve.
+- **`approval: review` in `layrgo.yaml`** makes an approving pull request
+  review the only approval, and `layrgo spec check --base` fails a pull
+  request with risky or larger work that wasn't approved by one.
+- **`layrgo --help` describes what Layrgo does now**, and no command is marked
+  experimental any more.
+
 ## v2.1.1 — 2026-12-20
 
 ### Changed

@@ -47,7 +47,7 @@ code:
 
 ```bash
 layrgo spec new note-tags --depth standard ...   # the agent also writes plan.md
-layrgo spec approve 1 --by "Ana"                 # or Ana approves the pull request
+layrgo spec approve 1                            # a person, at their terminal, or the pull request review
 # then, for each unit: change the code, commit, and
 layrgo done
 ```

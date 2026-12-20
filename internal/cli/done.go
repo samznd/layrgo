@@ -64,7 +64,7 @@ Exit codes are those of "layrgo spec": 3 when the rules don't allow it yet
 		}
 		o.Unit = unitArg(args)
 		if mayAsk(cmd) {
-			if err := askDone(s, &o); err != nil {
+			if err := askDone(cmd.ErrOrStderr(), s, &o); err != nil {
 				return nil, cancelErr(err)
 			}
 		}

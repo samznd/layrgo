@@ -49,6 +49,7 @@ checks:
 | `checks` | a list of `name` and `run` | The commands `layrgo done` (and `layrgo spec verify`) runs, from the project root |
 | `untracked` | `checkout` (default), `ignore` | With untracked files around, the checks run in a clean temporary checkout of the commit, so only committed code counts. `ignore` runs them in place, for projects where a fresh checkout is too slow or needs set-up such as `node_modules` |
 | `allow` | a list of globs | Optional. Files a branch may change without tracked work; [see below](#allow) |
+| `approval` | `review` | Optional. Only an approving pull request review counts as approval; [see below](#approval) |
 
 A project made by v1.9.0 or earlier with another layout, framework, database or
 ORM is refused by these commands, which point to v1.9.0.
@@ -100,9 +101,30 @@ allow:
 The key needs a Layrgo with it; an older one ignores it, so a CI job pinned to
 one would count those files.
 
+## `approval`
+
+By default a person approves risky or larger work at their own terminal, with
+`layrgo spec approve` or when `layrgo done` asks, or by approving the pull
+request on GitHub. A team that wants proof of who approved can allow only the
+review:
+
+```yaml
+# Approvals count only from pull request reviews (review).
+approval: review
+```
+
+Then approving at a terminal is refused, and `layrgo done` records the
+approval from an approving review by someone with write access to the
+repository. `layrgo spec check --base` fails a pull request with risky or
+larger work completed on it that wasn't approved by a review. GitHub doesn't
+let anyone approve their own pull request, so the approval comes from someone
+else.
+
+The key needs a Layrgo with it; an older one ignores it.
+
 ## In an adopted repository
 
-A repository set up with the experimental [`layrgo adopt`](./small-changes) has
+A repository set up with [`layrgo adopt`](./small-changes) has
 a shorter file: `adopted: true` and a list of `checks`, and no `frontend`,
 `repository` or `backend`, because Layrgo didn't generate its code.
 

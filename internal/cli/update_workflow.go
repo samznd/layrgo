@@ -21,7 +21,7 @@ func UpdateWorkflowCmd() *cobra.Command {
 	)
 	cmd := &cobra.Command{
 		Use:   "workflow",
-		Short: `Move a project made by "layrgo init" to the workflow "layrgo spec" keeps (experimental)`,
+		Short: `Move a project made by "layrgo init" to the workflow "layrgo spec" keeps`,
 		Long: `Move the project in the current directory, made by "layrgo init" with
 spec-driven development on, to the workflow whose state "layrgo spec" keeps.
 
