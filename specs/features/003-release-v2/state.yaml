@@ -1,21 +1,32 @@
 # Written by layrgo. Change it with "layrgo spec" commands, not by hand.
 version: 1
 id: 003-release-v2
-revision: 1
+revision: 2
 depth: minimal
-status: draft
+status: ready
 risks: [api-contract]
 units:
   - id: U1
     title: Release v2.0.0
-    status: pending
+    status: ready
     depends_on: []
     criteria: [AC-1, AC-2, AC-3, AC-4]
     checks: [fmt, test, vet]
-approvals: []
+approvals:
+  - gate: spec
+    decision: approved
+    by: Sam
+    at: 2026-12-20T07:47:54Z
+    risks: [api-contract]
+    spec_hash: c9e00caddd35ca08c1b5003c0be9cd5b26453d7cdb27087ea84ece4bcc70ce80
 evidence: []
 history:
   - at: 2026-12-20T07:46:48Z
     by: samzd
     to: draft
     reason: created
+  - at: 2026-12-20T07:47:54Z
+    by: Sam
+    from: draft
+    to: ready
+    reason: spec approved
