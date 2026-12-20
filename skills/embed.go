@@ -5,8 +5,12 @@
 package skills
 
 import (
+	"bytes"
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
 	"io/fs"
+	"slices"
 )
 
 //go:embed sdd sdd-specify sdd-plan sdd-implement sdd-verify sdd-minimal sdd-standard layrgo-backend layrgo-frontend
@@ -34,3 +38,11 @@ const (
 // FS returns the embedded skill folders, each at its own name
 // (sdd/SKILL.md, sdd/references/workflow.md, ...).
 func FS() fs.FS { return files }
+
+// Shipped reports whether b is a version of the skill file rel, such as
+// "sdd-minimal/SKILL.md", that a Layrgo release wrote: an unedited copy, which
+// may be replaced by this version.
+func Shipped(rel string, b []byte) bool {
+	sum := sha256.Sum256(bytes.ReplaceAll(b, []byte("\r\n"), []byte("\n")))
+	return slices.Contains(shipped[rel], hex.EncodeToString(sum[:]))
+}

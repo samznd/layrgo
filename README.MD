@@ -186,7 +186,7 @@ layrgo init shop --database postgres [--frontend vite] [--sdd-mode guided]
 layrgo adopt --check "test=..."   # set up a repository you already have
 layrgo done                  # check committed code and complete the work, in one step
 layrgo spec                  # record, approve and follow work; check a branch
-layrgo update agents         # refresh AGENTS.md and friends after upgrading
+layrgo update agents         # refresh the skills, AGENTS.md and friends after upgrading
 layrgo update workflow       # move a v1.8 or v1.9 project to the tracked workflow
 layrgo version
 ```
