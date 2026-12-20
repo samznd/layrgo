@@ -107,13 +107,14 @@ func normalizeVersion(version string) string {
 var releaseVersion = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+$`)
 
 // layrgoRef is the Layrgo version the CI workflow that init and adopt write
-// runs: this one when it's a release, else master, so a build from source
-// gets the commands it was built with once they're merged.
+// runs: this one when it's a release, else the newest release, so a
+// project's CI never runs unreleased code. Pin it in the workflow to stop it
+// moving.
 func layrgoRef() string {
 	bi, _ := debug.ReadBuildInfo()
 	v, _, _ := resolveVersion(Version, Commit, Date, bi)
 	if releaseVersion.MatchString(v) {
 		return v
 	}
-	return "master"
+	return "latest"
 }
