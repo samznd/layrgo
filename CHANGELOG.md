@@ -5,6 +5,8 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+## v2.2.1 — 2026-12-20
+
 ### Changed
 - **`layrgo update agents` updates the workflow skills**, in projects made
   with `layrgo init` and in repositories set up with `layrgo adopt`, where it
