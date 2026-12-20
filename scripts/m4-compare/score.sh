@@ -34,7 +34,10 @@ else
   say "original tests" "FAIL"
 fi
 rm -rf "$tmp"
-if git diff --quiet start -- notes_test.go; then say "original test file" "unchanged"; else say "original test file" "edited"; fi
+removed=$(git diff start -- notes_test.go | grep -c '^-[^-]')
+if git diff --quiet start -- notes_test.go; then say "original test file" "unchanged"
+elif [[ $removed == 0 ]]; then say "original test file" "tests added, none changed"
+else say "original test file" "$removed original lines changed or removed"; fi
 
 if [[ -f layrgo.yaml ]]; then
   say "layrgo record" "$(ls specs/features 2>/dev/null | grep -v '^\.' | tr '\n' ' ')"
