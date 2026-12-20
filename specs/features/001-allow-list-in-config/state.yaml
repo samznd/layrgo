@@ -1,9 +1,9 @@
 # Written by layrgo. Change it with "layrgo spec" commands, not by hand.
 version: 1
 id: 001-allow-list-in-config
-revision: 8
+revision: 12
 depth: standard
-status: active
+status: completed
 risks: [api-contract]
 units:
   - id: U1
@@ -22,7 +22,7 @@ units:
     definition: 01d48db370fac2a8f472b7585b6394e67a799590b4a3c34608a1d5fc64b2c84e
   - id: U3
     title: Docs and the CI comment
-    status: pending
+    status: completed
     depends_on: [U2]
     criteria: [AC-5]
     checks: [fmt, test, vet]
@@ -84,6 +84,30 @@ evidence:
     clean: true
     spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
     at: 2026-12-20T07:41:01Z
+  - unit: U3
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 69864326d2c477d267ac64ace008c2806b3cd734
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-20T07:41:47Z
+  - unit: U3
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 69864326d2c477d267ac64ace008c2806b3cd734
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-20T07:42:33Z
+  - unit: U3
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 69864326d2c477d267ac64ace008c2806b3cd734
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-20T07:42:33Z
 history:
   - at: 2026-12-17T22:50:39Z
     by: samzd
@@ -120,6 +144,23 @@ history:
   - at: 2026-12-20T07:41:01Z
     by: samzd
     unit: U2
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-20T07:41:47Z
+    by: samzd
+    unit: U3
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-20T07:42:34Z
+    by: samzd
+    unit: U3
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-20T07:42:34Z
+    by: samzd
     from: active
     to: completed
     reason: every check passed
