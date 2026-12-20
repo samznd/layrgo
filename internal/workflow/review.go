@@ -118,6 +118,10 @@ func (s *Service) reviewApproval(st *State) (Review, string) {
 				why = append(why, fmt.Sprintf("%s approved %s, which isn't here; run \"git fetch\"", r.By, short(r.Commit)))
 				continue
 			}
+			if _, err := g.run("cat-file", "-e", r.Commit+":"+files[0]); err != nil {
+				why = append(why, fmt.Sprintf("%s approved %s, which doesn't have the spec; commit and push it, and ask for a new review", r.By, short(r.Commit)))
+				continue
+			}
 			if _, err := g.run(append([]string{"diff", "--quiet", r.Commit, "HEAD", "--"}, files...)...); err != nil {
 				why = append(why, fmt.Sprintf("the spec or plan changed after %s's review; ask for a new one", r.By))
 				continue

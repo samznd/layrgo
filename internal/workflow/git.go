@@ -35,9 +35,11 @@ type Repo interface {
 // Git is the Repo of a Git working tree.
 type Git struct{ Root string }
 
-// stateFiles excludes state.yaml files: recording evidence changes one, and
-// must not put that same evidence out of date.
-const stateFiles = ":(exclude,glob)" + FeaturesDir + "/*/" + stateFile
+// recordFiles excludes the records under specs/features from what counts as
+// code. Recording evidence changes them and must not put that evidence out of
+// date, and evidence and approvals already hold the hash of the spec they were
+// for, so a changed spec puts them out of date by itself.
+const recordFiles = ":(exclude)" + FeaturesDir
 
 func (g Git) run(args ...string) (string, error) {
 	cmd := exec.Command("git", args...)
@@ -79,10 +81,10 @@ func (g Git) Untracked() ([]string, error) {
 	return untracked, err
 }
 
-// status splits what git status reports, without state files, into changes
-// to the code and the record, and other untracked files.
+// status splits what git status reports about the code, without the records
+// under specs/features, into changes and untracked files.
 func (g Git) status() (dirty, untracked []string, err error) {
-	out, err := g.run("status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all", "--", ".", stateFiles)
+	out, err := g.run("status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all", "--", ".", recordFiles)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -91,7 +93,7 @@ func (g Git) status() (dirty, untracked []string, err error) {
 			continue
 		}
 		file := entry[3:] // "XY path"
-		if entry[:2] == "??" && !strings.HasPrefix(file, FeaturesDir+"/") {
+		if entry[:2] == "??" {
 			untracked = append(untracked, file)
 		} else {
 			dirty = append(dirty, file)
@@ -160,7 +162,7 @@ func (g Git) ChangedSince(commit string) (bool, error) {
 	if _, err := g.run("rev-parse", "--verify", "--quiet", commit+"^{commit}"); err != nil {
 		return true, nil
 	}
-	_, err := g.run("diff", "--quiet", "--no-ext-diff", commit, "HEAD", "--", ".", stateFiles)
+	_, err := g.run("diff", "--quiet", "--no-ext-diff", commit, "HEAD", "--", ".", recordFiles)
 	var exit *exec.ExitError
 	if errors.As(err, &exit) && exit.ExitCode() == 1 {
 		return true, nil
