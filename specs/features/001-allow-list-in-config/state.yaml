@@ -1,0 +1,166 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 001-allow-list-in-config
+revision: 12
+depth: standard
+status: completed
+risks: [api-contract]
+units:
+  - id: U1
+    title: Read, check and write the allow key
+    status: completed
+    depends_on: []
+    criteria: [AC-3, AC-4]
+    checks: [fmt, test, vet]
+    definition: a76cdc2d1c6b644f0a21a94219fed698eeb7619536b3b0ba33d31af75fdcba68
+  - id: U2
+    title: spec check --base uses the key
+    status: completed
+    depends_on: [U1]
+    criteria: [AC-1, AC-2]
+    checks: [fmt, test, vet]
+    definition: 01d48db370fac2a8f472b7585b6394e67a799590b4a3c34608a1d5fc64b2c84e
+  - id: U3
+    title: Docs and the CI comment
+    status: completed
+    depends_on: [U2]
+    criteria: [AC-5]
+    checks: [fmt, test, vet]
+    definition: 2bb97b6fec2c03f5fae032c657c03937cb788a5a2aa928058bb6c2406fea3649
+approvals:
+  - gate: plan
+    decision: approved
+    by: Sam
+    at: 2026-12-17T22:50:49Z
+    risks: [api-contract]
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    plan_hash: 8226a03296c4237cb62450efcbc4eaeb4c9a55e088c47d2a9144cb8799e65b17
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: aeab0889fd7ad166993e6f55b0b33cfe0a1769b0
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-17T22:51:36Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: aeab0889fd7ad166993e6f55b0b33cfe0a1769b0
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-17T22:52:22Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: aeab0889fd7ad166993e6f55b0b33cfe0a1769b0
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-17T22:52:22Z
+  - unit: U2
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 47df8a151f900c8838c21a6b6962618f6f7f1063
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-20T07:40:13Z
+  - unit: U2
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 47df8a151f900c8838c21a6b6962618f6f7f1063
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-20T07:41:00Z
+  - unit: U2
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 47df8a151f900c8838c21a6b6962618f6f7f1063
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-20T07:41:01Z
+  - unit: U3
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 69864326d2c477d267ac64ace008c2806b3cd734
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-20T07:41:47Z
+  - unit: U3
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 69864326d2c477d267ac64ace008c2806b3cd734
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-20T07:42:33Z
+  - unit: U3
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 69864326d2c477d267ac64ace008c2806b3cd734
+    clean: true
+    spec_hash: 079bc2afa17ee45e0f4e7b10544b1f69950d61b8e54ab1b91d670fd9146a2c4c
+    at: 2026-12-20T07:42:33Z
+history:
+  - at: 2026-12-17T22:50:39Z
+    by: samzd
+    to: draft
+    reason: created
+  - at: 2026-12-17T22:50:49Z
+    by: Sam
+    from: draft
+    to: ready
+    reason: plan approved
+  - at: 2026-12-17T22:51:35Z
+    by: samzd
+    unit: U1
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-17T22:51:35Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-17T22:52:23Z
+    by: samzd
+    unit: U1
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-17T22:52:45Z
+    by: samzd
+    unit: U2
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-20T07:41:01Z
+    by: samzd
+    unit: U2
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-20T07:41:47Z
+    by: samzd
+    unit: U3
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-20T07:42:34Z
+    by: samzd
+    unit: U3
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-20T07:42:34Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed

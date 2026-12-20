@@ -2,9 +2,13 @@ package workflow
 
 import (
 	"io"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/samznd/layrgo/internal/project"
 )
 
 // branchFromMain puts the repository on a branch, "main" being where it
@@ -111,6 +115,46 @@ func TestCheckBranch(t *testing.T) {
 		res, err = r.open().CheckBranch("main", nil)
 		if err != nil || !strings.Contains(branchProblem(res), "README.md") {
 			t.Errorf("without --allow: %+v %v", res, err)
+		}
+	})
+
+	t.Run("the allow list in layrgo.yaml", func(t *testing.T) {
+		r := newRepo(t)
+		cfg, err := os.ReadFile(filepath.Join(r.root, project.ConfigFile))
+		if err != nil {
+			t.Fatal(err)
+		}
+		r.write(project.ConfigFile, string(cfg)+"allow:\n  - \"docs/**\"\n  - \"*.md\"\n")
+		r.commit()
+		branchFromMain(r)
+		r.write("docs/guide.md", "# Guide\n")
+		r.write("README.md", "# App\n")
+		r.commit()
+		res, err := r.open().CheckBranch("main", nil)
+		if err != nil || len(res.Problems) != 0 || len(res.Changed) != 0 {
+			t.Fatalf("only allowed files: %+v %v", res, err)
+		}
+
+		// *.md starts at the root, as git's globs do.
+		r.write("notes/todo.md", "- x\n")
+		r.write("src/app.txt", "code\n")
+		r.write("build/out.txt", "x\n")
+		r.commit()
+		res, err = r.open().CheckBranch("main", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(res.Changed, []string{"build/out.txt", "notes/todo.md", "src/app.txt"}) {
+			t.Errorf("changed = %v", res.Changed)
+		}
+
+		// --allow adds to the list.
+		res, err = r.open().CheckBranch("main", []string{"build/**"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(res.Changed, []string{"notes/todo.md", "src/app.txt"}) {
+			t.Errorf("with --allow build/**: changed = %v", res.Changed)
 		}
 	})
 

@@ -167,11 +167,12 @@ other work is in progress counts as part of it. Make it a change of its own.
 
 ```bash
 layrgo spec check --base origin/main
-layrgo spec check --base origin/main --allow 'docs/**' --allow '*.md'
+layrgo spec check --base origin/main --allow 'build/**'
 ```
 
-Files under `specs/` never count. `--allow` takes globs of other files that
-may change without tracked work. In CI the checkout needs the branch's
+Files under `specs/` never count. List other files that may change without
+tracked work under [`allow` in `layrgo.yaml`](./layrgo-yaml#allow), such as
+`"docs/**"`; `--allow` adds globs for one run. In CI the checkout needs the branch's
 history (`fetch-depth: 0` on GitHub); the `layrgo.yml` workflow that `init`
 and `adopt` write has it.
 

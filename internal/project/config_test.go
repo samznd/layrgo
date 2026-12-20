@@ -35,7 +35,8 @@ func TestConfigRoundTrip(t *testing.T) {
 		},
 		func(c *Config) { c.Backend.Database = "sqlite" },
 		func(c *Config) { c.Name = "my-api.v2"; c.Agents = []string{} },
-		func(c *Config) { c.Name = "yes" }, // a YAML boolean if unquoted
+		func(c *Config) { c.Name = "yes" },                                           // a YAML boolean if unquoted
+		func(c *Config) { c.Allow = []string{"*.md", "docs/**", "[ab]/c d", "yes"} }, // * and yes need quoting
 	}
 	for i, mutate := range variants {
 		want := sampleConfig()
@@ -210,11 +211,16 @@ func TestAdoptedConfig(t *testing.T) {
 	}
 
 	for wantErr, mutate := range map[string]func(*Config){
-		"checks is empty": func(c *Config) { c.Checks = nil },
-		"listed twice":    func(c *Config) { c.Checks[1].Name = "test" },
-		"no command":      func(c *Config) { c.Checks[0].Run = " " },
-		"guided":          func(c *Config) { c.SDD.Mode = "guided" },
-		"upgrade Layrgo":  func(c *Config) { c.Version = 2 },
+		"checks is empty":                     func(c *Config) { c.Checks = nil },
+		"listed twice":                        func(c *Config) { c.Checks[1].Name = "test" },
+		"no command":                          func(c *Config) { c.Checks[0].Run = " " },
+		"guided":                              func(c *Config) { c.SDD.Mode = "guided" },
+		"upgrade Layrgo":                      func(c *Config) { c.Version = 2 },
+		"empty entry":                         func(c *Config) { c.Allow = []string{"docs/**", " "} },
+		`"/docs/**" is absolute`:              func(c *Config) { c.Allow = []string{"/docs/**"} },
+		`":(top)docs" starts with ":"`:        func(c *Config) { c.Allow = []string{":(top)docs"} },
+		`"docs/../src/**" has a ".." segment`: func(c *Config) { c.Allow = []string{"docs/../src/**"} },
+		`"../x" has a ".." segment`:           func(c *Config) { c.Allow = []string{"../x"} },
 	} {
 		c := adoptedConfig()
 		mutate(&c)
@@ -248,5 +254,39 @@ func TestConfigUntracked(t *testing.T) {
 	}
 	if _, _, err := LoadConfig(root); err == nil || !strings.Contains(err.Error(), `"sometimes"`) {
 		t.Errorf("err = %v", err)
+	}
+}
+
+// The allow list is checked whatever kind of project the file is for, kept
+// when the file is written again, and left out when there is none.
+func TestConfigAllow(t *testing.T) {
+	root := t.TempDir()
+	load := func(c Config) (Config, error) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(root, ConfigFile), []byte(c.Marshal()), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		got, _, err := LoadConfig(root)
+		return got, err
+	}
+	tracked := sampleConfig()
+	tracked.SDD.Workflow = WorkflowTracked
+	tracked.Checks = []Check{{Name: "test", Run: "make test"}}
+	for name, c := range map[string]Config{"generated": sampleConfig(), "tracked": tracked, "adopted": adoptedConfig()} {
+		if strings.Contains(c.Marshal(), "allow") {
+			t.Errorf("%s: no list, but the file mentions allow:\n%s", name, c.Marshal())
+		}
+		c.Allow = []string{"docs/**", "**/*.md"}
+		got, err := load(c)
+		if err != nil || !reflect.DeepEqual(got.Allow, c.Allow) {
+			t.Errorf("%s: allow = %q, %v", name, got.Allow, err)
+		}
+		if again := got.Marshal(); again != c.Marshal() {
+			t.Errorf("%s: written again differently:\n%s\nwant\n%s", name, again, c.Marshal())
+		}
+		c.Allow = []string{"/abs"}
+		if _, err := load(c); err == nil || !strings.Contains(err.Error(), `"/abs"`) {
+			t.Errorf("%s: a bad entry gave %v", name, err)
+		}
 	}
 }

@@ -60,6 +60,9 @@ type Config struct {
 	// are untracked files: in a clean checkout of the commit (the default),
 	// or here, counting the result anyway (UntrackedIgnore).
 	Untracked string `yaml:"untracked"`
+	// Allow lists globs of files a branch may change without tracked work;
+	// "layrgo spec check --base" leaves them out.
+	Allow []string `yaml:"allow"`
 }
 
 // The values of Config.Untracked.
@@ -280,6 +283,7 @@ func (c Config) Marshal() string {
 	line("agents: ["+strings.Join(c.Agents, ", ")+"]", Agents)
 	writeChecks(&b, c.Checks)
 	writeUntracked(&b, c.Untracked)
+	writeAllow(&b, c.Allow)
 	return b.String()
 }
 
@@ -293,7 +297,18 @@ func (c Config) marshalAdopted() string {
 	b.WriteString("agents: [" + strings.Join(c.Agents, ", ") + "]\n")
 	writeChecks(&b, c.Checks)
 	writeUntracked(&b, c.Untracked)
+	writeAllow(&b, c.Allow)
 	return b.String()
+}
+
+func writeAllow(b *strings.Builder, globs []string) {
+	if len(globs) == 0 {
+		return
+	}
+	b.WriteString("# Files a branch may change without tracked work (\"layrgo spec check --base\").\nallow:\n")
+	for _, g := range globs {
+		fmt.Fprintf(b, "  - %s\n", yamlScalar(g))
+	}
 }
 
 func writeUntracked(b *strings.Builder, v string) {
@@ -378,8 +393,30 @@ func LoadConfig(root string) (c Config, ok bool, err error) {
 	if err == nil && c.Untracked != "" && c.Untracked != UntrackedCheckout && c.Untracked != UntrackedIgnore {
 		err = fmt.Errorf("unsupported untracked %q (allowed: %s, %s)", c.Untracked, UntrackedCheckout, UntrackedIgnore)
 	}
+	if err == nil {
+		err = validateAllow(c.Allow)
+	}
 	if err != nil {
 		return Config{}, false, fmt.Errorf("%s: %w", ConfigFile, err)
 	}
 	return c, true, nil
+}
+
+// validateAllow checks the globs under allow. Each is a path from the
+// repository root that git reads as a glob pathspec, so a leading ":" (pathspec
+// magic), an absolute path or a ".." segment could exclude something else.
+func validateAllow(globs []string) error {
+	for _, g := range globs {
+		switch {
+		case strings.TrimSpace(g) == "":
+			return errors.New("allow has an empty entry")
+		case strings.HasPrefix(g, "/"):
+			return fmt.Errorf("allow entry %q is absolute; write it from the repository root, without the leading /", g)
+		case strings.HasPrefix(g, ":"):
+			return fmt.Errorf("allow entry %q starts with \":\", which git reads as pathspec magic; use a plain glob", g)
+		case slices.Contains(strings.Split(g, "/"), ".."):
+			return fmt.Errorf("allow entry %q has a \"..\" segment; write it from the repository root", g)
+		}
+	}
+	return nil
 }
