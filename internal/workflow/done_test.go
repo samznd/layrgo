@@ -70,8 +70,12 @@ func TestDone(t *testing.T) {
 			t.Fatalf("report %+v", rep)
 		}
 		r.clean()
-		if got := r.lastCommit(); got != "layrgo: "+id+" recorded" {
+		// The spec is committed as recorded; the failed results say what they are.
+		if got := r.lastCommit(); got != "layrgo: "+id+" checked, not completed" {
 			t.Errorf("commit %q", got)
+		}
+		if got := r.git("log", "-1", "--format=%s", "HEAD~1"); strings.TrimSpace(got) != "layrgo: "+id+" recorded" {
+			t.Errorf("commit before %q", got)
 		}
 
 		// Fixed and committed: done, with no id, finds the work.
