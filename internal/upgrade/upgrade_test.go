@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samznd/layrgo/internal/project"
-	"github.com/samznd/layrgo/internal/workflow"
+	"github.com/samznd/layrgo/v2/internal/project"
+	"github.com/samznd/layrgo/v2/internal/workflow"
 )
 
 // The fixtures in testdata are what "layrgo init" wrote in v1.7.0 and v1.8.0,

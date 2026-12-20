@@ -5,7 +5,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/samznd/layrgo/internal/agents"
+	"github.com/samznd/layrgo/v2/internal/agents"
 	"github.com/spf13/cobra"
 )
 

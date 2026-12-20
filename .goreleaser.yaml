@@ -13,9 +13,9 @@ builds:
   - main: ./cmd/layrgo
     ldflags:
       - -s -w
-      - -X=github.com/samznd/layrgo/internal/cli.Version={{.Version}}
-      - -X=github.com/samznd/layrgo/internal/cli.Commit={{.Commit}}
-      - -X=github.com/samznd/layrgo/internal/cli.Date={{.Date}}
+      - -X=github.com/samznd/layrgo/v2/internal/cli.Version={{.Version}}
+      - -X=github.com/samznd/layrgo/v2/internal/cli.Commit={{.Commit}}
+      - -X=github.com/samznd/layrgo/v2/internal/cli.Date={{.Date}}
     env:
       - CGO_ENABLED=0
     goos:

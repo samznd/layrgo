@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samznd/layrgo/internal/project"
+	"github.com/samznd/layrgo/v2/internal/project"
 )
 
 // repo is a real Git repository whose one check passes when code.txt says

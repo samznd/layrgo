@@ -12,10 +12,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/samznd/layrgo/internal/fileutil"
-	"github.com/samznd/layrgo/internal/fullstack"
-	"github.com/samznd/layrgo/internal/project"
-	"github.com/samznd/layrgo/internal/textdiff"
+	"github.com/samznd/layrgo/v2/internal/fileutil"
+	"github.com/samznd/layrgo/v2/internal/fullstack"
+	"github.com/samznd/layrgo/v2/internal/project"
+	"github.com/samznd/layrgo/v2/internal/textdiff"
 )
 
 // What Update did, or would do, to one file.

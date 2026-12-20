@@ -1,0 +1,66 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 003-release-v2
+revision: 5
+depth: minimal
+status: completed
+risks: [api-contract]
+units:
+  - id: U1
+    title: Release v2.0.0
+    status: completed
+    depends_on: []
+    criteria: [AC-1, AC-2, AC-3, AC-4]
+    checks: [fmt, test, vet]
+approvals:
+  - gate: spec
+    decision: approved
+    by: Sam
+    at: 2026-12-20T07:47:54Z
+    risks: [api-contract]
+    spec_hash: c9e00caddd35ca08c1b5003c0be9cd5b26453d7cdb27087ea84ece4bcc70ce80
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 6efa1ddbabe968fbb78f70c4c29f807a21b1c1ae
+    clean: true
+    spec_hash: c9e00caddd35ca08c1b5003c0be9cd5b26453d7cdb27087ea84ece4bcc70ce80
+    at: 2026-12-20T07:50:21Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 6efa1ddbabe968fbb78f70c4c29f807a21b1c1ae
+    clean: true
+    spec_hash: c9e00caddd35ca08c1b5003c0be9cd5b26453d7cdb27087ea84ece4bcc70ce80
+    at: 2026-12-20T07:50:22Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 6efa1ddbabe968fbb78f70c4c29f807a21b1c1ae
+    clean: true
+    spec_hash: c9e00caddd35ca08c1b5003c0be9cd5b26453d7cdb27087ea84ece4bcc70ce80
+    at: 2026-12-20T07:50:23Z
+history:
+  - at: 2026-12-20T07:46:48Z
+    by: samzd
+    to: draft
+    reason: created
+  - at: 2026-12-20T07:47:54Z
+    by: Sam
+    from: draft
+    to: ready
+    reason: spec approved
+  - at: 2026-12-20T07:50:21Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-20T07:50:23Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed

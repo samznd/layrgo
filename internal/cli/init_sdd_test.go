@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/AlecAivazis/survey/v2"
-	"github.com/samznd/layrgo/internal/project"
+	"github.com/samznd/layrgo/v2/internal/project"
 )
 
 func baseFlags(t *testing.T) {

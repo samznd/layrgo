@@ -7,7 +7,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/samznd/layrgo/internal/scaffold"
+	"github.com/samznd/layrgo/v2/internal/scaffold"
 )
 
 func printSuccess(cfg scaffold.Config) {

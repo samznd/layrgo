@@ -15,11 +15,11 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/samznd/layrgo/internal/fileutil"
-	"github.com/samznd/layrgo/internal/project"
-	"github.com/samznd/layrgo/internal/textdiff"
-	"github.com/samznd/layrgo/internal/workflow"
-	"github.com/samznd/layrgo/skills"
+	"github.com/samznd/layrgo/v2/internal/fileutil"
+	"github.com/samznd/layrgo/v2/internal/project"
+	"github.com/samznd/layrgo/v2/internal/textdiff"
+	"github.com/samznd/layrgo/v2/internal/workflow"
+	"github.com/samznd/layrgo/v2/skills"
 )
 
 //go:embed files/section.md

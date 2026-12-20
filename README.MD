@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/samznd/layrgo.svg)](https://pkg.go.dev/github.com/samznd/layrgo)
+[![Go Reference](https://pkg.go.dev/badge/github.com/samznd/layrgo/v2.svg)](https://pkg.go.dev/github.com/samznd/layrgo/v2)
 [![GitHub release](https://img.shields.io/github/v/release/samznd/layrgo.svg)](https://github.com/samznd/layrgo/releases)
 [![CI](https://github.com/samznd/layrgo/actions/workflows/ci.yml/badge.svg)](https://github.com/samznd/layrgo/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-samznd.github.io%2Flayrgo-0284C7)](https://samznd.github.io/layrgo/)
@@ -29,10 +29,6 @@ have, in any language (`layrgo adopt`). Claude Code, Cursor, Codex, Copilot
 and Gemini CLI all read the instructions it sets up.
 
 📖 **Documentation: [samznd.github.io/layrgo](https://samznd.github.io/layrgo/)**. It explains the workflow for people who don't write code, and has the full reference for developers.
-
-> **Not released yet.** This README describes the code on `master`. Until the
-> next release, build from source (below); `@latest` installs v1.9.0, which
-> still has the earlier stacks and workflow.
 
 ## The loop
 
@@ -176,13 +172,11 @@ project's own CI:
 **Requirements:** Go 1.23+. The frontend needs Node and pnpm 8.
 
 ```bash
-git clone https://github.com/samznd/layrgo.git
-cd layrgo
-make install
+go install github.com/samznd/layrgo/v2/cmd/layrgo@latest
 layrgo version
 ```
 
-After the next release: `go install github.com/samznd/layrgo/cmd/layrgo@latest`.
+Or from source: `git clone https://github.com/samznd/layrgo.git && cd layrgo && make install`.
 
 ## Commands
 
@@ -293,12 +287,12 @@ Merging a change under `website/` to `master` publishes it to
 
 ## Releases
 
-Versioning follows [Semantic Versioning](https://semver.org/) with `v`-prefixed git tags (`v1.0.0`, …, `v1.9.0`).
+Versioning follows [Semantic Versioning](https://semver.org/) with `v`-prefixed git tags (`v1.0.0`, …, `v2.0.0`). From v2 the module path ends in `/v2`.
 
 ```bash
 # tag a release (triggers GoReleaser via GitHub Actions)
-git tag -a v1.9.0 -m "v1.9.0"
-git push origin v1.9.0
+git tag -a v2.0.0 -m "v2.0.0"
+git push origin v2.0.0
 ```
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
@@ -312,8 +306,8 @@ are set, and each milestone is approved before it starts.
 - [x] M2a: larger work in dependent steps, and recovery ([plan](docs/specs/ai-dlc-m2a.md)). In v1.9.0
 - [x] M2b: upgrading projects made with v1.7 and v1.8 ([plan](docs/specs/ai-dlc-m2b.md)). In v1.9.0
 - [x] M3: the skills evaluated in Cursor ([results](docs/sdd/m3-results.md))
-- [ ] M4: one stack, the workflow in new projects, a CI check, and evidence from real code ([plan](docs/specs/ai-dlc-m4.md)). The evidence and the comparison resume after M5
-- [x] M5: fewer steps, for developers and agents alike: `layrgo done`, questions at a terminal, commits tied to work, approval from pull request reviews ([plan](docs/specs/ai-dlc-m5.md))
+- [ ] M4: one stack, the workflow in new projects, a CI check, and evidence from real code ([plan](docs/specs/ai-dlc-m4.md)). One stack, the CI check and the first real feature are in v2.0.0; the comparison is next
+- [x] M5: fewer steps, for developers and agents alike: `layrgo done`, questions at a terminal, commits tied to work, approval from pull request reviews ([plan](docs/specs/ai-dlc-m5.md)). In v2.0.0
 - [ ] Later, not yet planned: Next.js frontend, MCP server, release readiness
 - Deferred, with no date: separate frontend and backend repositories; microservices
 

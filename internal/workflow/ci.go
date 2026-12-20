@@ -6,7 +6,7 @@ import "strings"
 // pull request. layrgo init and layrgo adopt write it.
 const CIFile = ".github/workflows/layrgo.yml"
 
-// CIWorkflow renders CIFile, running the Layrgo at ref ("v1.10.0", "latest").
+// CIWorkflow renders CIFile, running the Layrgo at ref ("v2.0.0", "latest").
 func CIWorkflow(ref string) string {
 	return strings.ReplaceAll(ciWorkflow, "@REF", "@"+ref)
 }
@@ -38,8 +38,8 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           if [ -n "$BASE_REF" ]; then
-            go run github.com/samznd/layrgo/cmd/layrgo@REF spec check --base "origin/$BASE_REF"
+            go run github.com/samznd/layrgo/v2/cmd/layrgo@REF spec check --base "origin/$BASE_REF"
           else
-            go run github.com/samznd/layrgo/cmd/layrgo@REF spec check
+            go run github.com/samznd/layrgo/v2/cmd/layrgo@REF spec check
           fi
 `

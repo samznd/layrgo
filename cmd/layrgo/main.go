@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/samznd/layrgo/internal/cli"
+	"github.com/samznd/layrgo/v2/internal/cli"
 	"github.com/spf13/cobra"
 )
 

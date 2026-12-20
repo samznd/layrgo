@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/samznd/layrgo/internal/project"
+	"github.com/samznd/layrgo/v2/internal/project"
 )
 
 // srcRepo's check passes when any file under src/ says "good"; src/a.txt,

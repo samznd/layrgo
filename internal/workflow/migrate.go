@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/samznd/layrgo/internal/project"
+	"github.com/samznd/layrgo/v2/internal/project"
 	"go.yaml.in/yaml/v3"
 )
 

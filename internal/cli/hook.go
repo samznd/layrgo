@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/samznd/layrgo/internal/workflow"
+	"github.com/samznd/layrgo/v2/internal/workflow"
 	"github.com/spf13/cobra"
 )
 

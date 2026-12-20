@@ -4,12 +4,6 @@ Layrgo is being built step by step, and each step ships only once it's been
 built, tested and documented. This page tracks what you can use now and what's
 still to come.
 
-::: info Not released yet
-This site describes the next version of Layrgo. Until it's released, a
-developer can install it from the source code; the current release, v1.9.0,
-still works the earlier way.
-:::
-
 ## Available now
 
 ### Projects where the agent asks first

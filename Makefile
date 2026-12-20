@@ -3,9 +3,9 @@ VERSION ?= $(shell git describe --tags --match 'v[0-9]*' --always --dirty 2>/dev
 COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo none)
 DATE ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 LDFLAGS := -s -w \
-	-X github.com/samznd/layrgo/internal/cli.Version=$(VERSION) \
-	-X github.com/samznd/layrgo/internal/cli.Commit=$(COMMIT) \
-	-X github.com/samznd/layrgo/internal/cli.Date=$(DATE)
+	-X github.com/samznd/layrgo/v2/internal/cli.Version=$(VERSION) \
+	-X github.com/samznd/layrgo/v2/internal/cli.Commit=$(COMMIT) \
+	-X github.com/samznd/layrgo/v2/internal/cli.Date=$(DATE)
 
 .PHONY: build install test test-integration vet run clean
 
