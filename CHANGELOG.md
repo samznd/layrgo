@@ -5,6 +5,8 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+## v2.0.1 — 2026-12-20
+
 ### Changed
 - **The commit-msg hook adds only a work id.** It adds the `Layrgo-Work:`
   line only when `layrgo spec current` prints one work id, so an older
