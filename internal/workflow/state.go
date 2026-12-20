@@ -268,8 +268,12 @@ func parseState(b []byte) (*State, error) {
 	return &s, nil
 }
 
+// workIDPattern is a piece of work's id, such as 003-note-tags. The
+// commit-msg hook checks it too, with grep -E, so it stays plain ERE.
+const workIDPattern = `[0-9]{3,}-[a-z0-9]+(-[a-z0-9]+)*`
+
 var (
-	validID     = regexp.MustCompile(`^[0-9]{3,}-[a-z0-9]+(-[a-z0-9]+)*$`)
+	validID     = regexp.MustCompile(`^` + workIDPattern + `$`)
 	validCommit = regexp.MustCompile(`^[0-9a-f]{7,64}$`)
 )
 

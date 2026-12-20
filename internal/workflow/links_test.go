@@ -123,6 +123,27 @@ func TestHook(t *testing.T) {
 		t.Errorf("message:\n%s", got)
 	}
 
+	// An older layrgo has no "spec current": it prints its help and exits 0.
+	// That isn't a work id, so the message stays as it was.
+	old := "#!/bin/sh\necho 'Keep track of changes in a repository.'\necho\necho 'Usage:'\necho '  layrgo spec [command]'\n"
+	if err := os.WriteFile(filepath.Join(bin, "layrgo"), []byte(old), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	r.write("d.txt", "d\n")
+	r.commitMsg("Add d")
+	if got := r.git("log", "-1", "--format=%B"); strings.Contains(got, "Layrgo-Work") || strings.Contains(got, "Usage") {
+		t.Errorf("an old layrgo's help went into the message:\n%s", got)
+	}
+	// Nor does one line that isn't a work id.
+	if err := os.WriteFile(filepath.Join(bin, "layrgo"), []byte("#!/bin/sh\necho 'unknown command'\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	r.write("e.txt", "e\n")
+	r.commitMsg("Add e")
+	if got := r.git("log", "-1", "--format=%B"); strings.Contains(got, "Layrgo-Work") {
+		t.Errorf("message:\n%s", got)
+	}
+
 	// With no layrgo at all, commits go on as normal.
 	t.Setenv("PATH", "/usr/bin:/bin")
 	r.write("c.txt", "c\n")
@@ -131,10 +152,22 @@ func TestHook(t *testing.T) {
 		t.Errorf("message:\n%s", got)
 	}
 
+	// An older hook of Layrgo's is replaced when the hook is installed again.
+	path, _, _ := InstallHook(r.root)
+	if err := os.WriteFile(path, []byte("#!/bin/sh\n"+hookMark+": an older version\nexit 0\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if s := must(InstallHook(r.root)); s != HookInstalled {
+		t.Errorf("older hook: %s", s)
+	}
+	if got, _ := os.ReadFile(path); string(got) != commitMsgHook {
+		t.Errorf("older hook not replaced:\n%s", got)
+	}
+
 	if s := must(RemoveHook(r.root)); s != HookRemoved {
 		t.Errorf("remove: %s", s)
 	}
-	path, _, _ := InstallHook(r.root)
+	path, _, _ = InstallHook(r.root)
 	if err := os.WriteFile(path, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
