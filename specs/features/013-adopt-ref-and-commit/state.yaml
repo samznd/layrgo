@@ -1,0 +1,21 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 013-adopt-ref-and-commit
+revision: 1
+depth: minimal
+status: ready
+risks: []
+units:
+  - id: U1
+    title: CI runs a release, and adopting isn't counted as work
+    status: ready
+    depends_on: []
+    criteria: [AC-1, AC-2]
+    checks: [fmt, test, vet]
+approvals: []
+evidence: []
+history:
+  - at: 2026-12-20T13:54:03Z
+    by: samzd
+    to: ready
+    reason: created
