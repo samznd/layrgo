@@ -116,7 +116,9 @@ layrgo adopt --check "test=go test ./..."   # use your own test command
 ```
 
 It adds the skills, a section in `AGENTS.md`, `layrgo.yaml` with your checks,
-the CI workflow and a Git hook, and overwrites nothing. See
+the CI workflow and a Git hook, and overwrites nothing. Then it runs each
+check once and says which pass, so a broken one shows before any work
+depends on it (`--no-try` skips this). See
 [small changes](https://samznd.github.io/layrgo/developers/small-changes) and
 [larger work](https://samznd.github.io/layrgo/developers/larger-work).
 
