@@ -66,6 +66,15 @@ type Result struct {
 	DryRun bool   `json:"dry_run,omitempty"`
 	// Hook is what happened to the commit-msg hook, when it was set up.
 	Hook *File `json:"hook,omitempty"`
+	// Tried is how each check given went when it was run once, at adoption.
+	Tried []Tried `json:"tried,omitempty"`
+}
+
+// Tried is the result of running one check once: passed, failed or
+// inconclusive (the command couldn't be run).
+type Tried struct {
+	Name   string `json:"name"`
+	Result string `json:"result"`
 }
 
 // File is the outcome for one path.
