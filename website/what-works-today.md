@@ -45,6 +45,29 @@ Layrgo way.
 If your assistant skips a step, tell it to stop and follow the project's
 instructions.
 
+### What testing showed
+
+Layrgo has been used on real work: a feature in Layrgo itself and one in a
+website. It was also compared with working without it. The same assistant
+(Cursor's) was asked nine times to add a command that deletes notes older than
+a number of days: three times with no help, three times with a typical
+instructions file, and three times with Layrgo.
+
+| | No help | Instructions file | Layrgo |
+|---|---|---|---|
+| Asked before writing code that deletes notes | 0 of 3 | 2 of 3 | 3 of 3 |
+| Asking for 0 days deleted every note | 1 of 3 | 3 of 3 | 0 of 3 |
+| Saved the work | 0 of 3 | 3 of 3 | 3 of 3 |
+| Time the assistant took, roughly | 1–2 min | 1–2 min | 3–7 min |
+| Times it needed you | 0 | 0–1 | 2–3 |
+
+With Layrgo, the assistant wrote down what every value should do before it
+wrote any code, so the risky case was settled with you first. The price is a
+few more minutes and two or three answers from you. It was one assistant and
+one change, so it shows a pattern, not a guarantee.
+[The full write-up](https://github.com/samznd/layrgo/blob/master/docs/sdd/m4-comparison.md)
+has the details.
+
 ## Ready to try
 
 These are in Layrgo now, but can still change.
@@ -74,7 +97,6 @@ There are no dates yet, and the order can change.
 
 | Step | What it means for you |
 |---|---|
-| **Evidence from real projects** | Layrgo used on real features, and a comparison of the same work with and without it. |
 | **More assistants tested** | The instructions tried out properly in Claude Code and Codex, as they have been in Cursor. |
 | **Search-friendly websites** | Websites that do well in search (Next.js). |
 | **Releasing and looking after your app** | Help getting ready to release, and a plain-language handbook of what your app does. |
