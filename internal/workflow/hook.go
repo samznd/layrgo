@@ -18,7 +18,8 @@ const hookMark = "# Added by layrgo"
 
 // commitMsgHook adds the trailer when exactly one piece of work is in
 // progress, unless the message names its work already. It never stops a
-// commit.
+// commit. It uses what "layrgo spec current" prints only when that is one
+// work id: an older layrgo without the command prints its help and exits 0.
 const commitMsgHook = `#!/bin/sh
 ` + hookMark + `: ties each commit to the work in progress, with a
 # "` + WorkTrailer + `: <id>" line. Remove this file, or run "layrgo spec hook --remove",
@@ -26,7 +27,8 @@ const commitMsgHook = `#!/bin/sh
 command -v layrgo >/dev/null 2>&1 || exit 0
 grep -qi '^` + WorkTrailer + `:' "$1" && exit 0
 id=$(layrgo spec current 2>/dev/null) || exit 0
-[ -n "$id" ] || exit 0
+case $id in *[!a-z0-9-]*|"") exit 0 ;; esac
+printf '%s\n' "$id" | grep -Eqx '` + workIDPattern + `' || exit 0
 git interpret-trailers --in-place --trailer "` + WorkTrailer + `: $id" "$1" || true
 exit 0
 `

@@ -5,6 +5,13 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+### Changed
+- **The commit-msg hook adds only a work id.** It adds the `Layrgo-Work:`
+  line only when `layrgo spec current` prints one work id, so an older
+  `layrgo` on the PATH, which prints its help instead, leaves the message as
+  it was. `layrgo spec hook` replaces a hook from an earlier version; run it
+  once in each clone.
+
 ## v2.0.0 — 2026-12-20
 
 Layrgo now makes one stack and puts the workflow first. Testing it with

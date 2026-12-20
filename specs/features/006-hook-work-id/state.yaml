@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 006-hook-work-id
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: The commit-msg hook adds only a work id
+    status: completed
+    depends_on: []
+    criteria: [AC-1, AC-2, AC-3]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 72b647caa02dfba74c0ca1afedb3c54a5ed56cce
+    clean: true
+    spec_hash: 8834cad73ed6100c0ee6748c8eccc959de9680dd29166d2310cc6e7e84a8fbc4
+    at: 2026-12-20T11:34:22Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 72b647caa02dfba74c0ca1afedb3c54a5ed56cce
+    clean: true
+    spec_hash: 8834cad73ed6100c0ee6748c8eccc959de9680dd29166d2310cc6e7e84a8fbc4
+    at: 2026-12-20T11:35:00Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 72b647caa02dfba74c0ca1afedb3c54a5ed56cce
+    clean: true
+    spec_hash: 8834cad73ed6100c0ee6748c8eccc959de9680dd29166d2310cc6e7e84a8fbc4
+    at: 2026-12-20T11:35:01Z
+history:
+  - at: 2026-12-20T11:34:21Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-20T11:34:21Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-20T11:35:01Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed

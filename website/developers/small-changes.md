@@ -157,7 +157,10 @@ branch changes files since it left the base:
 
 A commit is part of the work its `Layrgo-Work: <id>` line names. The hook
 `adopt` installs adds that line when one piece of work is in progress;
-`layrgo spec hook` adds the hook in another clone. A commit without the line
+`layrgo spec hook` adds the hook in another clone, and run again it updates
+a hook from an older Layrgo. The hook only adds a work id: if the `layrgo`
+on your PATH is too old to say which work is in progress, the message stays
+as you wrote it. A commit without the line
 is part of the work that the next `layrgo done` records or completes. So a
 file changed after the last `layrgo done`, or only for work that isn't
 completed, fails the check, and the message names it.
