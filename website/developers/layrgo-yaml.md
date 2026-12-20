@@ -48,6 +48,7 @@ checks:
 | `agents` | any of `codex`, `claude`, `cursor` | The assistants the project was set up for |
 | `checks` | a list of `name` and `run` | The commands `layrgo done` (and `layrgo spec verify`) runs, from the project root |
 | `untracked` | `checkout` (default), `ignore` | With untracked files around, the checks run in a clean temporary checkout of the commit, so only committed code counts. `ignore` runs them in place, for projects where a fresh checkout is too slow or needs set-up such as `node_modules` |
+| `allow` | a list of globs | Optional. Files a branch may change without tracked work; [see below](#allow) |
 
 A project made by v1.9.0 or earlier with another layout, framework, database or
 ORM is refused by these commands, which point to v1.9.0.
@@ -59,6 +60,7 @@ accepts; they're written by `init` and don't need to be kept.
 
 - **`layrgo done`** and **`layrgo spec`** run the `checks`, and read
   `sdd.mode` to decide whether every piece of work needs an approval.
+  `layrgo spec check --base` leaves out the `allow` globs.
 - **`layrgo update agents`** checks `sdd.enabled` and `sdd.mode` to decide
   whether `AGENTS.md` gets the workflow section and the guided-mode note.
 - **The skills** read `sdd.mode` to decide how to talk to you. Which stack
@@ -70,6 +72,33 @@ It's fine to edit by hand. Setting `sdd.mode: guided` and running
 `layrgo update agents` switches a project to guided mode. See
 [Recipes](./recipes) for turning the workflow off and changing agents. Edit
 `checks` to change what proves a change works.
+
+## `allow`
+
+`layrgo spec check --base`, which the `layrgo.yml` workflow runs on pull
+requests, fails a branch that changes files no completed work was checked on.
+Files under `specs/` never count. `allow` lists other files that don't, such as
+documentation:
+
+```yaml
+# Files a branch may change without tracked work ("layrgo spec check --base").
+allow:
+  - "docs/**"
+  - "**/*.md"
+```
+
+- Globs start at the repository root, as git reads them. `*` doesn't cross a
+  `/` and `**` does, so `*.md` is Markdown at the root and `**/*.md` is
+  Markdown anywhere.
+- Quote each entry: YAML reads a leading `*` as something else.
+- An entry can't be empty, start with `/` or `:`, or contain a `..` segment;
+  `layrgo` refuses the file and names the entry.
+- `--allow` flags on the command add to the list.
+- A list that allows everything, such as `**`, turns the check off. Changes to
+  `allow` show up in review like any other change to `layrgo.yaml`.
+
+The key needs a Layrgo with it; an older one ignores it, so a CI job pinned to
+one would count those files.
 
 ## In an adopted repository
 

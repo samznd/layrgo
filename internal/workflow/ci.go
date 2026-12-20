@@ -14,7 +14,7 @@ func CIWorkflow(ref string) string {
 const ciWorkflow = `# Written by layrgo. On a pull request it fails when the branch changes files
 # that no piece of work completed on the branch was checked on, and on every
 # run when a state.yaml is broken. Files under specs/ don't count; to let
-# others change without tracked work, add --allow, e.g. --allow 'docs/**'.
+# others change without tracked work, list globs under allow in layrgo.yaml.
 # See: layrgo spec check --help
 name: layrgo
 

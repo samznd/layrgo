@@ -43,8 +43,9 @@ v1.9.0 keeps the earlier options:
   `Layrgo-Work: <id>` line names, or of the next commit that records or
   completes work. A Git hook adds the line when one piece of work is in
   progress: `layrgo adopt` installs it (`--no-hook` skips it), and
-  `layrgo spec hook` adds it in any clone. `--allow` takes globs of files
-  that may change without tracked work. `layrgo init` and `layrgo adopt`
+  `layrgo spec hook` adds it in any clone. Files that may change without
+  tracked work, such as documentation, are listed as globs under `allow` in
+  `layrgo.yaml`, or given with `--allow`. `layrgo init` and `layrgo adopt`
   write `.github/workflows/layrgo.yml`, which runs the check on every pull
   request.
 - **New projects use the tracked workflow.** `layrgo init` sets up what

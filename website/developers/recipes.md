@@ -78,9 +78,8 @@ files. Code no completed work was checked on: commit it and run
 `layrgo done` (with `--new` and a description, if it's a change of its own).
 Work completed before the last code change: run `layrgo done` again. A file
 that's part of the wrong work, or none: end a commit's message with a line
-`Layrgo-Work: <id>`. If the files
-don't need tracked work (documentation, say), add `--allow` globs in
-`layrgo.yml`. "Can't find where the branch left" means the checkout has no
+`Layrgo-Work: <id>`. If the files don't need tracked work (documentation,
+say), list them under [`allow` in `layrgo.yaml`](./layrgo-yaml#allow). "Can't find where the branch left" means the checkout has no
 history: use `fetch-depth: 0`.
 
 **`... is not available yet`.** You chose a frontend that hasn't shipped. Use
