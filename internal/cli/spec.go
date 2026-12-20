@@ -22,7 +22,7 @@ var exitCodes = map[workflow.Kind]int{
 func SpecCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "spec",
-		Short: "Record, verify and complete changes (experimental)",
+		Short: "Record, verify and complete changes",
 		Long: `Keep track of changes in a repository set up with "layrgo adopt". Each one has a
 folder in specs/features/ with its spec.md and its state.yaml.
 

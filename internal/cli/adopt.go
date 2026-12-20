@@ -23,7 +23,7 @@ func AdoptCmd() *cobra.Command {
 	)
 	cmd := &cobra.Command{
 		Use:   "adopt",
-		Short: "Set up an existing repository for tracked changes (experimental)",
+		Short: "Set up an existing repository for tracked changes",
 		Long: `Set up the Git repository in the current directory, in any language, so that
 each change is recorded, checked on committed code and completed with
 "layrgo done", whether a developer or a coding agent makes it.

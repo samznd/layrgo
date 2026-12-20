@@ -26,7 +26,7 @@ delete it. Files that are already current are left alone.
 
 It doesn't update the skills in `.agents/skills/`. To move a v1.8 or v1.9
 project to the workflow `layrgo spec` keeps, skills included, see
-[Upgrading a project](../upgrading) (experimental).
+[Upgrading a project](../upgrading).
 
 It refuses projects on the layered layout, or on a framework, database or ORM
 that Layrgo no longer makes, and points to v1.9.0 for them.
