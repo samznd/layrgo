@@ -217,7 +217,7 @@ func TestUpdateKeepsSDDSection(t *testing.T) {
 // and renders the full-stack AGENTS.md.
 func TestUpdate_FullStack(t *testing.T) {
 	root := t.TempDir()
-	o := fullstack.Options{Name: "shop", Framework: "stdlib", Database: "postgres", Frontend: true}
+	o := fullstack.Options{Name: "shop", Framework: "stdlib", Database: "postgres", Frontend: fullstack.FrontendVite}
 	if err := fullstack.Write(root, o, nil); err != nil {
 		t.Fatal(err)
 	}

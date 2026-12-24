@@ -61,11 +61,46 @@ type Options struct {
 	Name      string // project name; the backend's module is <Name>/backend
 	Framework string // lowercase: stdlib
 	Database  string // lowercase: postgres, sqlite
-	Frontend  bool   // add the React + Vite frontend
+	Frontend  string // FrontendNone, FrontendVite or FrontendNext
 	SDD       bool   // the project uses spec-driven development
 	Guided    bool   // SDD guided mode: the person isn't a developer
 	Tracked   bool   // "layrgo spec" keeps the work's state (an upgraded project)
 }
+
+// The frontends a project can have, as layrgo.yaml names them; none is the
+// empty string.
+const (
+	FrontendNone = ""
+	FrontendVite = "vite"
+	FrontendNext = "nextjs"
+)
+
+// FrontendOf is the frontend for layrgo.yaml's frontend.framework value, in
+// which "none" means no frontend.
+func FrontendOf(framework string) string {
+	if framework == "none" {
+		return FrontendNone
+	}
+	return framework
+}
+
+// DetectFrontend says which frontend the project at root has, from its
+// files: a Next.js config means Next.js, any other frontend/package.json
+// means Vite.
+func DetectFrontend(root string) string {
+	for _, name := range []string{"next.config.ts", "next.config.mjs", "next.config.js"} {
+		if _, err := os.Stat(filepath.Join(root, "frontend", name)); err == nil {
+			return FrontendNext
+		}
+	}
+	if _, err := os.Stat(filepath.Join(root, "frontend", "package.json")); err == nil {
+		return FrontendVite
+	}
+	return FrontendNone
+}
+
+// HasFrontend reports whether the project has a frontend.
+func (o Options) HasFrontend() bool { return o.Frontend != FrontendNone }
 
 // File is one generated file.
 type File struct {
@@ -83,14 +118,24 @@ type data struct {
 	GenServer     string
 	Database      string
 	DatabaseName  string
-	Frontend      bool
+	Frontend      bool // any frontend
+	Vite          bool // the React + Vite frontend
+	Next          bool // the Next.js frontend
 	SDD           bool
 	Guided        bool
 	Tracked       bool
 }
 
-// Validate reports a framework or database this shape doesn't support.
+// Validate reports a framework, database or frontend this shape doesn't
+// support.
 func (o Options) Validate() error {
+	switch o.Frontend {
+	case FrontendNone, FrontendVite:
+	case FrontendNext:
+		return fmt.Errorf("the Next.js frontend isn't available in this Layrgo yet; use vite or none")
+	default:
+		return fmt.Errorf("unknown frontend %q (this Layrgo makes vite, or none)", o.Frontend)
+	}
 	if _, ok := Frameworks[o.Framework]; !ok {
 		return fmt.Errorf("this Layrgo supports only net/http, and the project uses %q; Layrgo %s was the last release for it", o.Framework, LastRelease)
 	}
@@ -143,7 +188,9 @@ func renderDir(root string, o Options) ([]File, error) {
 		GenServer:     Frameworks[o.Framework],
 		Database:      o.Database,
 		DatabaseName:  databaseNames[o.Database],
-		Frontend:      o.Frontend,
+		Frontend:      o.HasFrontend(),
+		Vite:          o.Frontend == FrontendVite,
+		Next:          o.Frontend == FrontendNext,
 		SDD:           o.SDD,
 		Guided:        o.SDD && o.Guided,
 		Tracked:       o.SDD && o.Tracked,
@@ -155,7 +202,7 @@ func renderDir(root string, o Options) ([]File, error) {
 			return err
 		}
 		rel := strings.TrimSuffix(strings.TrimPrefix(p, root+"/"), ".tmpl")
-		if !o.Frontend && strings.HasPrefix(rel, "frontend/") {
+		if !o.HasFrontend() && strings.HasPrefix(rel, "frontend/") {
 			return nil
 		}
 
@@ -244,7 +291,7 @@ func OptionsFromConfig(c project.Config) Options {
 		Name:      c.Name,
 		Framework: c.Backend.Framework,
 		Database:  c.Backend.Database,
-		Frontend:  c.Frontend.Framework == "vite",
+		Frontend:  FrontendOf(c.Frontend.Framework),
 		SDD:       c.SDD.Enabled,
 		Guided:    c.SDD.Enabled && c.SDD.Mode == "guided",
 		Tracked:   c.SDD.Enabled && c.Tracked(),

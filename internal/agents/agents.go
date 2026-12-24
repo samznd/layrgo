@@ -135,12 +135,11 @@ func renderFullStack(root string, override *project.Config) ([]fullstack.File, e
 	if err != nil {
 		return nil, err
 	}
-	_, statErr := os.Stat(filepath.Join(root, "frontend", "package.json"))
 	o := fullstack.Options{
 		Name:      name,
 		Framework: stack.Framework,
 		Database:  stack.Database,
-		Frontend:  statErr == nil,
+		Frontend:  fullstack.DetectFrontend(root),
 		SDD:       hasConfig && cfg.SDD.Enabled,
 		Guided:    hasConfig && cfg.SDD.Enabled && cfg.SDD.Mode == "guided",
 		Tracked:   hasConfig && cfg.SDD.Enabled && cfg.Tracked(),

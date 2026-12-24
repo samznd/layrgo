@@ -58,8 +58,8 @@ written, saying so.
 Without arguments, `layrgo init` asks, in order:
 
 1. Project name
-2. Frontend: *React + Vite (recommended)*, *None, API only*, *Next.js (not
-   available yet)*
+2. Frontend: *React + Vite (recommended)*, *None, API only*, *Next.js, for
+   pages found in search (not available yet)*
 3. Database: *PostgreSQL* or *SQLite*
 4. Set up spec-driven development? (default yes)
 5. Are you a software developer? (No turns on guided mode)

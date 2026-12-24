@@ -31,7 +31,7 @@ var (
 // a project yet, with where each one stands. Choosing one fails before
 // anything is written, instead of producing a half-built project.
 var Unavailable = map[string]map[string]string{
-	"frontend":     {"nextjs": "planned, with no date"},
+	"frontend":     {"nextjs": "being built, in milestone 6"},
 	"repository":   {"separate": "deferred, with no date"},
 	"architecture": {"microservices": "deferred, with no date"},
 }
