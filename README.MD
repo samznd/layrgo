@@ -147,7 +147,8 @@ shop/
 │                             TanStack Router with Vite, Server Components with Next.js; feature folders that ESLint enforces
 ├── Makefile                  install, db, dev, generate, check-generated, lint, test, test-db, e2e, check
 ├── docker-compose.yml        PostgreSQL, and a throwaway one for tests
-├── .github/workflows/        ci.yml (check-generated, lint, test) and layrgo.yml (spec check)
+├── .github/                  workflows: ci.yml (check-generated, lint, test) and layrgo.yml (spec check);
+│                             dependabot.yml: weekly dependency updates
 ├── layrgo.yaml               how it was set up, and the checks that prove a change works
 ├── specs/                    the constitution, the architecture, one folder per piece of work
 ├── .agents/skills/           sdd-minimal, sdd-standard, layrgo-backend (and layrgo-frontend)
@@ -303,6 +304,22 @@ pnpm build    # fails on broken internal links
 
 Merging a change under `website/` to `master` publishes it to
 [samznd.github.io/layrgo](https://samznd.github.io/layrgo/) through the `docs` workflow.
+
+### Keeping the frontends current
+
+The frontend templates pin exact versions, with lockfiles, so every project a
+release makes is the same and known to pass its checks. Every Monday the
+`frontend-updates` workflow runs `scripts/update-frontend.sh`, which moves both
+frontends to their latest versions, then makes a project with each and runs
+its `make check`, Cypress included. When that passes, it records the update
+with the `dependency` risk and opens a pull request; approve it, then run
+`layrgo done` on its branch and push. The workflow needs "Allow GitHub Actions
+to create and approve pull requests" in the repository's Actions settings.
+
+A package that can't take its newest major version yet is held in
+`scripts/update-frontend.sh`, with the reason, and still moves within its
+range: TypeScript stays on 5 until the lint tools support 7. Run the script by
+hand with `scripts/update-frontend.sh > summary.md`.
 
 ## Releases
 

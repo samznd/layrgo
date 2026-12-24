@@ -201,7 +201,8 @@ Files under `specs/` never count. List other files that may change without
 tracked work under [`allow` in `layrgo.yaml`](./layrgo-yaml#allow), such as
 `"docs/**"`; `--allow` adds globs for one run. In CI the checkout needs the branch's
 history (`fetch-depth: 0` on GitHub); the `layrgo.yml` workflow that `init`
-and `adopt` write has it.
+and `adopt` write has it. That workflow skips Dependabot's dependency updates:
+a person reviews and merges them, and the project's other checks still run.
 
 `layrgo done` and every `spec` command take `--json`. The ones that change existing work also
 take `--revision`, which refuses if the state has changed since you read it.

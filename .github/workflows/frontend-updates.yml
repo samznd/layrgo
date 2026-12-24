@@ -1,0 +1,110 @@
+# Every Monday, moves the frontend templates' packages to their latest
+# versions, runs the full-stack integration test for both frontends (make
+# check, Cypress included), and opens a pull request when it passes.
+#
+# A dependency change needs a person's approval (specs/constitution.md, rule
+# 2), so the job records the update with the dependency risk and stops there.
+# Approving the pull request is that approval: `layrgo done` on the branch
+# then counts the review, runs the checks and completes the work.
+#
+# Opening pull requests needs "Allow GitHub Actions to create and approve pull
+# requests" in the repository's Actions settings.
+name: frontend-updates
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: frontend-updates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 8.8.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Skip while an earlier update is open
+        id: open
+        run: |
+          if [ -n "$(gh pr list --state open --search 'head:deps/frontend-' --json number --jq '.[].number')" ]; then
+            echo "An earlier frontend update is still open; skipping this week."
+            echo "skip=true" >>"$GITHUB_OUTPUT"
+          fi
+
+      - name: Update the packages
+        id: update
+        if: steps.open.outputs.skip != 'true'
+        run: |
+          ./scripts/update-frontend.sh >"$RUNNER_TEMP/summary.md"
+          if git diff --quiet -- internal/fullstack/files; then
+            echo "Every package is already on its latest version."
+          else
+            echo "changed=true" >>"$GITHUB_OUTPUT"
+          fi
+
+      - name: Test both frontends
+        if: steps.update.outputs.changed == 'true'
+        env:
+          LAYRGO_IT_FRONTEND: "1"
+        run: go test ./internal/scaffold/ -count=1 -timeout=40m -v -run 'TestFullStackIntegration_Frontend'
+
+      - name: Record the update and open a pull request
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          day=$(date -u +%F)
+          branch="deps/frontend-$day"
+          name="frontend-packages-$(date -u +%Y%m%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+
+          id=$(go run ./cmd/layrgo spec new "$name" --risk dependency --json \
+            --title "Frontend packages to their latest versions ($day)" \
+            --problem "Newer versions of the frontend templates' packages are out." \
+            --fix "Move both frontend templates to the latest versions scripts/update-frontend.sh finds, keeping held packages in their range." \
+            --ac "A project made with each frontend passes make check, Cypress included" | jq -r .id)
+          git add specs
+          git commit -q -m "Record $id" -m "Layrgo-Work: $id"
+          git add internal/fullstack/files
+          git commit -q -m "Frontend packages to their latest versions" -m "Layrgo-Work: $id"
+          git push origin "$branch"
+
+          {
+            echo "The frontend templates' packages, moved to their latest versions by the weekly \`frontend-updates\` job. The full-stack integration test passed for both frontends: a project made with each runs \`make check\`, Cypress included."
+            echo
+            cat "$RUNNER_TEMP/summary.md"
+            echo
+            echo "This is a dependency change, so it's recorded as \`$id\` with the \`dependency\` risk and waits for a person's approval. To finish it:"
+            echo
+            echo "1. Review the changes, and approve this pull request."
+            echo "2. On the branch, run \`layrgo done\`: it counts your review as the approval, runs the checks and records the completion. Then push."
+            echo
+            echo '```bash'
+            echo "git fetch origin $branch && git checkout $branch"
+            echo "layrgo done"
+            echo "git push"
+            echo '```'
+          } >"$RUNNER_TEMP/body.md"
+          gh pr create --base master --head "$branch" \
+            --title "Frontend packages to their latest versions ($day)" \
+            --body-file "$RUNNER_TEMP/body.md"

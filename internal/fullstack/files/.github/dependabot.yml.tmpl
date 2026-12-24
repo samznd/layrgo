@@ -1,0 +1,36 @@
+# Keeps the project's dependencies current: once a week, one pull request per
+# kind of dependency, run through the project's checks in CI. Review and merge
+# them like any other change.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /backend
+    schedule:
+      interval: weekly
+    groups:
+      go:
+        patterns: ["*"]
+[%- if .Frontend %]
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    groups:
+      frontend:
+        patterns: ["*"]
+    ignore:
+      # typescript-eslint[% if .Next %], eslint-config-next[% end %] and openapi-typescript
+      # support only TypeScript 5 for now.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # Matches the Node.js version the project runs on (engines in package.json).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+[%- end %]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

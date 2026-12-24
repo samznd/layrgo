@@ -39,9 +39,11 @@ shop/
 ├── scripts/                       dev.sh, e2e.sh
 ├── Makefile
 ├── docker-compose.yml             PostgreSQL: `db`, and `db-test` for the tests
-├── .github/workflows/
-│   ├── ci.yml                     check-generated, lint, test
-│   └── layrgo.yml                 layrgo spec check, on every pull request
+├── .github/
+│   ├── dependabot.yml             weekly updates for Go modules, frontend packages and actions
+│   └── workflows/
+│       ├── ci.yml                 check-generated, lint, test
+│       └── layrgo.yml             layrgo spec check, on every pull request but Dependabot's
 ├── layrgo.yaml                    the setup, and the checks `layrgo done` runs   
 ├── specs/                         constitution.md, architecture/, and features/ for each piece of work
 ├── .agents/skills/                sdd-minimal, sdd-standard, layrgo-backend (and layrgo-frontend)

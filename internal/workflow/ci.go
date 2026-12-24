@@ -15,6 +15,8 @@ const ciWorkflow = `# Written by layrgo. On a pull request it fails when the bra
 # that no piece of work completed on the branch was checked on, and on every
 # run when a state.yaml is broken. Files under specs/ don't count; to let
 # others change without tracked work, list globs under allow in layrgo.yaml.
+# Dependabot's dependency updates skip it: a person reviews and merges them,
+# and the project's other checks still run on them.
 # See: layrgo spec check --help
 name: layrgo
 
@@ -25,6 +27,7 @@ on:
 
 jobs:
   spec-check:
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
