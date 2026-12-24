@@ -1,0 +1,36 @@
+import { http, HttpResponse } from "msw";
+import type { ApiError, NewNote, Note } from "@/lib/api-client";
+
+// An in-memory stand-in for the Go API, answering as api/openapi.yaml says.
+// Each test starts from an empty list (see resetNotes in setup.ts).
+let notes: Note[] = [];
+let nextId = 1;
+
+/** resetNotes empties the stand-in, then adds the given notes. */
+export function resetNotes(...seed: Omit<Note, "id" | "createdAt">[]) {
+  notes = [];
+  nextId = 1;
+  for (const note of seed) addNote(note);
+}
+
+function addNote({ title, body }: NewNote): Note {
+  const note: Note = { id: nextId++, title, body: body ?? "", createdAt: new Date().toISOString() };
+  notes = [note, ...notes];
+  return note;
+}
+
+export const handlers = [
+  http.get("*/api/v1/notes", () => HttpResponse.json(notes)),
+  http.get("*/api/v1/notes/:id", ({ params }) => {
+    const note = notes.find((n) => n.id === Number(params.id));
+    if (!note) return HttpResponse.json<ApiError>({ message: "note not found" }, { status: 404 });
+    return HttpResponse.json(note);
+  }),
+  http.post("*/api/v1/notes", async ({ request }) => {
+    const body = (await request.json()) as NewNote;
+    if (!body.title.trim()) {
+      return HttpResponse.json<ApiError>({ message: "title is required" }, { status: 400 });
+    }
+    return HttpResponse.json(addNote(body), { status: 201 });
+  }),
+];

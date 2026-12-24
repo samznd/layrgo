@@ -132,9 +132,10 @@ func (o Options) Validate() error {
 	switch o.Frontend {
 	case FrontendNone, FrontendVite:
 	case FrontendNext:
-		return fmt.Errorf("the Next.js frontend isn't available in this Layrgo yet; use vite or none")
+		// Rendered here; "layrgo init" offers it once the rest of the project
+		// supports it (see project.Unavailable).
 	default:
-		return fmt.Errorf("unknown frontend %q (this Layrgo makes vite, or none)", o.Frontend)
+		return fmt.Errorf("unknown frontend %q (this Layrgo makes vite, nextjs, or none)", o.Frontend)
 	}
 	if _, ok := Frameworks[o.Framework]; !ok {
 		return fmt.Errorf("this Layrgo supports only net/http, and the project uses %q; Layrgo %s was the last release for it", o.Framework, LastRelease)
@@ -202,8 +203,15 @@ func renderDir(root string, o Options) ([]File, error) {
 			return err
 		}
 		rel := strings.TrimSuffix(strings.TrimPrefix(p, root+"/"), ".tmpl")
-		if !o.HasFrontend() && strings.HasPrefix(rel, "frontend/") {
-			return nil
+		// Each frontend's templates are in their own folder, and become
+		// frontend/ in a project that has that frontend.
+		for folder, frontend := range map[string]string{"frontend-vite/": FrontendVite, "frontend-next/": FrontendNext} {
+			if strings.HasPrefix(rel, folder) {
+				if o.Frontend != frontend {
+					return nil
+				}
+				rel = "frontend/" + strings.TrimPrefix(rel, folder)
+			}
 		}
 
 		src, err := fs.ReadFile(files, p)

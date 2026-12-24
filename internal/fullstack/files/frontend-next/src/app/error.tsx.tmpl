@@ -1,0 +1,20 @@
+"use client";
+
+/** The page shown when a page fails to load, such as when the API is down. */
+export default function Error({
+  error,
+  retry,
+}: {
+  error: Error & { digest?: string };
+  retry: () => void;
+}) {
+  return (
+    <main className="mx-auto max-w-xl space-y-4 p-6">
+      <h1 className="text-2xl font-semibold">Something went wrong</h1>
+      <p role="alert">{error.message}</p>
+      <button type="button" onClick={() => retry()} className="underline">
+        Try again
+      </button>
+    </main>
+  );
+}

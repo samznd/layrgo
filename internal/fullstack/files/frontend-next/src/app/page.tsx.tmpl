@@ -1,0 +1,30 @@
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { Suspense } from "react";
+import { notesQuery } from "@/features/notes/api/get-notes";
+import { NoteForm } from "@/features/notes/components/note-form";
+import { NotesList } from "@/features/notes/components/notes-list";
+import { makeQueryClient } from "@/lib/react-query";
+
+export default function NotesPage() {
+  return (
+    <main className="mx-auto max-w-xl space-y-6 p-6">
+      <h1 className="text-2xl font-semibold">Notes</h1>
+      <NoteForm />
+      <Suspense fallback={<p>Loading…</p>}>
+        <NotesData />
+      </Suspense>
+    </main>
+  );
+}
+
+// NotesData loads the notes on the server, so the page arrives with them, and
+// hands them to the browser's query client.
+async function NotesData() {
+  const queryClient = makeQueryClient();
+  await queryClient.fetchQuery(notesQuery());
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <NotesList />
+    </HydrationBoundary>
+  );
+}

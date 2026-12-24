@@ -1,0 +1,22 @@
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { api, toError, type Note } from "@/lib/api-client";
+
+/** notesKey is the key of every query about notes. */
+export const notesKey = ["notes"] as const;
+
+/** getNotes loads every note, newest first. */
+export async function getNotes(): Promise<Note[]> {
+  const { data, error, response } = await api.GET("/notes");
+  if (!data) throw toError(error, response);
+  return data;
+}
+
+/** notesQuery is the query for every note, the same on the server and in the browser. */
+export function notesQuery() {
+  return queryOptions({ queryKey: notesKey, queryFn: getNotes });
+}
+
+/** useNotes reads every note, suspending until they're loaded. */
+export function useNotes() {
+  return useSuspenseQuery(notesQuery());
+}
