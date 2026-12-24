@@ -14,6 +14,12 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
   server. It shares the React + Vite frontend's structure, ESLint rules,
   notes feature and tests. The dev server is on `:3001`, `make test` also
   runs the production build, and `make e2e` runs Cypress against it.
+- **New projects keep their dependencies current.** `layrgo init` adds
+  `.github/dependabot.yml`: one pull request a week each for Go modules,
+  frontend packages and GitHub Actions, run through the project's checks.
+  The Layrgo check in `layrgo.yml` skips Dependabot's pull requests, which a
+  person reviews and merges. Layrgo's own frontend templates move to the
+  latest versions every week, tested end to end before they're proposed.
 
 ### Changed
 - **The React + Vite frontend follows bulletproof-react's structure.** New

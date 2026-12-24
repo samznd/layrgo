@@ -104,3 +104,26 @@ func TestFrontendTemplatesDontOverlap(t *testing.T) {
 		}
 	}
 }
+
+// Every project gets Dependabot for its Go modules and GitHub Actions, and
+// for its frontend's packages when it has one.
+func TestDependabot(t *testing.T) {
+	for fe, wantNPM := range map[string]bool{FrontendNone: false, FrontendVite: true, FrontendNext: true} {
+		fs, err := Files(Options{Name: "shop", Framework: "stdlib", Database: "sqlite", Frontend: fe})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got string
+		for _, f := range fs {
+			if f.Rel == ".github/dependabot.yml" {
+				got = f.Content
+			}
+		}
+		if !strings.Contains(got, "package-ecosystem: gomod") || !strings.Contains(got, "package-ecosystem: github-actions") {
+			t.Errorf("%q: dependabot.yml:\n%s", fe, got)
+		}
+		if strings.Contains(got, "package-ecosystem: npm") != wantNPM {
+			t.Errorf("%q: npm updates = %v, want %v", fe, !wantNPM, wantNPM)
+		}
+	}
+}
