@@ -19,7 +19,7 @@ write code: approvals come in plain language, and risks are spelled out.
 ### Apps with screens, and a structure for large apps
 
 The project is a complete app: the screens people use (a website built with
-React and Vite) and the server behind them, connected by a written agreement
+React and Vite, or with Next.js) and the server behind them, connected by a written agreement
 about what they send each other. Both sides are built from that agreement, and
 an automatic check fails if one side drifts from it. You can also leave the
 screens out and have only the server.

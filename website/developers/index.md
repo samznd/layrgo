@@ -33,7 +33,8 @@ git init && git add -A && git commit -m "Project made by layrgo init"
 make dev      # API on :3000, app on http://localhost:5173
 ```
 
-Leave out `--frontend vite` for the API alone. See
+Use `--frontend nextjs` for pages rendered on a server (the app is then on
+:3001), or leave `--frontend` out for the API alone. See
 [the generated project](./project-layout).
 
 ## In a repository you already have
