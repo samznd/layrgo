@@ -111,7 +111,7 @@ Scaffolding refuses to write into a non-empty directory; pass --force to overrid
 func init() {
 	f := InitCmd.Flags()
 	f.StringVar(&flagDatabase, "database", "", "database: postgres or sqlite")
-	f.StringVar(&flagFrontend, "frontend", "none", "frontend: none (API only) or vite (React + Vite); nextjs is not available yet")
+	f.StringVar(&flagFrontend, "frontend", "none", "frontend: none (API only), vite (React + Vite) or nextjs (Next.js)")
 	f.BoolVar(&flagForce, "force", false, "scaffold into a non-empty directory, overwriting existing files")
 
 	f.BoolVar(&flagSDD, "sdd", true, "set up spec-driven development (layrgo.yaml, specs/, skills); --sdd=false leaves it out")

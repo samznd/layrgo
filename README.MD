@@ -93,11 +93,11 @@ every approval comes as a plain-language summary, with risks flagged.
 ### A new project
 
 ```bash
-layrgo init shop --database sqlite --frontend vite
+layrgo init shop --database sqlite --frontend vite   # or nextjs; leave it out for an API only
 
 cd shop
 git init && layrgo spec hook && git add -A && git commit -m "Project made by layrgo init"
-make dev     # API on :3000, app on http://localhost:5173
+make dev     # API on :3000, app on http://localhost:5173 (Next.js: :3001)
 make check   # what CI runs: generated code, lint, tests, Cypress
 ```
 
@@ -126,8 +126,8 @@ of framework. It was the workflow: the agent writes a plan, waits for your
 approval, and can't call the work done until the checks pass on committed
 code. Every extra stack spread the work thinner and made that workflow harder
 to keep right. So Layrgo now makes one project: a Go modular monolith on
-`net/http` and `database/sql`, with PostgreSQL or SQLite, and React + Vite if
-you want a frontend. The effort goes into the workflow and into showing it
+`net/http` and `database/sql`, with PostgreSQL or SQLite, and React + Vite or
+Next.js if you want a frontend. The effort goes into the workflow and into showing it
 works on real code.
 
 v1.9.0 still has the earlier options (the layered layout, Gin, Echo, Chi,
@@ -143,7 +143,8 @@ go install github.com/samznd/layrgo/cmd/layrgo@v1.9.0
 shop/
 ├── api/openapi.yaml          the contract: change it first, then `make generate`
 ├── backend/                  Go module: cmd/server, internal/{api,app,modules,platform,archtest}
-├── frontend/                 with --frontend vite: React, TypeScript, TanStack Router and Query, RHF + Zod, Tailwind
+├── frontend/                 with --frontend vite or nextjs: React, TypeScript, TanStack Query, RHF + Zod, Tailwind;
+│                             TanStack Router with Vite, Server Components with Next.js; feature folders that ESLint enforces
 ├── Makefile                  install, db, dev, generate, check-generated, lint, test, test-db, e2e, check
 ├── docker-compose.yml        PostgreSQL, and a throwaway one for tests
 ├── .github/workflows/        ci.yml (check-generated, lint, test) and layrgo.yml (spec check)
@@ -182,7 +183,7 @@ Every flag, example and exit code is in the [command reference](https://samznd.g
 
 ```bash
 layrgo init                  # interactive wizard
-layrgo init shop --database postgres [--frontend vite] [--sdd-mode guided]
+layrgo init shop --database postgres [--frontend vite|nextjs] [--sdd-mode guided]
 layrgo adopt --check "test=..."   # set up a repository you already have
 layrgo done                  # check committed code and complete the work, in one step
 layrgo spec                  # record, approve and follow work; check a branch
@@ -196,7 +197,7 @@ layrgo version
 | Flag          | Description                    |
 | ------------- | ------------------------------ |
 | `--database`  | `postgres` or `sqlite`         |
-| `--frontend`  | `none` (default, API only) or `vite` (React + Vite). `nextjs` is planned |
+| `--frontend`  | `none` (default, API only), `vite` (React + Vite) or `nextjs` (Next.js, pages rendered on a server) |
 | `--sdd`       | Set up the workflow (default `true`); `--sdd=false` leaves it out |
 | `--sdd-mode`  | `standard` (default) or `guided`, for people who aren't software developers |
 | `--agents`    | Coding agents to set up for: any of `codex`, `claude`, `cursor` (default all three) |
@@ -326,7 +327,8 @@ are set, and each milestone is approved before it starts.
 - [x] M3: the skills evaluated in Cursor ([results](docs/sdd/m3-results.md))
 - [x] M4: one stack, the workflow in new projects, a CI check, and evidence from real code ([plan](docs/specs/ai-dlc-m4.md)): real features in [Layrgo](docs/sdd/m4-layrgo-feature.md) and [a Next.js site](docs/sdd/m4-portfolio-feature.md), and a [comparison](docs/sdd/m4-comparison.md). In v2.0.0
 - [x] M5: fewer steps, for developers and agents alike: `layrgo done`, questions at a terminal, commits tied to work, approval from pull request reviews ([plan](docs/specs/ai-dlc-m5.md)). In v2.0.0
-- [ ] Later, not yet planned: Next.js frontend, MCP server, release readiness
+- [ ] M6: a Next.js frontend for new projects, on the latest Next.js, with the Vite frontend moved to the same structure ([plan](docs/specs/ai-dlc-m6.md)). In progress
+- [ ] Later, not yet planned: MCP server, release readiness
 - Deferred, with no date: separate frontend and backend repositories; microservices
 
 Done before the lifecycle: scaffolding with Docker and pinned dependencies,

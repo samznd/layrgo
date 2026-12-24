@@ -98,7 +98,6 @@ func TestConfigValidate(t *testing.T) {
 		mutate func(*Config)
 		status string
 	}{
-		{func(c *Config) { c.Frontend.Framework = "nextjs" }, "being built"},
 		{func(c *Config) { c.Repository = "separate" }, "deferred"},
 		{func(c *Config) { c.Backend.Architecture = "microservices" }, "deferred"},
 	} {

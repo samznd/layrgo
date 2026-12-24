@@ -5,6 +5,16 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+### Added
+- **A Next.js frontend for new projects.** `layrgo init --frontend nextjs`,
+  or *Next.js* in the wizard, makes the Go API with a Next.js 16 frontend on
+  its latest version. Pages are Server Components that load data from the Go
+  API inside `<Suspense>` and hand it to TanStack Query, so they arrive with
+  their content; the browser calls `/api`, which Next.js forwards to the Go
+  server. It shares the React + Vite frontend's structure, ESLint rules,
+  notes feature and tests. The dev server is on `:3001`, `make test` also
+  runs the production build, and `make e2e` runs Cypress against it.
+
 ### Changed
 - **The React + Vite frontend follows bulletproof-react's structure.** New
   projects put pages and routes in `src/app/`, each feature's calls in

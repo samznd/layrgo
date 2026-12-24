@@ -31,7 +31,6 @@ var (
 // a project yet, with where each one stands. Choosing one fails before
 // anything is written, instead of producing a half-built project.
 var Unavailable = map[string]map[string]string{
-	"frontend":     {"nextjs": "being built, in milestone 6"},
 	"repository":   {"separate": "deferred, with no date"},
 	"architecture": {"microservices": "deferred, with no date"},
 }
@@ -245,8 +244,6 @@ func CheckAvailable(option, value string) error {
 
 func availableHint(option string) string {
 	switch option {
-	case "frontend":
-		return `Use "vite" (React + Vite) or "none" (an API-only project) for now.`
 	case "repository":
 		return `Use "monorepo" for now.`
 	case "architecture":

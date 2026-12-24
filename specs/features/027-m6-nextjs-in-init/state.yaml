@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 027-m6-nextjs-in-init
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: 'M6 part 3: layrgo init --frontend nextjs'
+    status: completed
+    depends_on: []
+    criteria: [AC-1, AC-2, AC-3]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: e802c54868d550c9be3888253093f45be76b6687
+    clean: true
+    spec_hash: ea80003a4afe06286be8abe56f7b68740b7e410577b7c09765d27c2730e68f15
+    at: 2026-12-24T11:31:28Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: e802c54868d550c9be3888253093f45be76b6687
+    clean: true
+    spec_hash: ea80003a4afe06286be8abe56f7b68740b7e410577b7c09765d27c2730e68f15
+    at: 2026-12-24T11:31:29Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: e802c54868d550c9be3888253093f45be76b6687
+    clean: true
+    spec_hash: ea80003a4afe06286be8abe56f7b68740b7e410577b7c09765d27c2730e68f15
+    at: 2026-12-24T11:31:30Z
+history:
+  - at: 2026-12-24T11:31:27Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-24T11:31:27Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-24T11:31:30Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed

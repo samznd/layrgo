@@ -36,7 +36,7 @@ checks:
 |---|---|---|
 | `version` | `1` | The file format's version |
 | `name` | your project's name | The backend's Go module path is `<name>/backend` |
-| `frontend.framework` | `none`, `vite`, `nextjs` | `nextjs` is planned |
+| `frontend.framework` | `none`, `vite`, `nextjs` | `vite`: an app that runs in the browser; `nextjs`: pages rendered on a server |
 | `repository` | `monorepo`, `separate` | Only `monorepo` today |
 | `backend.architecture` | `modular-monolith`, `microservices` | `microservices` is deferred |
 | `backend.framework` | `stdlib` | `net/http` |

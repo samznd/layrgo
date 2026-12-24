@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 028-readme-nextjs
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: 'README: the Next.js frontend in the quick start, stack and layout'
+    status: completed
+    depends_on: []
+    criteria: [AC-1]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: bd26c0d601a9c0c04d6f775a47520020e62a84fa
+    clean: true
+    spec_hash: 4ac9563da965b428095310e2b2b261e056aa9c168d302a69915b1af1c73428e1
+    at: 2026-12-24T11:36:00Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: bd26c0d601a9c0c04d6f775a47520020e62a84fa
+    clean: true
+    spec_hash: 4ac9563da965b428095310e2b2b261e056aa9c168d302a69915b1af1c73428e1
+    at: 2026-12-24T11:36:02Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: bd26c0d601a9c0c04d6f775a47520020e62a84fa
+    clean: true
+    spec_hash: 4ac9563da965b428095310e2b2b261e056aa9c168d302a69915b1af1c73428e1
+    at: 2026-12-24T11:36:02Z
+history:
+  - at: 2026-12-24T11:36:00Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-24T11:36:00Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-24T11:36:03Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed

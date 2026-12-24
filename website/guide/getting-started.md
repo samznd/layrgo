@@ -28,9 +28,12 @@ layrgo init
 
 Layrgo will ask you some questions. If you're unsure, the suggested answers
 work. The first asks whether your app has screens: the suggested answer,
-**React + Vite**, gives you a website and the server behind it. That one needs
-[Node.js](https://nodejs.org) and [pnpm](https://pnpm.io/installation)
-installed; Layrgo tells you if they're missing. Two other questions affect what
+**React + Vite**, gives you a website and the server behind it. Pick
+**Next.js** instead when people should find your pages through a search
+engine: its pages are built on a server, so they arrive ready to read. Either
+one needs [Node.js](https://nodejs.org) and
+[pnpm](https://pnpm.io/installation) installed; Layrgo tells you if they're
+missing. Two other questions affect what
 this guide describes:
 
 - **Set up spec-driven development?** Answer Yes. This is what makes the agent
