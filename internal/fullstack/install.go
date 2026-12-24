@@ -47,7 +47,7 @@ func Install(root string, o Options, out io.Writer) (note string, err error) {
 		}
 	}
 
-	if !o.Frontend {
+	if !o.HasFrontend() {
 		return "", nil
 	}
 	if _, err := exec.LookPath("pnpm"); err != nil {

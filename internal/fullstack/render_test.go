@@ -14,7 +14,7 @@ func TestRenderAll(t *testing.T) {
 	out := os.Getenv("LAYRGO_FULLSTACK_OUT")
 	for fw := range Frameworks {
 		for _, db := range Databases {
-			for _, fe := range []bool{true, false} {
+			for _, fe := range []string{FrontendVite, FrontendNone} {
 				o := Options{Name: "shop", Framework: fw, Database: db, Frontend: fe}
 				fs, err := Files(o)
 				if err != nil {
@@ -34,7 +34,7 @@ func TestRenderAll(t *testing.T) {
 					}
 				}
 				if out != "" {
-					dir := filepath.Join(out, fw+"-"+db+map[bool]string{true: "-fe", false: "-api"}[fe])
+					dir := filepath.Join(out, fw+"-"+db+map[bool]string{true: "-fe", false: "-api"}[fe != FrontendNone])
 					if err := Write(dir, o, nil); err != nil {
 						t.Fatal(err)
 					}

@@ -80,8 +80,8 @@ func TestSDDFlags_ModeAndAgents(t *testing.T) {
 func TestSDDFlags_UnshippedFrontend(t *testing.T) {
 	baseFlags(t)
 	flagFrontend = "NextJS"
-	if _, err := configFromFlags("myapi"); !errors.Is(err, project.ErrNotAvailable) || !strings.Contains(err.Error(), "planned") {
-		t.Errorf("err = %v, want not available, saying planned", err)
+	if _, err := configFromFlags("myapi"); !errors.Is(err, project.ErrNotAvailable) || !strings.Contains(err.Error(), "being built") {
+		t.Errorf("err = %v, want not available, saying it is being built", err)
 	}
 
 	baseFlags(t)
@@ -149,7 +149,7 @@ func scripted(t *testing.T, answers ...any) *[]string {
 func TestWizard_UnshippedFrontendAsksAgain(t *testing.T) {
 	asked := scripted(t,
 		"shop",
-		"Next.js (not available yet)", // not shipped: asked again
+		"Next.js, for pages found in search (not available yet)", // not shipped: asked again
 		"None, API only",
 		"PostgreSQL",
 		true,  // set up SDD
