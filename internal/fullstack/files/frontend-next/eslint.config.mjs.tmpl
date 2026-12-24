@@ -1,0 +1,122 @@
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+import prettier from "eslint-config-prettier";
+import boundaries from "eslint-plugin-boundaries";
+import checkFile from "eslint-plugin-check-file";
+
+const useApiClient = "Use the generated API client (@/lib/api-client) instead.";
+
+export default defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  {
+    // How the code is organised, after bulletproof-react: shared code, then
+    // features, then app/, which composes them. Code only imports from its
+    // own layer or the ones before it, and a feature never imports another.
+    files: ["src/**/*.{ts,tsx}"],
+    plugins: { boundaries },
+    settings: {
+      "import/resolver": { typescript: { alwaysTryTypes: true } },
+      "boundaries/elements": [
+        { type: "app", pattern: "src/app" },
+        { type: "feature", pattern: "src/features/*", capture: ["feature"] },
+        { type: "shared", pattern: "src/(components|config|hooks|lib|testing|types|utils|api)" },
+      ],
+    },
+    rules: {
+      "boundaries/dependencies": [
+        "error",
+        {
+          default: "disallow",
+          policies: [
+            {
+              from: { element: { type: "shared" } },
+              allow: { to: { element: { type: "shared" } } },
+            },
+            {
+              from: { element: { type: "feature" } },
+              allow: {
+                to: [
+                  { element: { type: "shared" } },
+                  {
+                    element: {
+                      type: "feature",
+                      captured: { feature: "{{ from.element.captured.feature }}" },
+                    },
+                  },
+                ],
+              },
+            },
+            {
+              from: { element: { type: "app" } },
+              allow: { to: { element: { types: ["app", "feature", "shared"] } } },
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // File and folder names, after Airbnb's guide and bulletproof-react:
+    // kebab-case, with Next.js's own route folders ([id], (group)) allowed,
+    // and no index files that only re-export others.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/api/**"],
+    plugins: { "check-file": checkFile },
+    rules: {
+      "check-file/filename-naming-convention": [
+        "error",
+        { "src/**/*.{ts,tsx}": "KEBAB_CASE" },
+        { ignoreMiddleExtensions: true },
+      ],
+      "check-file/folder-naming-convention": ["error", { "src/**/": "NEXT_JS_APP_ROUTER_CASE" }],
+      "check-file/filename-blocklist": [
+        "error",
+        { "src/**/index.ts": "*.ts", "src/**/index.tsx": "*.tsx" },
+      ],
+    },
+  },
+  {
+    // All server calls go through the generated client in src/lib/api-client.ts.
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-globals": ["error", { name: "fetch", message: useApiClient }],
+      "no-restricted-properties": [
+        "error",
+        { object: "window", property: "fetch", message: useApiClient },
+        { object: "globalThis", property: "fetch", message: useApiClient },
+      ],
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            { name: "openapi-fetch", message: useApiClient },
+            { name: "axios", message: useApiClient },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The one place allowed to create the client and touch fetch, and the
+    // test stand-in that answers it.
+    files: ["src/lib/api-client.ts", "src/testing/**"],
+    rules: {
+      "no-restricted-globals": "off",
+      "no-restricted-properties": "off",
+      "no-restricted-imports": "off",
+    },
+  },
+  prettier,
+  // src/api is generated from api/openapi.yaml: never edited, never linted.
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    "src/api/**",
+    "cypress/screenshots/**",
+    "cypress/videos/**",
+  ]),
+]);

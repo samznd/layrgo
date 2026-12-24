@@ -121,6 +121,24 @@ func TestCheckBranch(t *testing.T) {
 		}
 	})
 
+	t.Run("a file renamed by the work counts under both names", func(t *testing.T) {
+		r := newRepo(t)
+		r.write("old.txt", "x\n")
+		r.commit()
+		branchFromMain(r)
+		r.git("mv", "old.txt", "new.txt")
+		r.write("code.txt", "good\n")
+		r.commit()
+		ok(t)(r.open().Done(DoneOptions{New: newFixIt()}))
+		res, err := r.open().CheckBranch("main", nil)
+		if err != nil || len(res.Problems) != 0 {
+			t.Fatalf("%+v %v", res.Problems, err)
+		}
+		if !slices.Contains(res.Changed, "old.txt") || !slices.Contains(res.Changed, "new.txt") {
+			t.Errorf("changed = %v", res.Changed)
+		}
+	})
+
 	t.Run("done's one commit after the code passes", func(t *testing.T) {
 		r := newRepo(t)
 		branchFromMain(r)

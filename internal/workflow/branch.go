@@ -148,7 +148,7 @@ func (s *Service) CheckBranch(base string, allow []string) (*CheckResult, error)
 // The commit that adds layrgo.yaml adopts Layrgo. It isn't part of any work,
 // and setup holds the files it changed that no later commit changes.
 func (s *Service) branchLinks(g Git, from string) (links map[string][]string, linked bool, setup map[string]bool, err error) {
-	out, err := g.run("-c", "core.quotePath=false", "log", "--reverse", "--no-merges", "--format=%x1e%H%x1d%B%x1f", "--name-only", from+"..HEAD")
+	out, err := g.run("-c", "core.quotePath=false", "log", "--reverse", "--no-merges", "--no-renames", "--format=%x1e%H%x1d%B%x1f", "--name-only", from+"..HEAD")
 	if err != nil {
 		return nil, false, nil, err
 	}

@@ -39,15 +39,45 @@ func TestDetectFrontend(t *testing.T) {
 	}
 }
 
-// Next.js is a known choice, refused until its templates ship; anything
-// else is unknown.
+// The generator renders every frontend it has templates for; anything else
+// is unknown. ("layrgo init" decides which ones it offers.)
 func TestValidateFrontend(t *testing.T) {
 	o := Options{Name: "shop", Framework: "stdlib", Database: "sqlite"}
-	for fe, want := range map[string]string{FrontendNone: "", FrontendVite: "", FrontendNext: "isn't available", "svelte": "unknown frontend"} {
+	for fe, want := range map[string]string{FrontendNone: "", FrontendVite: "", FrontendNext: "", "svelte": "unknown frontend"} {
 		o.Frontend = fe
 		err := o.Validate()
 		if want == "" && err != nil || want != "" && (err == nil || !strings.Contains(err.Error(), want)) {
 			t.Errorf("%q: %v, want %q", fe, err, want)
 		}
+	}
+}
+
+// A Next.js project's frontend/ has the Next.js app and none of Vite's files.
+func TestNextFrontendFiles(t *testing.T) {
+	fs, err := Files(Options{Name: "shop", Framework: "stdlib", Database: "sqlite", Frontend: FrontendNext})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, f := range fs {
+		got[f.Rel] = f.Content
+	}
+	for _, rel := range []string{"frontend/next.config.ts", "frontend/src/app/page.tsx", "frontend/src/features/notes/api/get-notes.ts", "frontend/pnpm-lock.yaml", "frontend/AGENTS.md"} {
+		if _, ok := got[rel]; !ok {
+			t.Errorf("missing %s", rel)
+		}
+	}
+	for _, rel := range []string{"frontend/vite.config.ts", "frontend/index.html"} {
+		if _, ok := got[rel]; ok {
+			t.Errorf("a Next.js project has Vite's %s", rel)
+		}
+	}
+	for rel := range got {
+		if strings.HasPrefix(rel, "frontend-") {
+			t.Errorf("template folder leaked: %s", rel)
+		}
+	}
+	if !strings.Contains(got["frontend/package.json"], `"name": "shop-frontend"`) {
+		t.Error("package.json doesn't carry the project's name")
 	}
 }

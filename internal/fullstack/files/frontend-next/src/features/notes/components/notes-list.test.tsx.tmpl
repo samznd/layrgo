@@ -1,0 +1,21 @@
+import { screen } from "@testing-library/react";
+import { resetNotes } from "@/testing/mocks/handlers";
+import { renderWithQuery } from "@/testing/render";
+import { NotesList } from "./notes-list";
+
+describe("NotesList", () => {
+  it("lists the notes, newest first, each linking to its page", async () => {
+    resetNotes({ title: "Milk", body: "" }, { title: "Bread", body: "" });
+    renderWithQuery(<NotesList />);
+
+    const links = await screen.findAllByRole("link");
+    expect(links.map((a) => a.textContent)).toEqual(["Bread", "Milk"]);
+    expect(links[0]).toHaveAttribute("href", "/notes/2");
+  });
+
+  it("says when there are no notes", async () => {
+    renderWithQuery(<NotesList />);
+
+    expect(await screen.findByText("No notes yet.")).toBeInTheDocument();
+  });
+});
