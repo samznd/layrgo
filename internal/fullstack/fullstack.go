@@ -204,10 +204,11 @@ func renderDir(root string, o Options) ([]File, error) {
 		}
 		rel := strings.TrimSuffix(strings.TrimPrefix(p, root+"/"), ".tmpl")
 		// Each frontend's templates are in their own folder, and become
-		// frontend/ in a project that has that frontend.
-		for folder, frontend := range map[string]string{"frontend-vite/": FrontendVite, "frontend-next/": FrontendNext} {
+		// frontend/ in a project that has that frontend; frontend-shared/
+		// holds the files that are the same in every frontend.
+		for folder, frontend := range map[string]string{"frontend-vite/": FrontendVite, "frontend-next/": FrontendNext, "frontend-shared/": "any"} {
 			if strings.HasPrefix(rel, folder) {
-				if o.Frontend != frontend {
+				if frontend == "any" && !o.HasFrontend() || frontend != "any" && o.Frontend != frontend {
 					return nil
 				}
 				rel = "frontend/" + strings.TrimPrefix(rel, folder)

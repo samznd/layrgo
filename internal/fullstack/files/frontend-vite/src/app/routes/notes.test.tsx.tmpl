@@ -1,0 +1,44 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { resetNotes } from "@/testing/mocks/handlers";
+import { createAppRouter } from "../router";
+
+// renderAt renders the whole app at path, with the API's stand-in answering.
+function renderAt(path: string) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }));
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+  return router;
+}
+
+describe("the notes pages", () => {
+  it("list the notes, newest first, and open one", async () => {
+    resetNotes({ title: "Milk", body: "2 litres" }, { title: "Bread", body: "" });
+    const router = renderAt("/");
+
+    const links = await screen.findAllByRole("link");
+    expect(links.map((a) => a.textContent)).toEqual(["Bread", "Milk"]);
+
+    await userEvent.click(screen.getByRole("link", { name: "Milk" }));
+    expect(await screen.findByRole("heading", { name: "Milk" })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/notes/1");
+  });
+
+  it("say when there are no notes", async () => {
+    renderAt("/");
+
+    expect(await screen.findByText("No notes yet.")).toBeInTheDocument();
+  });
+
+  it("show the not-found page for a note that doesn't exist", async () => {
+    renderAt("/notes/99");
+
+    expect(await screen.findByRole("heading", { name: "Not found" })).toBeInTheDocument();
+  });
+});

@@ -1,0 +1,74 @@
+import type { QueryClient } from "@tanstack/react-query";
+import {
+  createRootRouteWithContext,
+  createRoute,
+  createRouter,
+  notFound,
+  Outlet,
+  type RouterHistory,
+} from "@tanstack/react-router";
+import { noteQuery } from "@/features/notes/api/get-note";
+import { notesQuery } from "@/features/notes/api/get-notes";
+import { ApiRequestError } from "@/lib/api-client";
+import { getQueryClient } from "@/lib/react-query";
+import { ErrorPage } from "./routes/error-page";
+import { NotFoundPage } from "./routes/not-found-page";
+import { NoteRoute } from "./routes/note";
+import { NotesRoute } from "./routes/notes";
+
+const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  component: () => <Outlet />,
+  errorComponent: ErrorPage,
+  notFoundComponent: NotFoundPage,
+});
+
+// Each route's loader starts its query before the page renders, so data
+// isn't fetched one component after another; the components read it with
+// the same query.
+const notesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/",
+  loader: ({ context }) => context.queryClient.ensureQueryData(notesQuery()),
+  component: NotesRoute,
+});
+
+const noteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/notes/$noteId",
+  params: {
+    parse: ({ noteId }) => ({ noteId: Number(noteId) }),
+    stringify: ({ noteId }) => ({ noteId: String(noteId) }),
+  },
+  loader: async ({ context, params }) => {
+    if (!Number.isInteger(params.noteId) || params.noteId < 1) throw notFound();
+    try {
+      await context.queryClient.ensureQueryData(noteQuery(params.noteId));
+    } catch (error) {
+      if (error instanceof ApiRequestError && error.status === 404) throw notFound();
+      throw error;
+    }
+  },
+  component: NoteRoute,
+});
+
+export const routeTree = rootRoute.addChildren([notesRoute, noteRoute]);
+
+/** createAppRouter makes the router, on the browser's history unless given another. */
+export function createAppRouter(
+  queryClient: QueryClient = getQueryClient(),
+  history?: RouterHistory,
+) {
+  return createRouter({
+    routeTree,
+    history,
+    context: { queryClient },
+    // TanStack Query decides when data is stale, so the router always asks it.
+    defaultPreloadStaleTime: 0,
+  });
+}
+
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: ReturnType<typeof createAppRouter>;
+  }
+}

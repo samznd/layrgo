@@ -81,3 +81,26 @@ func TestNextFrontendFiles(t *testing.T) {
 		t.Error("package.json doesn't carry the project's name")
 	}
 }
+
+// The shared files and each frontend's own files never name the same path,
+// so neither silently replaces the other.
+func TestFrontendTemplatesDontOverlap(t *testing.T) {
+	for _, fe := range []string{FrontendVite, FrontendNext} {
+		fs, err := Files(Options{Name: "shop", Framework: "stdlib", Database: "sqlite", Frontend: fe})
+		if err != nil {
+			t.Fatal(err)
+		}
+		seen := map[string]bool{}
+		for _, f := range fs {
+			if seen[f.Rel] {
+				t.Errorf("%s: %s rendered twice", fe, f.Rel)
+			}
+			seen[f.Rel] = true
+		}
+		for _, rel := range []string{"frontend/src/features/notes/api/get-notes.ts", "frontend/src/testing/setup.ts", "frontend/src/lib/api-client.ts", "frontend/src/features/notes/components/notes-list.tsx"} {
+			if !seen[rel] {
+				t.Errorf("%s: missing %s", fe, rel)
+			}
+		}
+	}
+}

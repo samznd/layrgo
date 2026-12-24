@@ -1,13 +1,16 @@
 import js from "@eslint/js";
+import { defineConfig, globalIgnores } from "eslint/config";
 import prettier from "eslint-config-prettier";
+import boundaries from "eslint-plugin-boundaries";
+import checkFile from "eslint-plugin-check-file";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
-export default tseslint.config(
-  // src/api is generated from api/openapi.yaml: never edited, never linted.
-  { ignores: ["dist", "src/api", "cypress/screenshots", "cypress/videos"] },
+const useApiClient = "Use the generated API client (@/lib/api-client) instead.";
+
+export default defineConfig([
   {
     files: ["**/*.{ts,tsx}"],
     extends: [js.configs.recommended, ...tseslint.configs.strict],
@@ -16,40 +19,99 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
-      // Components and features never call fetch directly;
-      // all server calls go through the generated client in src/shared/api.
-      "no-restricted-globals": [
-        "error",
-        { name: "fetch", message: "Use the generated API client (@/shared/api) instead of fetch." },
+    },
+  },
+  {
+    // How the code is organised, after bulletproof-react: shared code, then
+    // features, then app/, which composes them. Code only imports from its
+    // own layer or the ones before it, and a feature never imports another.
+    files: ["src/**/*.{ts,tsx}"],
+    plugins: { boundaries },
+    settings: {
+      "import/resolver": { typescript: { alwaysTryTypes: true } },
+      "boundaries/elements": [
+        { type: "app", pattern: "src/app" },
+        { type: "feature", pattern: "src/features/*", capture: ["feature"] },
+        { type: "shared", pattern: "src/(components|config|hooks|lib|testing|types|utils|api)" },
       ],
-      "no-restricted-properties": [
+    },
+    rules: {
+      "boundaries/dependencies": [
         "error",
         {
-          object: "window",
-          property: "fetch",
-          message: "Use the generated API client (@/shared/api).",
-        },
-        {
-          object: "globalThis",
-          property: "fetch",
-          message: "Use the generated API client (@/shared/api).",
-        },
-      ],
-      "no-restricted-imports": [
-        "error",
-        {
-          paths: [
-            { name: "openapi-fetch", message: "Import the client from @/shared/api instead." },
-            { name: "axios", message: "Use the generated API client (@/shared/api)." },
+          default: "disallow",
+          policies: [
+            {
+              from: { element: { type: "shared" } },
+              allow: { to: { element: { type: "shared" } } },
+            },
+            {
+              from: { element: { type: "feature" } },
+              allow: {
+                to: [
+                  { element: { type: "shared" } },
+                  {
+                    element: {
+                      type: "feature",
+                      captured: { feature: "{{ from.element.captured.feature }}" },
+                    },
+                  },
+                ],
+              },
+            },
+            {
+              from: { element: { type: "app" } },
+              allow: { to: { element: { types: ["app", "feature", "shared"] } } },
+            },
           ],
         },
       ],
     },
   },
   {
-    // The one place allowed to create the client and touch fetch, and tests
-    // that stub it.
-    files: ["src/shared/api/**", "src/**/*.test.{ts,tsx}", "src/shared/test/**"],
+    // File and folder names, after Airbnb's guide and bulletproof-react:
+    // kebab-case, and no index files that only re-export others.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/api/**"],
+    plugins: { "check-file": checkFile },
+    rules: {
+      "check-file/filename-naming-convention": [
+        "error",
+        { "src/**/*.{ts,tsx}": "KEBAB_CASE" },
+        { ignoreMiddleExtensions: true },
+      ],
+      "check-file/folder-naming-convention": ["error", { "src/**/": "KEBAB_CASE" }],
+      "check-file/filename-blocklist": [
+        "error",
+        { "src/**/index.ts": "*.ts", "src/**/index.tsx": "*.tsx" },
+      ],
+    },
+  },
+  {
+    // All server calls go through the generated client in src/lib/api-client.ts.
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-globals": ["error", { name: "fetch", message: useApiClient }],
+      "no-restricted-properties": [
+        "error",
+        { object: "window", property: "fetch", message: useApiClient },
+        { object: "globalThis", property: "fetch", message: useApiClient },
+      ],
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            { name: "openapi-fetch", message: useApiClient },
+            { name: "axios", message: useApiClient },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The one place allowed to create the client and touch fetch, and the
+    // test stand-in that answers it.
+    files: ["src/lib/api-client.ts", "src/testing/**"],
     rules: {
       "no-restricted-globals": "off",
       "no-restricted-properties": "off",
@@ -61,4 +123,6 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node } },
   },
   prettier,
-);
+  // src/api is generated from api/openapi.yaml: never edited, never linted.
+  globalIgnores(["dist/**", "src/api/**", "cypress/screenshots/**", "cypress/videos/**"]),
+]);
