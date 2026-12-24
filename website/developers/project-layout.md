@@ -30,9 +30,11 @@ shop/
 │       └── archtest/              fails on cross-module imports and foreign table names
 ├── frontend/                      full stack only
 │   ├── src/api/schema.gen.ts      GENERATED types for the client
-│   ├── src/shared/api/            the one API client (openapi-fetch)
-│   ├── src/features/notes/        the sample page: queries, form, components, tests
-│   └── cypress/                   the end-to-end test
+│   ├── src/app/                   pages and routes; composes the features
+│   ├── src/features/notes/        the sample feature: api/ (one file per call) and components/
+│   ├── src/lib/                   the one API client (openapi-fetch) and the query client
+│   ├── src/testing/               test setup, and MSW answering as the API does
+│   └── cypress/                   the end-to-end tests
 ├── scripts/                       dev.sh, e2e.sh
 ├── Makefile
 ├── docker-compose.yml             PostgreSQL: `db`, and `db-test` for the tests

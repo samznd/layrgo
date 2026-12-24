@@ -1,0 +1,16 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+import { RouterProvider } from "@tanstack/react-router";
+import { getQueryClient } from "@/lib/react-query";
+import { createAppRouter } from "./router";
+
+const queryClient = getQueryClient();
+const router = createAppRouter(queryClient);
+
+/** App wraps the routes in what every page needs. */
+export function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  );
+}

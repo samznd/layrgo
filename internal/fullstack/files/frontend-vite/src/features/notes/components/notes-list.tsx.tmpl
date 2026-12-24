@@ -1,0 +1,20 @@
+import { Link } from "@tanstack/react-router";
+import { useNotes } from "../api/get-notes";
+
+/** NotesList shows every note, newest first, each linking to its page. */
+export function NotesList() {
+  const { data: notes } = useNotes();
+
+  if (notes.length === 0) return <p>No notes yet.</p>;
+  return (
+    <ul data-testid="note-list" className="divide-y">
+      {notes.map((note) => (
+        <li key={note.id} className="py-2">
+          <Link to="/notes/$noteId" params={{ noteId: note.id }} className="underline">
+            {note.title}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}

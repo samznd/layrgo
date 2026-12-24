@@ -5,7 +5,7 @@ import type { components, paths } from "@/api/schema.gen";
  * The typed API client, generated from api/openapi.yaml. Every server call in
  * the app goes through it; components never call fetch directly.
  *
- * fetch is looked up on each call, not captured once, so tests can stub it.
+ * fetch is looked up on each call, not captured once, so tests can replace it.
  */
 export const api = createClient<paths>({
   // Absolute, so the client also works where relative URLs don't resolve

@@ -5,6 +5,16 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+### Changed
+- **The React + Vite frontend follows bulletproof-react's structure.** New
+  projects put pages and routes in `src/app/`, each feature's calls in
+  `features/<name>/api/` and its components in `components/`, and shared code
+  in `src/lib/` and `src/testing/`. ESLint enforces it: a feature never
+  imports another feature or `app/`, names are kebab-case, and there are no
+  `index.ts` files that only re-export. Routes load their data before the
+  page renders, tests answer API calls with MSW, `pnpm typecheck` covers the
+  Cypress tests, and every package is on its latest version.
+
 ## v2.2.1 — 2026-12-20
 
 ### Changed

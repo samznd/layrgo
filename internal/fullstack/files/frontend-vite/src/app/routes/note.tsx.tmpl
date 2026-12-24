@@ -1,0 +1,20 @@
+import { getRouteApi, Link } from "@tanstack/react-router";
+import { Suspense } from "react";
+import { NoteDetail } from "@/features/notes/components/note-detail";
+
+const route = getRouteApi("/notes/$noteId");
+
+export function NoteRoute() {
+  const { noteId } = route.useParams();
+
+  return (
+    <main className="mx-auto max-w-xl space-y-4 p-6">
+      <Link to="/" className="underline">
+        ← All notes
+      </Link>
+      <Suspense fallback={<p>Loading…</p>}>
+        <NoteDetail id={noteId} />
+      </Suspense>
+    </main>
+  );
+}
