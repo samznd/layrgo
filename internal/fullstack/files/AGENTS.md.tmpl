@@ -67,10 +67,16 @@ Whenever you talk to them, follow
 
 - Backend: Go, [% .FrameworkName %], [% .DatabaseName %] through `database/sql`; a modular
   monolith on `:3000`, API under `/api/v1`
-[%- if .Frontend %]
+[%- if .Vite %]
 - Frontend: React, Vite, TypeScript, TanStack Router and Query, React Hook
   Form + Zod, Tailwind; dev server on `:5173`, which forwards `/api` to the
   backend
+[%- end %]
+[%- if .Next %]
+- Frontend: Next.js (App Router, Server Components), TypeScript, TanStack
+  Query, React Hook Form + Zod, Tailwind; dev server on `:3001`, which forwards
+  `/api` to the backend. Read the docs that ship with Next.js, in
+  `frontend/node_modules/next/dist/docs/`, before writing Next.js code
 [%- end %]
 - Contract: `api/openapi.yaml`; the server interface[% if .Frontend %] and the client are[% else %] is[% end %]
   generated from it
@@ -82,7 +88,7 @@ make install           # [% if .Frontend %]frontend packages and [% end %]Go mod
 [%- if ne .Database "sqlite" %]
 make db                # start the database (docker compose)
 [%- end %]
-make dev               # backend :3000[% if .Frontend %] + frontend :5173[% end %]
+make dev               # backend :3000[% if .Frontend %] + frontend :[% .FrontendPort %][% end %]
 make generate          # after changing api/openapi.yaml
 make lint && make test # must pass before a change is done
 make check             # everything CI runs[% if .Frontend %], including e2e[% end %]

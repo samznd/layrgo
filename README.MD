@@ -196,7 +196,7 @@ layrgo version
 | Flag          | Description                    |
 | ------------- | ------------------------------ |
 | `--database`  | `postgres` or `sqlite`         |
-| `--frontend`  | `none` (default, API only) or `vite` (React + Vite). `nextjs` is planned |
+| `--frontend`  | `none` (default, API only), `vite` (React + Vite) or `nextjs` (Next.js, pages rendered on a server) |
 | `--sdd`       | Set up the workflow (default `true`); `--sdd=false` leaves it out |
 | `--sdd-mode`  | `standard` (default) or `guided`, for people who aren't software developers |
 | `--agents`    | Coding agents to set up for: any of `codex`, `claude`, `cursor` (default all three) |
@@ -326,7 +326,8 @@ are set, and each milestone is approved before it starts.
 - [x] M3: the skills evaluated in Cursor ([results](docs/sdd/m3-results.md))
 - [x] M4: one stack, the workflow in new projects, a CI check, and evidence from real code ([plan](docs/specs/ai-dlc-m4.md)): real features in [Layrgo](docs/sdd/m4-layrgo-feature.md) and [a Next.js site](docs/sdd/m4-portfolio-feature.md), and a [comparison](docs/sdd/m4-comparison.md). In v2.0.0
 - [x] M5: fewer steps, for developers and agents alike: `layrgo done`, questions at a terminal, commits tied to work, approval from pull request reviews ([plan](docs/specs/ai-dlc-m5.md)). In v2.0.0
-- [ ] Later, not yet planned: Next.js frontend, MCP server, release readiness
+- [ ] M6: a Next.js frontend for new projects, on the latest Next.js, with the Vite frontend moved to the same structure ([plan](docs/specs/ai-dlc-m6.md)). In progress
+- [ ] Later, not yet planned: MCP server, release readiness
 - Deferred, with no date: separate frontend and backend repositories; microservices
 
 Done before the lifecycle: scaffolding with Docker and pinned dependencies,

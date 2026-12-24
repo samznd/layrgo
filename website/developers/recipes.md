@@ -82,8 +82,9 @@ that's part of the wrong work, or none: end a commit's message with a line
 say), list them under [`allow` in `layrgo.yaml`](./layrgo-yaml#allow). "Can't find where the branch left" means the checkout has no
 history: use `fetch-depth: 0`.
 
-**`... is not available yet`.** You chose a frontend that hasn't shipped. Use
-the default for now; [What works today](../what-works-today) tracks it.
+**`... is not available yet`.** You chose something that hasn't shipped, such
+as separate frontend and backend repositories or microservices. Use the
+default for now; [What works today](../what-works-today) tracks it.
 
 **`... use Layrgo v1.9.0 for it`.** The project, or a flag, uses something
 from before Layrgo made one stack. Install v1.9.0 for that project:

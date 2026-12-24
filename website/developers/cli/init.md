@@ -16,7 +16,7 @@ script can't end up waiting on a question.
 | Flag | Values | Default |
 |---|---|---|
 | `--database` | `postgres`, `sqlite` | required |
-| `--frontend` | `none`, `vite` | `none` |
+| `--frontend` | `none`, `vite`, `nextjs` | `none` |
 | `--sdd` | set up the workflow | `true` |
 | `--sdd-mode` | `standard`, `guided` | `standard` |
 | `--agents` | any of `codex`, `claude`, `cursor`, comma-separated | all three |
@@ -25,13 +25,23 @@ script can't end up waiting on a question.
 Values aren't case-sensitive, and `postgresql` means `postgres`. `--sdd=false`
 can't be combined with `--sdd-mode` or `--agents`.
 
-`--frontend vite` adds the React + Vite frontend to the
-[project](../project-layout); without it you get the API, its contract and
-the same backend. The backend routes with `http.ServeMux` method patterns, so
-it needs Go 1.22 or newer; on an older toolchain `init` refuses.
+`--frontend vite` adds a React + Vite frontend to the
+[project](../project-layout): an app that runs in the browser.
+`--frontend nextjs` adds a Next.js frontend instead, whose pages are rendered
+on a server, so they arrive with their content: pick it when pages need to be
+found in search or show before JavaScript runs. Without either you get the
+API, its contract and the same backend. The backend routes with
+`http.ServeMux` method patterns, so it needs Go 1.22 or newer; on an older
+toolchain `init` refuses.
+
+Both frontends are built from the same contract and follow the same
+structure, which ESLint enforces. With Next.js, the frontend's dev server is
+on `:3001` and forwards `/api` to the Go server on `:3000`, and `make test`
+also runs the production build, which is where Next.js checks its own rules.
 
 ```bash
 layrgo init shop --database postgres --frontend vite
+layrgo init site --database sqlite --frontend nextjs
 layrgo init shop --database sqlite --sdd-mode guided --agents cursor
 ```
 
@@ -48,18 +58,13 @@ $ layrgo init shop --database postgres --framework gin
 --framework gin: projects use net/http now; Layrgo v1.9.0 was the last release with it: go install github.com/samznd/layrgo/cmd/layrgo@v1.9.0
 ```
 
-### Options that aren't available yet
-
-`--frontend nextjs` is planned, with no date. It fails before anything is
-written, saying so.
-
 ## The wizard
 
 Without arguments, `layrgo init` asks, in order:
 
 1. Project name
 2. Frontend: *React + Vite (recommended)*, *None, API only*, *Next.js, for
-   pages found in search (not available yet)*
+   pages found in search*
 3. Database: *PostgreSQL* or *SQLite*
 4. Set up spec-driven development? (default yes)
 5. Are you a software developer? (No turns on guided mode)

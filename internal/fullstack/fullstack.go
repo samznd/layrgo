@@ -99,6 +99,10 @@ func DetectFrontend(root string) string {
 	return FrontendNone
 }
 
+// frontendPorts are the ports each frontend's dev server uses; the Go server
+// is on 3000.
+var frontendPorts = map[string]string{FrontendVite: "5173", FrontendNext: "3001"}
+
 // HasFrontend reports whether the project has a frontend.
 func (o Options) HasFrontend() bool { return o.Frontend != FrontendNone }
 
@@ -121,6 +125,7 @@ type data struct {
 	Frontend      bool // any frontend
 	Vite          bool // the React + Vite frontend
 	Next          bool // the Next.js frontend
+	FrontendPort  string
 	SDD           bool
 	Guided        bool
 	Tracked       bool
@@ -192,6 +197,7 @@ func renderDir(root string, o Options) ([]File, error) {
 		Frontend:      o.HasFrontend(),
 		Vite:          o.Frontend == FrontendVite,
 		Next:          o.Frontend == FrontendNext,
+		FrontendPort:  frontendPorts[o.Frontend],
 		SDD:           o.SDD,
 		Guided:        o.SDD && o.Guided,
 		Tracked:       o.SDD && o.Tracked,

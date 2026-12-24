@@ -77,11 +77,12 @@ func TestSDDFlags_ModeAndAgents(t *testing.T) {
 	}
 }
 
-func TestSDDFlags_UnshippedFrontend(t *testing.T) {
+func TestSDDFlags_Frontend(t *testing.T) {
 	baseFlags(t)
 	flagFrontend = "NextJS"
-	if _, err := configFromFlags("myapi"); !errors.Is(err, project.ErrNotAvailable) || !strings.Contains(err.Error(), "being built") {
-		t.Errorf("err = %v, want not available, saying it is being built", err)
+	flagChanged = changed("frontend")
+	if cfg, err := configFromFlags("myapi"); err != nil || cfg.Frontend != "nextjs" {
+		t.Errorf("--frontend NextJS: cfg %+v, err %v", cfg, err)
 	}
 
 	baseFlags(t)
@@ -146,11 +147,10 @@ func scripted(t *testing.T, answers ...any) *[]string {
 	return asked
 }
 
-func TestWizard_UnshippedFrontendAsksAgain(t *testing.T) {
+func TestWizard_FrontendAndGuidedMode(t *testing.T) {
 	asked := scripted(t,
 		"shop",
-		"Next.js, for pages found in search (not available yet)", // not shipped: asked again
-		"None, API only",
+		"Next.js, for pages found in search",
 		"PostgreSQL",
 		true,  // set up SDD
 		false, // not a developer: guided
@@ -160,14 +160,14 @@ func TestWizard_UnshippedFrontendAsksAgain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Frontend != "none" || cfg.Database != "postgres" {
+	if cfg.Frontend != "nextjs" || cfg.Database != "postgres" {
 		t.Errorf("cfg = %+v", cfg)
 	}
 	if cfg.SDD == nil || cfg.SDD.Mode != "guided" || !slices.Equal(cfg.SDD.Agents, []string{"claude", "cursor"}) {
 		t.Errorf("SDD = %+v, want guided with claude, cursor", cfg.SDD)
 	}
-	if n := strings.Count(strings.Join(*asked, "\n"), "Choose the frontend:"); n != 2 {
-		t.Errorf("frontend asked %d times, want 2", n)
+	if n := strings.Count(strings.Join(*asked, "\n"), "Choose the frontend:"); n != 1 {
+		t.Errorf("frontend asked %d times, want 1", n)
 	}
 	if !slices.Contains(*asked, "Are you a software developer?") {
 		t.Errorf("questions asked: %q", *asked)

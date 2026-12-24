@@ -203,8 +203,6 @@ func TestSDD_UnsupportedChoicesFailCleanly(t *testing.T) {
 		want         string
 		notAvailable bool
 	}{
-		{"nextjs", func(c *scaffold.Config) { c.Frontend = "nextjs" }, "being built", true},
-		{"nextjs without SDD", func(c *scaffold.Config) { c.Frontend = "nextjs"; c.SDD = nil }, "being built", true},
 		{"mysql", func(c *scaffold.Config) { c.Database = "MySQL" }, "v1.9.0", false},
 		{"mysql without SDD", func(c *scaffold.Config) { c.Database = "mysql"; c.SDD = nil }, "v1.9.0", false},
 		{"no database", func(c *scaffold.Config) { c.Database = "" }, "database is required", false},
