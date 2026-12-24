@@ -359,4 +359,6 @@ MIT — see [LICENSE](LICENSE).
 ## Acknowledgments
 
 - [AI-DLC](https://github.com/awslabs/aidlc-workflows) from AWS Labs, whose ideas shaped Layrgo's development lifecycle. Layrgo is an independent project, not affiliated with or endorsed by AWS.
+- [Standard Go Project Layout](https://github.com/golang-standards/project-layout), which the generated backend's layout follows.
+- [bulletproof-react](https://github.com/alan2207/bulletproof-react), whose structure and rules the generated frontends follow.
 - [Cobra](https://github.com/spf13/cobra) · [Survey](https://github.com/AlecAivazis/survey) · [oapi-codegen](https://github.com/oapi-codegen/oapi-codegen)
