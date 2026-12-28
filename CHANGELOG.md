@@ -5,6 +5,8 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+## v2.3.0 — 2026-12-28
+
 ### Added
 - **A guide to building a feature by hand.** The docs go through one feature
   with no AI assistant: contract, migration, backend, frontend and tests, with
