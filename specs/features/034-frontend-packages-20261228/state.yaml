@@ -1,0 +1,21 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 034-frontend-packages-20261228
+revision: 1
+depth: minimal
+status: draft
+risks: [dependency]
+units:
+  - id: U1
+    title: Frontend packages to their latest versions (2026-12-28)
+    status: pending
+    depends_on: []
+    criteria: [AC-1]
+    checks: [fmt, test, vet]
+approvals: []
+evidence: []
+history:
+  - at: 2026-12-28T20:16:00Z
+    by: github-actions[bot]
+    to: draft
+    reason: created
