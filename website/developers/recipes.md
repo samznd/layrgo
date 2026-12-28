@@ -27,8 +27,8 @@ layrgo update agents
 ```
 
 Copy anything you'd added by hand from the `.bak` files, then delete them.
-This updates the agent instructions, not the skills. A project made by v1.8
-or v1.9 moves to the tracked workflow, skills included, with
+This updates the agent instructions and the workflow skills, except skill files
+you edited. A project made by v1.8 or v1.9 moves to the tracked workflow with
 [`layrgo update workflow`](./upgrading). Then change the version in
 `.github/workflows/layrgo.yml` to the Layrgo you installed.
 
@@ -77,11 +77,11 @@ fails the pull request either way.
 files. Code no completed work was checked on: commit it and run
 `layrgo done` (with `--new` and a description, if it's a change of its own).
 Work completed before the last code change: record that change with
-`layrgo done --new`. A file
-that's part of the wrong work, or none: end a commit's message with a line
-`Layrgo-Work: <id>`. If the files don't need tracked work (documentation,
-say), list them under [`allow` in `layrgo.yaml`](./layrgo-yaml#allow). "Can't find where the branch left" means the checkout has no
-history: use `fetch-depth: 0`.
+`layrgo done --new`. A file that's part of the wrong work, or none: end a
+commit's message with a line `Layrgo-Work: <id>`. If the files don't need
+tracked work (documentation, say), list them under
+[`allow` in `layrgo.yaml`](./layrgo-yaml#allow). "Can't find where the branch
+left" means the checkout has no history: use `fetch-depth: 0`.
 
 **`... this is GitHub's merge of the pull request ..., not the commit its checks
 ran on`.** The workflow checks out the pull request merged with its base, which

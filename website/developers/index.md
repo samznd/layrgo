@@ -1,9 +1,8 @@
 # For developers
 
-This section is the reference: every command and flag, what gets generated,
-the files the spec-driven workflow uses, and how to set things up for a team.
-If you're new to the idea, [How it works](../guide/how-it-works) is the
-five-minute version.
+This section covers every command and flag, what gets generated, the files the
+workflow uses, and how to set things up for a team. If you're new to Layrgo,
+start with [How it works](../guide/how-it-works).
 
 ## Requirements
 

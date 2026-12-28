@@ -31,8 +31,7 @@ or the only one whose dependencies are completed. When several could be, it
 asks at a terminal, and otherwise wants it named: `layrgo done 1 U2`. It runs
 that unit's checks on the commit, completes it, and commits the record. After
 the last unit it completes the whole work, without running checks again on
-the same commit. You or your agent run the same commands; the agent follows
-the `sdd-standard` skill.
+the same commit.
 
 `layrgo spec status 1` shows every unit and the next step, so a new session can
 pick the work up halfway.

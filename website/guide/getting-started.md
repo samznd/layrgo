@@ -33,8 +33,7 @@ work. The first asks whether your app has screens: the suggested answer,
 engine: its pages are built on a server, so they arrive ready to read. Either
 one needs [Node.js](https://nodejs.org) and
 [pnpm](https://pnpm.io/installation) installed; Layrgo tells you if they're
-missing. Two other questions affect what
-this guide describes:
+missing. Two other questions affect what this guide describes:
 
 - **Set up spec-driven development?** Answer Yes. This is what makes the agent
   stop and ask, and it's already the default.
@@ -62,13 +61,15 @@ Describe what you want the way you'd tell a colleague, for example:
 > Let customers save a phone number on their account, so we can call them back.
 
 The agent will probably ask a few questions first, then show you its
-description of the feature and its plan, and wait for your approval. From
-there, follow [the steps](./how-it-works#larger-work).
+description of the feature and its plan, and wait for
+[your approval](./how-it-works#giving-your-ok). The rest is in
+[the steps](./how-it-works#larger-work).
 
 ## Already have a project?
 
 You can use Layrgo in a project you already have, in any language, instead of
-creating one. The project needs to use Git, as most do. This is new and can still change.
+creating one. The project needs to use Git, as most do. This is new and can
+still change.
 
 After step 1, open a terminal in the project's folder and run `layrgo adopt`,
 naming the command that runs your project's tests, for example:
@@ -85,8 +86,9 @@ as personal data. [More for developers](../developers/small-changes)
 ## If something goes wrong
 
 If the agent starts writing code without asking you first, tell it: *"Stop.
-Follow the project's instructions and wait for my approval."* The page on [what works today](../what-works-today) lists which
-assistants have been tested.
+Follow the project's instructions and wait for my approval."* The page on
+[what works today](../what-works-today) lists which assistants have been
+tested.
 
 If a command fails, copy the whole message and ask your assistant, or a
 developer, what it means.

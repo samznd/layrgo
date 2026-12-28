@@ -75,16 +75,16 @@ Questions 5 and 6 are skipped when you answer No to question 4.
 
 ## After `init`
 
-`layrgo spec` works on committed code, so make the first commit before your
-agent starts:
+Layrgo works on committed code, so make the first commit before you start.
+`layrgo spec hook` adds the Git hook that ties commits to the work in progress:
 
 ```bash
 cd shop
-git init && git add -A && git commit -m "Project made by layrgo init"
+git init && layrgo spec hook && git add -A && git commit -m "Project made by layrgo init"
 ```
 
 From there, [small changes](../small-changes) and [larger work](../larger-work)
-describe what the agent does. `.github/workflows/layrgo.yml` runs
+describe how to make a change. `.github/workflows/layrgo.yml` runs
 `layrgo spec check` on every pull request once you push to GitHub.
 
 ## Project names

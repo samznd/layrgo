@@ -1,7 +1,8 @@
 # `layrgo.yaml`
 
-Every project made with the workflow has a `layrgo.yaml` at its root. It records how the project was set up, so the skills and `layrgo`
-commands don't have to guess. `layrgo init` writes it, and you commit it.
+Every project made with the workflow has a `layrgo.yaml` at its root. It records
+how the project was set up, for the skills and `layrgo` commands to read.
+`layrgo init` writes it, and you commit it.
 
 ```yaml
 # How this project was set up. Skills and layrgo commands read this file.
