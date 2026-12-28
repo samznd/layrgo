@@ -5,6 +5,8 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+## v2.3.1 — 2026-12-29
+
 ### Changed
 - **Guided mode walks the person through approving.** The agent gives them the
   one command to run, says where to run it, and checks that the approval was
