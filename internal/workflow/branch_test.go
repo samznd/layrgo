@@ -121,6 +121,38 @@ func TestCheckBranch(t *testing.T) {
 		}
 	})
 
+	t.Run("the base moving on doesn't undo the branch's checks", func(t *testing.T) {
+		r := newRepo(t)
+		branchFromMain(r)
+		completeWork(r)
+		branch := strings.TrimSpace(r.git("rev-parse", "HEAD"))
+		r.git("checkout", "-q", "main")
+		r.write("other.txt", "from someone else\n")
+		r.commit()
+
+		// The pull request's own commit, which the workflow checks out.
+		t.Setenv("GITHUB_REF", "refs/pull/1/merge")
+		r.git("checkout", "-q", "--detach", branch)
+		res, err := r.open().CheckBranch("main", nil)
+		if err != nil || len(res.Problems) != 0 {
+			t.Fatalf("%+v %v", res, err)
+		}
+		if !slices.Equal(res.Changed, []string{"code.txt"}) {
+			t.Errorf("changed = %v, want only the branch's code", res.Changed)
+		}
+
+		// GitHub's merge commit, which older workflows check out.
+		r.git("checkout", "-q", "--detach", "main")
+		r.git("merge", "-q", "--no-ff", "-m", "merge", branch)
+		res, err = r.open().CheckBranch("main", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p := branchProblem(res); !strings.Contains(p, "github.event.pull_request.head.sha") {
+			t.Errorf("problem = %q, want the checkout line to add", p)
+		}
+	})
+
 	t.Run("a file renamed by the work counts under both names", func(t *testing.T) {
 		r := newRepo(t)
 		r.write("old.txt", "x\n")

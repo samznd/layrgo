@@ -3,6 +3,7 @@ package workflow
 import (
 	"fmt"
 	"maps"
+	"os"
 	"path"
 	"slices"
 	"strings"
@@ -113,8 +114,10 @@ func (s *Service) CheckBranch(base string, allow []string) (*CheckResult, error)
 		for _, name := range slices.Sorted(maps.Keys(missing)) {
 			msg += fmt.Sprintf(". %s was checked at commit %s, which isn't in this branch; that happens when commits are copied, rebased or squashed. Merge the branch that has %s into this one, or push it", name, short(missing[name]), short(missing[name]))
 		}
-		if len(stale) > 0 {
-			msg += fmt.Sprintf(". %s was completed, but the code changed after its checks ran; commit, and run \"layrgo done\" again", strings.Join(stale, ", "))
+		if len(stale) > 0 && onPullRequestMerge() {
+			msg += fmt.Sprintf(". %s was completed, but this is GitHub's merge of the pull request with %s, not the commit its checks ran on. Check out the pull request's own commit: in the workflow, give actions/checkout \"ref: ${{ github.event.pull_request.head.sha }}\"", strings.Join(stale, ", "), base)
+		} else if len(stale) > 0 {
+			msg += fmt.Sprintf(". %s was completed, but the code changed after its checks ran; commit, and record the change with \"layrgo done --new\"", strings.Join(stale, ", "))
 		} else if len(missing) == 0 {
 			msg += `. Once the code is committed, record and complete it with "layrgo done --new"; work with a risk is recorded with "layrgo spec new" first`
 		}
@@ -218,6 +221,15 @@ func recordOf(file string) string {
 		return ""
 	}
 	return id
+}
+
+// onPullRequestMerge reports whether this runs in GitHub Actions on the merge
+// commit GitHub makes of a pull request and its base. Its code is neither the
+// branch's nor the base's, so results from the branch don't match it once the
+// base has moved on.
+func onPullRequestMerge() bool {
+	ref := os.Getenv("GITHUB_REF")
+	return strings.HasPrefix(ref, "refs/pull/") && strings.HasSuffix(ref, "/merge")
 }
 
 // checkedOnHead reports whether every check of a completed unit passed, on
