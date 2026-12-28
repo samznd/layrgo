@@ -5,6 +5,12 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+### Changed
+- **Guided mode walks the person through approving.** The agent gives them the
+  one command to run, says where to run it, and checks that the approval was
+  recorded before it starts. `layrgo update agents` brings this to existing
+  projects.
+
 ## v2.3.0 — 2026-12-28
 
 ### Added
