@@ -1,0 +1,22 @@
+"use client";
+
+import Link from "next/link";
+import { useNotes } from "../api/get-notes";
+
+/** NotesList shows every note, newest first, each linking to its page. */
+export function NotesList() {
+  const { data: notes } = useNotes();
+
+  if (notes.length === 0) return <p>No notes yet.</p>;
+  return (
+    <ul data-testid="note-list" className="divide-y">
+      {notes.map((note) => (
+        <li key={note.id} className="py-2">
+          <Link href={`/notes/${note.id}`} className="underline">
+            {note.title}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}

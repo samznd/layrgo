@@ -111,7 +111,7 @@ Scaffolding refuses to write into a non-empty directory; pass --force to overrid
 func init() {
 	f := InitCmd.Flags()
 	f.StringVar(&flagDatabase, "database", "", "database: postgres or sqlite")
-	f.StringVar(&flagFrontend, "frontend", "none", "frontend: none (API only) or vite (React + Vite); nextjs is not available yet")
+	f.StringVar(&flagFrontend, "frontend", "none", "frontend: none (API only), vite (React + Vite) or nextjs (Next.js)")
 	f.BoolVar(&flagForce, "force", false, "scaffold into a non-empty directory, overwriting existing files")
 
 	f.BoolVar(&flagSDD, "sdd", true, "set up spec-driven development (layrgo.yaml, specs/, skills); --sdd=false leaves it out")
@@ -327,7 +327,7 @@ func promptConfig() (scaffold.Config, error) {
 var frontendChoices = []struct{ label, value string }{
 	{"React + Vite (recommended)", "vite"},
 	{"None, API only", "none"},
-	{"Next.js", "nextjs"},
+	{"Next.js, for pages found in search", "nextjs"},
 }
 
 // promptFrontend asks for the frontend. Picking one that doesn't ship yet
@@ -349,7 +349,7 @@ func promptFrontend() (string, error) {
 			Message: "Choose the frontend:",
 			Options: labels,
 			Default: labels[0],
-			Help:    "React + Vite adds a frontend generated against the same API contract as the backend.",
+			Help:    "Both frontends are generated against the same API contract as the backend. React + Vite makes an app that runs in the browser. Next.js renders pages on a server, so they arrive with their content: pick it when pages need to be found in search or show before JavaScript runs.",
 		}, &label); err != nil {
 			return "", err
 		}

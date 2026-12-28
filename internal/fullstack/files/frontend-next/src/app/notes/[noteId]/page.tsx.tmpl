@@ -1,0 +1,40 @@
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { noteQuery } from "@/features/notes/api/get-note";
+import { NoteDetail } from "@/features/notes/components/note-detail";
+import { ApiRequestError } from "@/lib/api-client";
+import { makeQueryClient } from "@/lib/react-query";
+
+export default function NotePage({ params }: { params: Promise<{ noteId: string }> }) {
+  return (
+    <main className="mx-auto max-w-xl space-y-4 p-6">
+      <Link href="/" className="underline">
+        ← All notes
+      </Link>
+      <Suspense fallback={<p>Loading…</p>}>
+        {params.then(({ noteId }) => (
+          <NoteData id={Number(noteId)} />
+        ))}
+      </Suspense>
+    </main>
+  );
+}
+
+// NoteData loads the note on the server, or shows the not-found page.
+async function NoteData({ id }: { id: number }) {
+  if (!Number.isInteger(id) || id < 1) notFound();
+  const queryClient = makeQueryClient();
+  try {
+    await queryClient.fetchQuery(noteQuery(id));
+  } catch (error) {
+    if (error instanceof ApiRequestError && error.status === 404) notFound();
+    throw error;
+  }
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <NoteDetail id={id} />
+    </HydrationBoundary>
+  );
+}

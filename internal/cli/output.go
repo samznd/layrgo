@@ -11,10 +11,15 @@ import (
 )
 
 func printSuccess(cfg scaffold.Config) {
-	frontend := cfg.Frontend == "vite"
+	frontend, devURL := false, ""
 	shape := "API"
-	if frontend {
+	switch strings.ToLower(cfg.Frontend) {
+	case "vite":
+		frontend, devURL = true, "http://localhost:5173"
 		shape = "full stack: React + Vite and the API"
+	case "nextjs":
+		frontend, devURL = true, "http://localhost:3001"
+		shape = "full stack: Next.js and the API"
 	}
 	fmt.Println()
 	fmt.Printf("✅ Project %q is ready (%s; net/http + %s)\n\n", cfg.ProjectName, shape, cfg.Database)
@@ -24,7 +29,7 @@ func printSuccess(cfg scaffold.Config) {
 		fmt.Println("  make db        # start the database (docker compose)")
 	}
 	if frontend {
-		fmt.Println("  make dev       # backend on :3000, frontend on http://localhost:5173")
+		fmt.Println("  make dev       # backend on :3000, frontend on " + devURL)
 	} else {
 		fmt.Println("  make dev       # backend on :3000")
 		fmt.Println("  curl http://localhost:3000/api/v1/health")

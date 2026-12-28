@@ -1,0 +1,44 @@
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { getNotes } from "@/features/notes/api/get-notes";
+import { server } from "@/testing/mocks/server";
+import { renderWithQuery } from "@/testing/render";
+import { NoteForm } from "./note-form";
+
+describe("NoteForm", () => {
+  it("shows a validation error and saves nothing when the title is blank", async () => {
+    renderWithQuery(<NoteForm />);
+
+    await userEvent.type(screen.getByLabelText("Title"), "   ");
+    await userEvent.click(screen.getByRole("button", { name: "Add note" }));
+
+    expect(await screen.findByText("Title is required")).toBeInTheDocument();
+    expect(await getNotes()).toEqual([]);
+  });
+
+  it("saves the note and clears the form", async () => {
+    renderWithQuery(<NoteForm />);
+
+    await userEvent.type(screen.getByLabelText("Title"), "Milk");
+    await userEvent.type(screen.getByLabelText("Body"), "2 litres");
+    await userEvent.click(screen.getByRole("button", { name: "Add note" }));
+
+    await waitFor(() => expect(screen.getByLabelText("Title")).toHaveValue(""));
+    expect(await getNotes()).toMatchObject([{ title: "Milk", body: "2 litres" }]);
+  });
+
+  it("shows the server's error message", async () => {
+    server.use(
+      http.post("*/api/v1/notes", () =>
+        HttpResponse.json({ message: "the notes store is full" }, { status: 503 }),
+      ),
+    );
+    renderWithQuery(<NoteForm />);
+
+    await userEvent.type(screen.getByLabelText("Title"), "x");
+    await userEvent.click(screen.getByRole("button", { name: "Add note" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("the notes store is full");
+  });
+});

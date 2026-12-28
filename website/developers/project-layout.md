@@ -2,11 +2,12 @@
 
 `layrgo init` makes one kind of project: an OpenAPI contract, a Go backend
 split into business modules (a modular monolith) on `net/http` and
-`database/sql`, and, with `--frontend vite`, a React + Vite frontend built
-from the same contract.
+`database/sql`, and, with `--frontend vite` or `--frontend nextjs`, a React
+frontend built from the same contract.
 
 ```bash
 layrgo init shop --database postgres --frontend vite
+layrgo init site --database postgres --frontend nextjs
 layrgo init shop --database sqlite             # the API only
 ```
 
@@ -30,15 +31,19 @@ shop/
 │       └── archtest/              fails on cross-module imports and foreign table names
 ├── frontend/                      full stack only
 │   ├── src/api/schema.gen.ts      GENERATED types for the client
-│   ├── src/shared/api/            the one API client (openapi-fetch)
-│   ├── src/features/notes/        the sample page: queries, form, components, tests
-│   └── cypress/                   the end-to-end test
+│   ├── src/app/                   pages and routes; composes the features
+│   ├── src/features/notes/        the sample feature: api/ (one file per call) and components/
+│   ├── src/lib/                   the one API client (openapi-fetch) and the query client
+│   ├── src/testing/               test setup, and MSW answering as the API does
+│   └── cypress/                   the end-to-end tests
 ├── scripts/                       dev.sh, e2e.sh
 ├── Makefile
 ├── docker-compose.yml             PostgreSQL: `db`, and `db-test` for the tests
-├── .github/workflows/
-│   ├── ci.yml                     check-generated, lint, test
-│   └── layrgo.yml                 layrgo spec check, on every pull request
+├── .github/
+│   ├── dependabot.yml             weekly updates for Go modules, frontend packages and actions
+│   └── workflows/
+│       ├── ci.yml                 check-generated, lint, test
+│       └── layrgo.yml             layrgo spec check, on every pull request but Dependabot's
 ├── layrgo.yaml                    the setup, and the checks `layrgo done` runs   
 ├── specs/                         constitution.md, architecture/, and features/ for each piece of work
 ├── .agents/skills/                sdd-minimal, sdd-standard, layrgo-backend (and layrgo-frontend)
@@ -50,11 +55,22 @@ The checks in `layrgo.yaml` are `make check-generated`, `make lint` and
 `make test`. Edit the list to change what proves a change works.
 
 The backend serves the API under `/api/v1` on port 3000. In development the
-Vite server on port 5173 forwards `/api` to it.
+frontend's dev server forwards `/api` to it: Vite on port 5173, or Next.js on
+port 3001.
 
-The frontend uses React 19, TypeScript, TanStack Router and Query, React Hook
-Form with Zod, Tailwind CSS 4, Vitest with Testing Library, and Cypress.
-Versions are pinned, with a committed `pnpm-lock.yaml`.
+Both frontends use React 19, TypeScript, TanStack Query, React Hook Form with
+Zod, Tailwind CSS 4, Vitest with Testing Library and MSW, and Cypress, on
+their latest versions, pinned, with a committed `pnpm-lock.yaml`. They share
+one structure: `src/app/` composes the features in `src/features/`, which use
+shared code in `src/lib/` and `src/testing/`. ESLint enforces it: a feature
+never imports another feature or `app/`, names are kebab-case, and every API
+call goes through the generated client. They differ in how pages work:
+
+- **React + Vite** is an app that runs in the browser. TanStack Router's
+  routes load their data before the page renders.
+- **Next.js** renders pages on a server. A page loads its data from the Go
+  API inside `<Suspense>` and hands it to TanStack Query, so it arrives with
+  its content. Its docs ship with it, in `frontend/node_modules/next/dist/docs/`.
 
 ## Makefile
 
@@ -68,9 +84,9 @@ Run everything from the project root.
 | `make generate` | Regenerates the Go server and the TypeScript types from `api/openapi.yaml` |
 | `make check-generated` | Regenerates, and fails if that changed anything |
 | `make lint` | gofmt and `go vet`; ESLint, Prettier and the type check for the frontend |
-| `make test` | Backend tests with `-race`; Vitest for the frontend |
+| `make test` | Backend tests with `-race`; Vitest for the frontend, and for Next.js, its production build |
 | `make test-db` | `make test`, with the database tests running against the `db-test` database |
-| `make e2e` | Cypress against the real backend and Vite |
+| `make e2e` | Cypress against the real backend and the frontend (Vite's dev server, or Next.js's production build) |
 | `make check` | Everything CI runs, in order, plus `e2e` |
 
 ## The contract workflow

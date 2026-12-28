@@ -104,7 +104,7 @@ func specFiles(c project.Config) ([]fullstack.File, error) {
 func SkillNames(c project.Config) []string {
 	names := append([]string{}, skills.Adopted...)
 	names = append(names, skills.BackendContext)
-	if c.Frontend.Framework == "vite" {
+	if f := c.Frontend.Framework; f != "" && f != "none" {
 		names = append(names, skills.FrontendContext)
 	}
 	return names

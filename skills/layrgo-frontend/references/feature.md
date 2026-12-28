@@ -6,80 +6,127 @@ Assumes the contract already has the endpoints (approved with the plan) and
 
 ## 1. Types
 
-Export the schema types you need from `src/shared/api/client.ts`:
+Export the schema types you need from `src/lib/api-client.ts`:
 
 ```ts
 export type Order = components["schemas"]["Order"];
 export type NewOrder = components["schemas"]["NewOrder"];
 ```
 
-## 2. `features/orders/queries.ts`
+## 2. One file per call, in `features/orders/api/`
 
-The only file in the feature that calls the client.
+`get-orders.ts` declares the fetcher, the query and the hook:
 
 ```ts
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, toError, type NewOrder } from "@/shared/api";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { api, toError, type Order } from "@/lib/api-client";
 
-const ordersKey = ["orders"] as const;
+export const ordersKey = ["orders"] as const;
+
+export async function getOrders(): Promise<Order[]> {
+  const { data, error, response } = await api.GET("/orders");
+  if (!data) throw toError(error, response);
+  return data;
+}
+
+export function ordersQuery() {
+  return queryOptions({ queryKey: ordersKey, queryFn: getOrders });
+}
 
 export function useOrders() {
-  return useQuery({
-    queryKey: ordersKey,
-    queryFn: async () => {
-      const { data, error, response } = await api.GET("/orders");
-      if (!data) throw toError(error, response);
-      return data;
-    },
-  });
+  return useSuspenseQuery(ordersQuery());
+}
+```
+
+`create-order.ts` declares the input schema, the fetcher and the mutation:
+
+```ts
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { z } from "zod";
+import { api, toError, type NewOrder, type Order } from "@/lib/api-client";
+import { ordersKey } from "./get-orders";
+
+export const createOrderInput = z.object({
+  total: z.number().int().positive("Total must be more than 0"),
+});
+
+export async function createOrder(order: NewOrder): Promise<Order> {
+  const { data, error, response } = await api.POST("/orders", { body: order });
+  if (!data) throw toError(error, response);
+  return data;
 }
 
 export function useCreateOrder() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (order: NewOrder) => {
-      const { data, error, response } = await api.POST("/orders", { body: order });
-      if (!data) throw toError(error, response);
-      return data;
-    },
+    mutationFn: createOrder,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ordersKey }),
   });
 }
 ```
 
 Paths, parameters and bodies are type-checked against the contract: a typo in
-`"/orders"` or a missing required field is a compile error.
+`"/orders"` or a missing required field is a compile error. Match the
+contract's limits (`minimum`, `maxLength`, `required`) in the Zod schema.
 
-## 3. `features/orders/schema.ts`
+## 3. Components, in `features/orders/components/`
 
-```ts
-export const orderFormSchema = z.object({
-  total: z.number().int().positive("Total must be more than 0"),
-});
-```
+Write `orders-list.tsx` and `order-form.tsx` like the notes ones: read data
+with the hook, and render the empty and data states; loading is the nearest
+`<Suspense>` boundary's job, and errors go to the page's error boundary. With
+Next.js, start each with `"use client"`.
 
-Match the contract's limits (`minimum`, `maxLength`, `required`).
+## 4. The page, in `app/`
 
-## 4. Components and route
-
-Write `OrdersPage.tsx` like `NotesPage.tsx`: read state from the hooks, render
-pending, error, empty and data states. Export it from `features/orders/index.ts`
-and add a route in `src/router.tsx`:
+**React + Vite:** add a page in `src/app/routes/orders.tsx` that wraps the list
+in `<Suspense>`, and a route in `src/app/router.tsx` whose loader starts the
+query:
 
 ```tsx
 const ordersRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/orders",
-  component: OrdersPage,
+  loader: ({ context }) => context.queryClient.ensureQueryData(ordersQuery()),
+  component: OrdersRoute,
 });
 // and add it to rootRoute.addChildren([...])
 ```
 
+**Next.js:** add `src/app/orders/page.tsx`, a Server Component that loads the
+data on the server inside `<Suspense>` and hands it to the client:
+
+```tsx
+export default function OrdersPage() {
+  return (
+    <main>
+      <h1>Orders</h1>
+      <Suspense fallback={<p>Loading…</p>}>
+        <OrdersData />
+      </Suspense>
+    </main>
+  );
+}
+
+async function OrdersData() {
+  const queryClient = makeQueryClient();
+  await queryClient.fetchQuery(ordersQuery());
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <OrdersList />
+    </HydrationBoundary>
+  );
+}
+```
+
 ## 5. Tests
 
-- `OrderForm.test.tsx`: validation errors with no request sent; a successful
-  submit (assert method, path and body of the stubbed `fetch` call); the
-  server's error message shown. Copy `NoteForm.test.tsx`.
+- Add the endpoints to `src/testing/mocks/handlers.ts`, answering as the
+  contract does.
+- `order-form.test.tsx`: validation errors with nothing saved; a successful
+  submit (check what the stand-in now holds); the server's error message,
+  with a `server.use(...)` handler that fails. Copy `note-form.test.tsx`.
+- With Vite, a page test through the router, like
+  `src/app/routes/notes.test.tsx`.
 - A Cypress spec in `cypress/e2e/` when the feature adds a user flow across
   the API.
 

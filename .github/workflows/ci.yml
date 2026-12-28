@@ -57,7 +57,8 @@ jobs:
           TEST_DATABASE_URL: postgres://app:app@localhost:5432/app_test?sslmode=disable
         run: go test ./internal/scaffold/ -count=1 -timeout=20m -v -run 'TestFullStackIntegration_Backends'
 
-  # The full-stack project: make check, including the Cypress run.
+  # The full-stack projects, one per frontend: make check, including the
+  # production build for Next.js and the Cypress run.
   fullstack-frontend:
     runs-on: ubuntu-latest
     steps:
@@ -74,4 +75,4 @@ jobs:
       - name: Full-stack project
         env:
           LAYRGO_IT_FRONTEND: "1"
-        run: go test ./internal/scaffold/ -count=1 -timeout=20m -v -run 'TestFullStackIntegration_Frontend'
+        run: go test ./internal/scaffold/ -count=1 -timeout=40m -v -run 'TestFullStackIntegration_Frontend'

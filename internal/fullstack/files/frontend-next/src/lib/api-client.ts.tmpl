@@ -1,0 +1,40 @@
+import createClient from "openapi-fetch";
+import type { components, paths } from "@/api/schema.gen";
+import { env } from "@/config/env";
+
+/**
+ * The typed API client, generated from api/openapi.yaml. Every server call in
+ * the app goes through it; components never call fetch directly.
+ *
+ * On the server it calls the Go server itself; in the browser it calls this
+ * app's /api, which next.config.ts forwards there. The URL is absolute in both,
+ * so it also works where relative URLs don't resolve (tests). fetch is looked
+ * up on each call, not captured once, so tests can replace it.
+ */
+export const api = createClient<paths>({
+  baseUrl:
+    typeof window === "undefined"
+      ? new URL("/api/v1", env.BACKEND_URL).toString()
+      : new URL("/api/v1", window.location.origin).toString(),
+  fetch: (request) => globalThis.fetch(request),
+});
+
+export type Note = components["schemas"]["Note"];
+export type NewNote = components["schemas"]["NewNote"];
+export type ApiError = components["schemas"]["Error"];
+
+/** ApiRequestError carries the contract's safe-to-show error message. */
+export class ApiRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "ApiRequestError";
+  }
+}
+
+/** toError turns an error response into an ApiRequestError. */
+export function toError(error: ApiError | undefined, response: Response): ApiRequestError {
+  return new ApiRequestError(error?.message ?? "Something went wrong", response.status);
+}

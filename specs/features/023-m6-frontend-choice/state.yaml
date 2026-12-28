@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 023-m6-frontend-choice
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: 'M6 part 1: the frontend is a named choice'
+    status: completed
+    depends_on: []
+    criteria: [AC-1, AC-2, AC-3]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 09dc3d103f30138e4adeefcfcf61fad6397be5d3
+    clean: true
+    spec_hash: 2259b6522d3f6dbe62d4a091a2c9d26d28fa9637169409f27b3f7b6861fe64fb
+    at: 2026-12-24T10:43:41Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 09dc3d103f30138e4adeefcfcf61fad6397be5d3
+    clean: true
+    spec_hash: 2259b6522d3f6dbe62d4a091a2c9d26d28fa9637169409f27b3f7b6861fe64fb
+    at: 2026-12-24T10:43:53Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 09dc3d103f30138e4adeefcfcf61fad6397be5d3
+    clean: true
+    spec_hash: 2259b6522d3f6dbe62d4a091a2c9d26d28fa9637169409f27b3f7b6861fe64fb
+    at: 2026-12-24T10:43:53Z
+history:
+  - at: 2026-12-24T10:43:41Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-24T10:43:41Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-24T10:43:53Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed

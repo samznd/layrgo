@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Moves the packages of both frontend templates (files/frontend-vite and
+# files/frontend-next) to their latest versions, keeping them pinned exactly,
+# with their lockfiles. It prints what changed, as Markdown, for a pull
+# request. It doesn't test anything: run the full-stack integration test
+# afterwards (the frontend-updates workflow does).
+#
+# Usage: scripts/update-frontend.sh > summary.md
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Packages that can't move to their newest major version yet, each with the
+# range it stays in and why. They still move to the newest version in that
+# range. Take one off the list once the reason no longer holds.
+HELD=(
+  # typescript-eslint, eslint-config-next and openapi-typescript support only
+  # TypeScript 5 (create-next-app uses ^5 too).
+  "typescript@^5"
+  # Matches the Node.js projects run on: engines says >=22.12.
+  "@types/node@^22"
+)
+
+excludes=()
+for held in "${HELD[@]}"; do excludes+=("!${held%@*}"); done
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+echo "| Frontend | Package | From | To |"
+echo "|---|---|---|---|"
+for frontend in vite next; do
+  dir="internal/fullstack/files/frontend-$frontend"
+  mkdir -p "$work/$frontend"
+  sed 's/\[% \.Name %\]/layrgo-update/' "$dir/package.json.tmpl" >"$work/$frontend/package.json"
+  cp "$dir/pnpm-lock.yaml.tmpl" "$work/$frontend/pnpm-lock.yaml"
+  cp "$work/$frontend/package.json" "$work/$frontend/before.json"
+  cp "$work/$frontend/pnpm-lock.yaml" "$work/$frontend/before.yaml"
+
+  (
+    cd "$work/$frontend"
+    pnpm update --latest --lockfile-only "${excludes[@]}" >&2
+    pnpm update --lockfile-only "${HELD[@]}" >&2
+  )
+
+  sed 's/"name": "layrgo-update-frontend"/"name": "[% .Name %]-frontend"/' \
+    "$work/$frontend/package.json" >"$dir/package.json.tmpl"
+  cp "$work/$frontend/pnpm-lock.yaml" "$dir/pnpm-lock.yaml.tmpl"
+
+  node -e '
+    const [before, after, frontend] = process.argv.slice(1);
+    const read = (f) => { const p = require(f); return { ...p.dependencies, ...p.devDependencies }; };
+    const a = read(before), b = read(after);
+    for (const name of Object.keys(b).sort()) {
+      if (a[name] !== b[name]) console.log(`| ${frontend} | \`${name}\` | ${a[name] ?? "new"} | ${b[name]} |`);
+    }
+  ' "$work/$frontend/before.json" "$work/$frontend/package.json" "$frontend"
+  if cmp -s "$work/$frontend/before.json" "$work/$frontend/package.json" &&
+    ! cmp -s "$work/$frontend/before.yaml" "$work/$frontend/pnpm-lock.yaml"; then
+    echo "| $frontend | (indirect dependencies) | | newer versions in pnpm-lock.yaml |"
+  fi
+done

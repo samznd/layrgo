@@ -143,6 +143,11 @@ func TestFullStackIntegration_Frontend(t *testing.T) {
 		}
 		t.Skip("pnpm isn't on PATH")
 	}
-	root := scaffoldIT(t, "sqlite", "vite")
-	run(t, root, "make", "check")
+	// Each frontend gets its own project, so a failure names the frontend.
+	for _, frontend := range []string{"vite", "nextjs"} {
+		t.Run(frontend, func(t *testing.T) {
+			root := scaffoldIT(t, "sqlite", frontend)
+			run(t, root, "make", "check")
+		})
+	}
 }

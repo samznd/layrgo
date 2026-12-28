@@ -4,11 +4,11 @@
 [%- if ne .Database "sqlite" %]
 #   make db               start the development and test databases (docker compose)
 [%- end %]
-#   make dev              backend on :3000[% if .Frontend %] and frontend on :5173, together[% end %]
+#   make dev              backend on :3000[% if .Frontend %] and frontend on :[% .FrontendPort %], together[% end %]
 #   make generate         regenerate code from api/openapi.yaml
 #   make check-generated  fail if generated code is stale (CI runs this)
 #   make lint             formatting, vet[% if .Frontend %], ESLint, Prettier, type check[% end %]
-#   make test             backend tests (with -race)[% if .Frontend %] and frontend unit tests[% end %]
+#   make test             backend tests (with -race)[% if .Vite %] and frontend unit tests[% end %][% if .Next %], frontend unit tests and its production build[% end %]
 [%- if ne .Database "sqlite" %]
 #   make test-db          make test, including the tests that need a database
 [%- end %]
@@ -70,8 +70,14 @@ test:
 [%- else %]
 	cd backend && go test -race -p 1 ./...
 [%- end %]
-[%- if .Frontend %]
+[%- if .Vite %]
 	cd frontend && pnpm run --silent test
+[%- end %]
+[%- if .Next %]
+	cd frontend && pnpm run --silent test
+# The production build is where Next.js checks its own rules, such as data
+# that isn't cached loading inside <Suspense>.
+	cd frontend && pnpm run --silent build
 [%- end %]
 [%- if ne .Database "sqlite" %]
 

@@ -1,0 +1,22 @@
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { api, toError, type Note } from "@/lib/api-client";
+import { notesKey } from "./get-notes";
+
+/** getNote loads one note. */
+export async function getNote(id: number): Promise<Note> {
+  const { data, error, response } = await api.GET("/notes/{id}", {
+    params: { path: { id } },
+  });
+  if (!data) throw toError(error, response);
+  return data;
+}
+
+/** noteQuery is the query for one note, the same on the server and in the browser. */
+export function noteQuery(id: number) {
+  return queryOptions({ queryKey: [...notesKey, id], queryFn: () => getNote(id) });
+}
+
+/** useNote reads one note, suspending until it's loaded. */
+export function useNote(id: number) {
+  return useSuspenseQuery(noteQuery(id));
+}

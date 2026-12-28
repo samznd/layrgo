@@ -11,7 +11,14 @@
 
 # Frontend
 frontend/node_modules
+[%- if .Vite %]
 frontend/dist
+[%- end %]
+[%- if .Next %]
+frontend/.next
+frontend/next-env.d.ts
+frontend/*.tsbuildinfo
+[%- end %]
 frontend/cypress/screenshots
 frontend/cypress/videos
 [%- end %]

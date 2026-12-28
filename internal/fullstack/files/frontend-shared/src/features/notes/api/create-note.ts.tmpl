@@ -1,0 +1,28 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { z } from "zod";
+import { api, toError, type NewNote, type Note } from "@/lib/api-client";
+import { notesKey } from "./get-notes";
+
+/** createNoteInput is the note form's rules; they mirror NewNote in api/openapi.yaml. */
+export const createNoteInput = z.object({
+  title: z.string().trim().min(1, "Title is required").max(200, "Title is too long"),
+  body: z.string().max(10000, "Body is too long"),
+});
+
+export type CreateNoteInput = z.infer<typeof createNoteInput>;
+
+/** createNote saves a new note. */
+export async function createNote(note: NewNote): Promise<Note> {
+  const { data, error, response } = await api.POST("/notes", { body: note });
+  if (!data) throw toError(error, response);
+  return data;
+}
+
+/** useCreateNote saves a note, then reloads every query about notes. */
+export function useCreateNote() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createNote,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: notesKey }),
+  });
+}

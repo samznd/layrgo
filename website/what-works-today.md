@@ -19,7 +19,7 @@ write code: approvals come in plain language, and risks are spelled out.
 ### Apps with screens, and a structure for large apps
 
 The project is a complete app: the screens people use (a website built with
-React and Vite) and the server behind them, connected by a written agreement
+React and Vite, or with Next.js) and the server behind them, connected by a written agreement
 about what they send each other. Both sides are built from that agreement, and
 an automatic check fails if one side drifts from it. You can also leave the
 screens out and have only the server.
@@ -77,6 +77,7 @@ These are in Layrgo now, but can still change.
 | **A project you already have** | Your assistant writes down each change, asks first when it's large or risky, and can't mark it done until its checks pass. [Small changes](./developers/small-changes) · [Larger work](./developers/larger-work) |
 | **One command when it's done** | Save the work, run `layrgo done`, and it runs the tests and records the change. A developer and an assistant use the same command. [Details](./developers/small-changes) |
 | **Approval in the pull request** | On GitHub, approving the pull request counts as your OK. [Details](./developers/small-changes#when-you-re-asked-to-approve) |
+| **Websites that do well in search** | Start a project with a Next.js frontend: its pages are built on a server, so they arrive with their content and search engines can read them. [Details for developers](./developers/cli/init) |
 | **Upgrading projects made by Layrgo** | Projects Layrgo made in v1.8 and v1.9 move to the new way of working, and the features in progress carry on. [Details for developers](./developers/upgrading) |
 
 ## Why one kind of project
@@ -98,6 +99,5 @@ There are no dates yet, and the order can change.
 | Step | What it means for you |
 |---|---|
 | **More assistants tested** | The instructions tried out properly in Claude Code and Codex, as they have been in Cursor. |
-| **Search-friendly websites** | Websites that do well in search (Next.js). |
 | **Releasing and looking after your app** | Help getting ready to release, and a plain-language handbook of what your app does. |
 | **A direct connection for assistants** | Assistants can use Layrgo as a built-in tool (MCP). |

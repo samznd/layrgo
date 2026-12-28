@@ -11,7 +11,7 @@ The workflow is written as **Agent Skills**: folders with a
 | `sdd-minimal` | A fix or small change: records it with `layrgo spec new`, makes it with a test, verifies and completes it | only when the change carries a risk, or in guided mode |
 | `sdd-standard` | Larger work: the spec and a plan split into units, then each unit in order | yes, to approve the spec and plan together |
 | `layrgo-backend` | Stack knowledge for the Go backend: module boundaries, portable SQL, migrations, the contract and code generation, and a walkthrough for adding a module | no |
-| `layrgo-frontend` | Stack knowledge for the React + Vite frontend, with `--frontend vite` | no |
+| `layrgo-frontend` | Stack knowledge for the frontend, with `--frontend vite` or `nextjs`: the shared structure, and how each one's pages work | no |
 
 The two workflow skills know nothing about Go, React or Layrgo's templates, so
 `layrgo adopt` installs the same ones in a repository in any language. They

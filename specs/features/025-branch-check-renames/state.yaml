@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 025-branch-check-renames
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: The branch check counts renamed files under both names
+    status: completed
+    depends_on: []
+    criteria: [AC-1]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 89e399e74672566e8c9e5819a1301afea5c86c1d
+    clean: true
+    spec_hash: 027f0f4aae11d4befa4f24a281fa4ee424f5221767e1ee669ed5019ce0d90294
+    at: 2026-12-24T11:05:54Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 89e399e74672566e8c9e5819a1301afea5c86c1d
+    clean: true
+    spec_hash: 027f0f4aae11d4befa4f24a281fa4ee424f5221767e1ee669ed5019ce0d90294
+    at: 2026-12-24T11:06:45Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 89e399e74672566e8c9e5819a1301afea5c86c1d
+    clean: true
+    spec_hash: 027f0f4aae11d4befa4f24a281fa4ee424f5221767e1ee669ed5019ce0d90294
+    at: 2026-12-24T11:06:46Z
+history:
+  - at: 2026-12-24T11:05:54Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-24T11:05:54Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-24T11:06:46Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed

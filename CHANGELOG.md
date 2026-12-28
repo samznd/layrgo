@@ -5,6 +5,32 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+### Added
+- **A Next.js frontend for new projects.** `layrgo init --frontend nextjs`,
+  or *Next.js* in the wizard, makes the Go API with a Next.js 16 frontend on
+  its latest version. Pages are Server Components that load data from the Go
+  API inside `<Suspense>` and hand it to TanStack Query, so they arrive with
+  their content; the browser calls `/api`, which Next.js forwards to the Go
+  server. It shares the React + Vite frontend's structure, ESLint rules,
+  notes feature and tests. The dev server is on `:3001`, `make test` also
+  runs the production build, and `make e2e` runs Cypress against it.
+- **New projects keep their dependencies current.** `layrgo init` adds
+  `.github/dependabot.yml`: one pull request a week each for Go modules,
+  frontend packages and GitHub Actions, run through the project's checks.
+  The Layrgo check in `layrgo.yml` skips Dependabot's pull requests, which a
+  person reviews and merges. Layrgo's own frontend templates move to the
+  latest versions every week, tested end to end before they're proposed.
+
+### Changed
+- **The React + Vite frontend follows bulletproof-react's structure.** New
+  projects put pages and routes in `src/app/`, each feature's calls in
+  `features/<name>/api/` and its components in `components/`, and shared code
+  in `src/lib/` and `src/testing/`. ESLint enforces it: a feature never
+  imports another feature or `app/`, names are kebab-case, and there are no
+  `index.ts` files that only re-export. Routes load their data before the
+  page renders, tests answer API calls with MSW, `pnpm typecheck` covers the
+  Cypress tests, and every package is on its latest version.
+
 ## v2.2.1 — 2026-12-20
 
 ### Changed

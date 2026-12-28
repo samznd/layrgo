@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 030-m6-stay-current
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: 'M6 part 4: keep the frontends on their latest versions'
+    status: completed
+    depends_on: []
+    criteria: [AC-1, AC-2, AC-3]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 68c71afe4eb0cf3be71ac1daefa59554af75e80d
+    clean: true
+    spec_hash: 27e7f8ce853287c188ced27c2956c2fd1358f2bd884ca6c2c6ad53ba9c35d4a0
+    at: 2026-12-24T11:48:47Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 68c71afe4eb0cf3be71ac1daefa59554af75e80d
+    clean: true
+    spec_hash: 27e7f8ce853287c188ced27c2956c2fd1358f2bd884ca6c2c6ad53ba9c35d4a0
+    at: 2026-12-24T11:48:48Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 68c71afe4eb0cf3be71ac1daefa59554af75e80d
+    clean: true
+    spec_hash: 27e7f8ce853287c188ced27c2956c2fd1358f2bd884ca6c2c6ad53ba9c35d4a0
+    at: 2026-12-24T11:48:49Z
+history:
+  - at: 2026-12-24T11:48:46Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-24T11:48:46Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-24T11:48:49Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed

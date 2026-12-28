@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 026-m6-vite-same-rules
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: 'M6 part 2b: the Vite frontend follows the same rules'
+    status: completed
+    depends_on: []
+    criteria: [AC-1, AC-2, AC-3]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: e0ec8cddc8f817cd122a09a382c645ba83d3b85e
+    clean: true
+    spec_hash: 49f74c8228ec349f35ecaf230bf920cf7eb3b20ae9a3bf82a18e39a9f8c3f4f5
+    at: 2026-12-24T11:19:13Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: e0ec8cddc8f817cd122a09a382c645ba83d3b85e
+    clean: true
+    spec_hash: 49f74c8228ec349f35ecaf230bf920cf7eb3b20ae9a3bf82a18e39a9f8c3f4f5
+    at: 2026-12-24T11:19:15Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: e0ec8cddc8f817cd122a09a382c645ba83d3b85e
+    clean: true
+    spec_hash: 49f74c8228ec349f35ecaf230bf920cf7eb3b20ae9a3bf82a18e39a9f8c3f4f5
+    at: 2026-12-24T11:19:15Z
+history:
+  - at: 2026-12-24T11:19:13Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-24T11:19:13Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-24T11:19:15Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed

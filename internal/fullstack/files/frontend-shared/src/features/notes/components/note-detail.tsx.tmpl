@@ -1,0 +1,18 @@
+"use client";
+
+import { useNote } from "../api/get-note";
+
+/** NoteDetail shows one note. */
+export function NoteDetail({ id }: { id: number }) {
+  const { data: note } = useNote(id);
+
+  return (
+    <article>
+      <h1 className="text-2xl font-semibold">{note.title}</h1>
+      <p className="text-sm text-slate-500">
+        <time dateTime={note.createdAt}>{note.createdAt.slice(0, 10)}</time>
+      </p>
+      <p className="mt-4 whitespace-pre-wrap">{note.body}</p>
+    </article>
+  );
+}
