@@ -14,6 +14,7 @@ var shipped = map[string][]string{
 	},
 	"sdd-minimal/references/plain-language.md": {
 		"21844dade428177693583da77daa1ac3281cd0e61313bd6ad12e4a78f5da6a40", // v1.9.0
+		"ae59d207cb1ccbf42e781336bd42af4ab5cb451b4703598c0bb58d0ec34ca292", // v2.3.1
 	},
 	"sdd-standard/SKILL.md": {
 		"0bd47997f1766beddd5aed53c2a551a1b12d26612affe60bc484c59a46d99d22", // v1.9.0
@@ -22,6 +23,7 @@ var shipped = map[string][]string{
 	},
 	"sdd-standard/references/plain-language.md": {
 		"21844dade428177693583da77daa1ac3281cd0e61313bd6ad12e4a78f5da6a40", // v1.9.0
+		"ae59d207cb1ccbf42e781336bd42af4ab5cb451b4703598c0bb58d0ec34ca292", // v2.3.1
 	},
 	"sdd-standard/references/plan.md": {
 		"2617f50f0db54f120a16a8307ef63fd1a7f3add80f565d61c4bd8701b1b4ce21", // v1.9.0
