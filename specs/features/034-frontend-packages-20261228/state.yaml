@@ -1,21 +1,66 @@
 # Written by layrgo. Change it with "layrgo spec" commands, not by hand.
 version: 1
 id: 034-frontend-packages-20261228
-revision: 1
+revision: 5
 depth: minimal
-status: draft
+status: completed
 risks: [dependency]
 units:
   - id: U1
     title: Frontend packages to their latest versions (2026-12-28)
-    status: pending
+    status: completed
     depends_on: []
     criteria: [AC-1]
     checks: [fmt, test, vet]
-approvals: []
-evidence: []
+approvals:
+  - gate: spec
+    decision: approved
+    by: samzd
+    at: 2026-12-28T20:28:05Z
+    risks: [dependency]
+    spec_hash: d394a92dc96bff575253fa3c0f24db4d4b9d178b75abe33ab82dbb9a1d22edf2
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 7a2b02b48dd1b98b818190bea533507391989cb1
+    clean: true
+    spec_hash: d394a92dc96bff575253fa3c0f24db4d4b9d178b75abe33ab82dbb9a1d22edf2
+    at: 2026-12-28T20:28:05Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 7a2b02b48dd1b98b818190bea533507391989cb1
+    clean: true
+    spec_hash: d394a92dc96bff575253fa3c0f24db4d4b9d178b75abe33ab82dbb9a1d22edf2
+    at: 2026-12-28T20:28:41Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 7a2b02b48dd1b98b818190bea533507391989cb1
+    clean: true
+    spec_hash: d394a92dc96bff575253fa3c0f24db4d4b9d178b75abe33ab82dbb9a1d22edf2
+    at: 2026-12-28T20:28:42Z
 history:
   - at: 2026-12-28T20:16:00Z
     by: github-actions[bot]
     to: draft
     reason: created
+  - at: 2026-12-28T20:28:05Z
+    by: samzd
+    from: draft
+    to: ready
+    reason: spec approved
+  - at: 2026-12-28T20:28:05Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-28T20:28:42Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed
