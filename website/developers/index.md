@@ -27,12 +27,6 @@ layrgo version
 Prebuilt binaries for macOS, Linux and Windows are on the
 [releases page](https://github.com/samznd/layrgo/releases).
 
-::: info Next.js needs the next release
-v2.2.1 doesn't have `--frontend nextjs`, and its React frontend uses an older
-folder layout than these pages describe. To try them now, install from the
-source: `go install github.com/samznd/layrgo/v2/cmd/layrgo@master`.
-:::
-
 ## Your first project, without the wizard
 
 ```bash
