@@ -6,6 +6,10 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 ## Unreleased
 
 ### Added
+- **A guide to building a feature by hand.** The docs go through one feature
+  with no AI assistant: contract, migration, backend, frontend and tests, with
+  the Layrgo commands along the way. `layrgo init` now ends by saying how to
+  make a change yourself, as well as with an agent.
 - **A Next.js frontend for new projects.** `layrgo init --frontend nextjs`,
   or *Next.js* in the wizard, makes the Go API with a Next.js 16 frontend on
   its latest version. Pages are Server Components that load data from the Go

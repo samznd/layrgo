@@ -117,13 +117,19 @@ PostgreSQL it's the database at `TEST_DATABASE_URL`, which the tests
 wipe first; without it those tests are skipped. `make test-db` sets it to the
 `db-test` container, and the generated CI runs one as a service.
 
+## Adding to a module
+
+[Build a feature by hand](./build-a-feature) adds an endpoint, a migration and a
+page to the notes module, with the code for each layer.
+
 ## Adding a module
 
 Add a module, in the shape of `internal/modules/notes`: the contract,
 then `make generate`, then the module's `contract/` package, migrations,
 repository, service and handler, then embed the handler in `internal/app`. The
-`layrgo-backend` skill has the full walkthrough
-(`.agents/skills/layrgo-backend/references/module.md`), and agents follow it.
+full walkthrough, with code, is in your project, in
+`.agents/skills/layrgo-backend/references/module.md`; people and agents use the
+same one.
 
 Modules talk to each other only through their `contract` package, and never
 query another module's tables. `internal/archtest` fails the build otherwise.

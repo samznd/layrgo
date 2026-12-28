@@ -1,9 +1,5 @@
 # Upgrading a project's workflow
 
-::: warning Experimental
-The commands and file formats can still change.
-:::
-
 Projects made by `layrgo init` in v1.8 and v1.9 keep each feature's status in
 its `spec.md`, and their agents follow the `sdd` skills. `layrgo update workflow`
 moves such a project to the workflow `layrgo spec` keeps, the one used for
