@@ -39,6 +39,11 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
   `index.ts` files that only re-export. Routes load their data before the
   page renders, tests answer API calls with MSW, `pnpm typecheck` covers the
   Cypress tests, and every package is on its latest version.
+- **Project instructions say which work waits for approval.** `AGENTS.md` and
+  the constitution separate work with a plan or a risk, which a person approves
+  before its code is written, from a small change recorded with
+  `layrgo done --new`. Run `layrgo update agents` to refresh `AGENTS.md`; it
+  describes the frontend structure your project has.
 
 ## v2.2.1 — 2026-12-20
 

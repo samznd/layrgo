@@ -11,7 +11,7 @@ The core rules:
   talk only through their `contract` package.
 [%- if .Frontend %]
 - Frontend components never call `fetch`; they use the generated client in
-  `@/shared/api` through TanStack Query hooks.
+  `[% if .SharedFolder %]@/shared/api[% else %]@/lib/api-client[% end %]` through TanStack Query hooks.
 [%- end %]
 - Don't add or upgrade dependencies unless the task needs it.
 - Before finishing: `make lint` and `make test` pass.

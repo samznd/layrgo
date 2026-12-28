@@ -136,13 +136,14 @@ func renderFullStack(root string, override *project.Config) ([]fullstack.File, e
 		return nil, err
 	}
 	o := fullstack.Options{
-		Name:      name,
-		Framework: stack.Framework,
-		Database:  stack.Database,
-		Frontend:  fullstack.DetectFrontend(root),
-		SDD:       hasConfig && cfg.SDD.Enabled,
-		Guided:    hasConfig && cfg.SDD.Enabled && cfg.SDD.Mode == "guided",
-		Tracked:   hasConfig && cfg.SDD.Enabled && cfg.Tracked(),
+		Name:         name,
+		Framework:    stack.Framework,
+		Database:     stack.Database,
+		Frontend:     fullstack.DetectFrontend(root),
+		SharedFolder: fullstack.HasSharedFolder(root),
+		SDD:          hasConfig && cfg.SDD.Enabled,
+		Guided:       hasConfig && cfg.SDD.Enabled && cfg.SDD.Mode == "guided",
+		Tracked:      hasConfig && cfg.SDD.Enabled && cfg.Tracked(),
 	}
 	fs, err := fullstack.AgentFiles(o)
 	if err != nil {

@@ -22,16 +22,18 @@ before changing anything.
 Before changing code, or to pick work back up, use one of these skills:
 
 - **`sdd-minimal`** for a bug fix or a small, contained change.
-- **`sdd-standard`** for a feature or work that needs several steps or a design
-  decision. A person approves its plan before any code is written.
+- **`sdd-standard`** for work that needs several steps or a design decision. A
+  person approves its plan before any code is written.
 
 For stack details, load **`layrgo-backend`**[% if .Frontend %] and **`layrgo-frontend`**[% end %].
 Skills live in `.agents/skills/`; if your tool doesn't load them, open
 `.agents/skills/<name>/SKILL.md` and follow it.
 
 Each feature's state is in its `state.yaml`, kept by `layrgo spec` commands;
-never edit it yourself. Write no application code until
-`layrgo spec status <id>` allows it. Never approve work on a person's behalf.
+never edit it yourself. Work with a plan or a risk waits for approval: write
+none of its code until `layrgo spec status <id>` allows it. A small change with
+no risk is recorded with its code, by `layrgo done --new`. Never approve work on
+a person's behalf.
 [%- if .Guided %]
 
 **Guided mode.** The person you work with is not a software developer.
@@ -111,7 +113,11 @@ make check             # everything CI runs[% if .Frontend %], including e2e[% e
    text is logged, never sent.
 5. Every behaviour change has tests: the service with a fake repository, and
    the HTTP flow in `internal/app` when an endpoint changes.
-[%- if .Frontend %]
+[%- if .SharedFolder %]
+6. Frontend code is organised by feature in `frontend/src/features/<name>/`.
+   Components never call `fetch`; server calls go through the generated client
+   in `@/shared/api`, wrapped in TanStack Query hooks.
+[%- else if .Frontend %]
 6. Frontend code is organised by feature in `frontend/src/features/<name>/`,
    and `frontend/src/app/` composes the features into pages. A feature never
    imports another feature; components never call `fetch`. Server calls go

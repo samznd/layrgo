@@ -237,3 +237,39 @@ func TestUpdate_FullStack(t *testing.T) {
 		t.Errorf("AGENTS.md not updated with a backup: %+v", got)
 	}
 }
+
+// A frontend made before the current layout keeps its shared code in
+// src/shared, so its agent files go on naming that.
+func TestUpdate_DescribesTheLayoutTheProjectHas(t *testing.T) {
+	o := fullstack.Options{Name: "shop", Framework: "stdlib", Database: "postgres", Frontend: fullstack.FrontendVite}
+	for _, old := range []bool{false, true} {
+		o.SharedFolder = old
+		files, err := fullstack.AgentFiles(o)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, not := "@/lib/api-client", "@/shared/api"
+		if old {
+			want, not = not, want
+		}
+		for _, f := range files {
+			if strings.Contains(f.Content, not) {
+				t.Errorf("old layout %v: %s names %s", old, f.Rel, not)
+			}
+			if f.Rel == "AGENTS.md" && !strings.Contains(f.Content, want) {
+				t.Errorf("old layout %v: AGENTS.md doesn't name %s", old, want)
+			}
+		}
+	}
+
+	root := t.TempDir()
+	if fullstack.HasSharedFolder(root) {
+		t.Error("an empty project has the old layout")
+	}
+	if err := os.MkdirAll(filepath.Join(root, "frontend/src/shared/api"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if !fullstack.HasSharedFolder(root) {
+		t.Error("src/shared/api isn't recognised")
+	}
+}
