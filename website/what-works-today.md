@@ -1,8 +1,6 @@
 # What works today
 
-Layrgo is being built step by step, and each step ships only once it's been
-built, tested and documented. This page tracks what you can use now and what's
-still to come.
+This page lists what you can use in Layrgo now and what's still to come.
 
 ## Available now
 
@@ -19,8 +17,8 @@ write code: approvals come in plain language, and risks are spelled out.
 ### Apps with screens, and a structure for large apps
 
 The project is a complete app: the screens people use (a website built with
-React and Vite, or with Next.js) and the server behind them, connected by a written agreement
-about what they send each other. Both sides are built from that agreement, and
+React and Vite, or with Next.js) and the server behind them. A written agreement
+says what they send each other. Both sides are built from that agreement, and
 an automatic check fails if one side drifts from it. You can also leave the
 screens out and have only the server.
 
@@ -62,9 +60,9 @@ instructions file, and three times with Layrgo.
 | Times it needed you | 0 | 0–1 | 2–3 |
 
 With Layrgo, the assistant wrote down what every value should do before it
-wrote any code, so the risky case was settled with you first. The price is a
-few more minutes and two or three answers from you. It was one assistant and
-one change, so it shows a pattern, not a guarantee.
+wrote any code, so the risky case was settled with you first. It took a few
+more minutes, and two or three answers from you. This was one assistant and one
+change, so your results may differ.
 [The full write-up](https://github.com/samznd/layrgo/blob/master/docs/sdd/m4-comparison.md)
 has the details.
 
@@ -82,13 +80,11 @@ These are in Layrgo now, but can still change.
 
 ## Why one kind of project
 
-Layrgo used to offer many combinations of tools for the server. Testing it with
-AI assistants showed that the useful part wasn't the choice of tools. It was
-the way of working: the assistant writes a plan, waits for your approval, and
-can't call the work done until the checks pass. Every extra combination spread
-the work thinner and made that harder to keep right, so Layrgo now makes one
-kind of project, and the effort goes into the way of working and into showing
-it works on real projects.
+Layrgo used to offer many combinations of tools for the server. When we tested
+it with AI assistants, what helped was the way of working: the assistant writes
+a plan, waits for your approval, and can't call the work done until the checks
+pass. The choice of tools made little difference, and every extra combination
+had to be kept working too. So Layrgo now makes one kind of project.
 
 Version 1.9.0 still has the earlier options, for developers who need them.
 
@@ -98,6 +94,6 @@ There are no dates yet, and the order can change.
 
 | Step | What it means for you |
 |---|---|
-| **More assistants tested** | The instructions tried out properly in Claude Code and Codex, as they have been in Cursor. |
+| **More assistants tested** | The instructions tested in Claude Code and Codex, as they have been in Cursor. |
 | **Releasing and looking after your app** | Help getting ready to release, and a plain-language handbook of what your app does. |
 | **A direct connection for assistants** | Assistants can use Layrgo as a built-in tool (MCP). |

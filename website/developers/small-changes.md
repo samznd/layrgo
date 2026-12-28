@@ -61,8 +61,7 @@ with any of the describing flags, or when nothing is at a terminal, it never
 asks, so agents and scripts get the same answer every time.
 
 If you work with an agent, it runs the same command, following the `sdd-minimal`
-skill.
-`layrgo spec status` shows where everything stands and the next step. It
+skill. `layrgo spec status` shows where everything stands and the next step. It
 reads only the files, so a new session, or another agent, can pick the work
 up.
 
@@ -82,8 +81,8 @@ same flags as `layrgo done --new`, plus `--risk`:
 | `dependency` | a new or upgraded dependency or outside service |
 
 Whoever records the change decides which risks apply. If that was your agent,
-check them when it tells you what it recorded. An approval covers the spec as it is then; changing the spec or
-finding another risk needs a new one.
+check them when it tells you what it recorded. An approval covers the spec as
+it is then; changing the spec or finding another risk needs a new one.
 
 Approving is a person's decision, so it happens at a terminal. When the code
 is committed, run `layrgo done` yourself: it shows the work and its risks,
@@ -207,8 +206,8 @@ history (`fetch-depth: 0` on GitHub); the `layrgo.yml` workflow that `init`
 and `adopt` write has it. That workflow skips Dependabot's dependency updates:
 a person reviews and merges them, and the project's other checks still run.
 
-`layrgo done` and every `spec` command take `--json`. The ones that change existing work also
-take `--revision`, which refuses if the state has changed since you read it.
+`layrgo done` and every `spec` command take `--json`. The ones that change
+existing work also take `--revision`, which refuses if the state has changed since you read it.
 
 | Exit code | Meaning |
 |---|---|

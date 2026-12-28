@@ -24,7 +24,7 @@ Use it in a new Go project (`layrgo init`) or in a repository you already
 have, in any language (`layrgo adopt`). Claude Code, Cursor, Codex, Copilot
 and Gemini CLI all read the instructions it sets up.
 
-📖 **Documentation: [samznd.github.io/layrgo](https://samznd.github.io/layrgo/)**. It explains the workflow for people who don't write code, and has the full reference for developers.
+The documentation is at [samznd.github.io/layrgo](https://samznd.github.io/layrgo/), with a guide for people who don't write code and the full reference for developers.
 
 ## The loop
 
@@ -59,27 +59,24 @@ sets up.
 
 ## What it enforces
 
-The rules live in the `layrgo` command, not only in the agent's instructions,
-so an agent that skips a step is stopped by the tool, and a reviewer can see
-the record.
+The `layrgo` command applies these rules itself, so it stops an agent that
+skips a step. The record it keeps is there for a reviewer to read.
 
-- **No risky code before the go-ahead.** Larger work, and small changes that
-  touch logins, payments, personal data, data changes, the API contract or new
-  dependencies, wait for a person to approve. On GitHub, an approving pull
-  request review by someone with write access counts.
-- **Approvals are tied to what was approved.** Each one records who, when, and
-  a hash of the spec and plan it covered. Change either afterwards and the
-  approval no longer counts.
-- **Done means checked.** `layrgo done` completes work only when every check
-  in `layrgo.yaml` passed on committed code, and refuses again if the code
-  changed since. A file nobody committed can't make a check pass.
-- **Nothing slips past in a pull request.** `layrgo spec check --base main`
-  fails when a branch changes a file that isn't part of work completed on it.
-  `init` and `adopt` add it to the project's CI, and a Git hook ties each
-  commit to the work in progress.
-- **The state is in the repository.** Each piece of work has a folder in
-  `specs/features/` with its spec, plan and a `state.yaml` that only `layrgo`
-  commands change, so any agent or person can pick it up.
+- A person approves larger work before its code is written. The same goes for
+  small changes that touch logins, payments, personal data, existing data, the
+  API contract or dependencies. On GitHub, an approving pull request review by
+  someone with write access counts.
+- An approval records who gave it, when, and a hash of the spec and plan it
+  covered. If either changes afterwards, the approval no longer counts.
+- `layrgo done` completes work only when every check in `layrgo.yaml` passed on
+  committed code, and refuses if the code has changed since. A file nobody
+  committed can't make a check pass.
+- `layrgo spec check --base main` fails when a branch changes a file that isn't
+  part of work completed on it. `init` and `adopt` add it to the project's CI,
+  and a Git hook ties each commit to the work in progress.
+- Each piece of work has a folder in `specs/features/` with its spec, its plan
+  and a `state.yaml` that only `layrgo` commands change. Another person or
+  agent can carry on from there.
 
 ```
 code ──▶ commit ──▶ layrgo done ──▶ checks pass on the commit ──▶ completed
@@ -124,14 +121,13 @@ depends on it (`--no-try` skips this). See
 ## Why one stack
 
 Layrgo started as a scaffolder: six web frameworks, three databases, four
-ORMs. Testing it with coding agents showed the useful part wasn't the choice
-of framework. It was the workflow: the agent writes a plan, waits for your
-approval, and can't call the work done until the checks pass on committed
-code. Every extra stack spread the work thinner and made that workflow harder
-to keep right. So Layrgo now makes one project: a Go modular monolith on
+ORMs. When we tested it with coding agents, what helped was the workflow: the
+agent writes a plan, waits for your approval, and can't call the work done
+until the checks pass on committed code. The choice of framework made little
+difference, and every extra stack was one more place to keep that workflow
+working. Layrgo now makes one kind of project: a Go modular monolith on
 `net/http` and `database/sql`, with PostgreSQL or SQLite, and React + Vite or
-Next.js if you want a frontend. The effort goes into the workflow and into showing it
-works on real code.
+Next.js if you want a frontend.
 
 v1.9.0 still has the earlier options (the layered layout, Gin, Echo, Chi,
 Iris, Fiber, MySQL, GORM, XORM, Ent and `layrgo add feature`):
@@ -159,20 +155,19 @@ shop/
 ```
 
 The backend is one Go binary split into business modules, each with its
-handler, service, repository and migrations. Checks built in, which fail the
-project's own CI:
+handler, service, repository and migrations. The project's own CI fails when:
 
-- **Contract drift.** `make check-generated` regenerates the Go server and the
-  TypeScript client from `api/openapi.yaml` and fails if either changed.
-- **Module boundaries.** `internal/archtest` fails on a cross-module import or
-  SQL that names another module's tables.
-- **Auth stated.** A contract test fails if an endpoint doesn't declare `security`.
-- **No direct `fetch`.** ESLint fails if a component calls `fetch` instead of
-  the generated client.
+- the generated Go server or TypeScript types don't match `api/openapi.yaml`
+  (`make check-generated`);
+- a module imports another module's internals, or its SQL names another
+  module's tables (`internal/archtest`);
+- an endpoint doesn't declare `security` in the contract;
+- a component calls `fetch` instead of the generated client, or a feature
+  imports another feature (ESLint).
 
 ## Installation
 
-**Requirements:** Go 1.23+. The frontend needs Node and pnpm 8.
+**Requirements:** Go 1.23+. The frontend needs Node 22 and pnpm 8.
 
 ```bash
 go install github.com/samznd/layrgo/v2/cmd/layrgo@latest
@@ -238,9 +233,9 @@ no help, with a typical `AGENTS.md`, and with Layrgo.
 
 In the Layrgo runs the agent wrote down what each value should do before
 writing code, so the case of 0 was settled in the spec and then tested. The
-cost was time and the person's attention. It's one agent, one model and one
-change, so it shows a pattern rather than a rate; the write-up says what it
-doesn't show, and each run's diff is kept with it.
+cost was time and the person's attention. This was one agent, one model and one
+change, so don't read the numbers as rates. The write-up covers the limits, and
+has each run's diff.
 
 ## Layrgo repository layout
 
@@ -269,7 +264,9 @@ layrgo/
 ├── website/             # The docs site (VitePress), published at samznd.github.io/layrgo
 ├── scripts/
 │   ├── hooks/           # Git hooks (install with install-hooks.sh)
-│   └── sdd-eval/        # Prepare, run and score agent evaluation scenarios
+│   ├── sdd-eval/        # Prepare, run and score agent evaluation scenarios
+│   ├── m4-compare/      # The comparison runs above
+│   └── update-frontend.sh  # Move the frontend templates to the latest versions
 └── .github/workflows/   # CI, release, and the docs site deploy
 ```
 
@@ -357,7 +354,7 @@ with the OpenAPI contract.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
 ## Acknowledgments
 

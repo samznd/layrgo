@@ -1,15 +1,14 @@
 # How it works
 
-Layrgo sets up a software project so that the work on it, whether a developer
-does it or an AI assistant such as Cursor, Claude Code or Codex, follows steps
-you can check. This guide calls the assistant **the agent**; a developer
-working alone uses the same commands.
+Layrgo sets up a software project so that work on it follows steps you can
+check. An AI assistant such as Cursor, Claude Code or Codex can do the work, or
+a developer can, with the same commands. This guide calls the assistant **the
+agent**.
 
-Instead of going straight from your request to code, the agent writes down
-what it's about to do, waits for your OK when the work is big or risky, and
-can't call anything finished until the project's own tests pass. These rules
-are kept by the `layrgo` command itself, not only by the agent's instructions,
-so an agent that tries to skip a step is stopped.
+The agent writes down what it's doing, waits for your OK when the work is big
+or risky, and can't call anything finished until the project's own tests pass.
+The `layrgo` command checks each of these, so an agent that tries to skip a
+step is stopped.
 
 ## Small fixes
 
@@ -22,8 +21,7 @@ so an agent that tries to skip a step is stopped.
 
 If the fix touches something risky, such as logins, payments, personal
 information or deleting data, the agent writes the note first, and stops for
-<span class="you">your OK</span> before it changes anything. You can give it in
-the chat, or, on GitHub, by approving the pull request.
+<span class="you">your OK</span> before it changes anything.
 
 ## Larger work
 
@@ -34,14 +32,20 @@ the chat, or, on GitHub, by approving the pull request.
 2. <span class="agent">plan</span> It works out how to build it, in a few
    steps, each with the tests that prove it.
 3. <span class="you">approve</span> You read the description and the plan, and
-   approve them or ask for changes, in the chat or on the pull request.
-   Nothing is built before this.
+   approve them or ask for changes. Nothing is built before this.
 4. <span class="agent">build</span> The agent builds the steps in order, and
    each one is finished only when its tests pass.
 
 The blue steps are the agent's. The amber ones are yours, and the work waits
 for you at each of them. If you change the description or the plan after
 approving it, your approval no longer counts and the agent asks again.
+
+## Giving your OK
+
+Approving takes one command, which the agent gives you. Run it in a terminal
+opened in the project's folder. It shows you the work and asks you to confirm.
+The agent can't do this for you. If your project is on GitHub, you can approve
+the pull request there instead.
 
 ## Where things are kept
 
@@ -63,7 +67,6 @@ asking.
 
 Projects also get an automatic check that runs whenever someone proposes a
 change on GitHub (a "pull request"). It fails if any file in the change isn't
-part of work that was recorded and tested this way, and names the file, so
-nothing slips in around the rules.
+part of work that was recorded and tested this way, and names the file.
 
 Next: [Guided mode](./guided-mode), if you don't write code yourself.

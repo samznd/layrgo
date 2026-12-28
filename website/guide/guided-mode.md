@@ -2,9 +2,9 @@
 
 Guided mode is for people who have an app to build but don't write code
 themselves, such as founders, product owners or designers. You approve what the
-app will do, in plain language, and the agent still does the technical work
-properly underneath. If a developer joins later, they'll find an ordinary,
-well-documented project.
+app will do, in plain language, and the agent does the technical work. A
+developer who joins later will find an ordinary project, with its history
+written down.
 
 When Layrgo creates a project it asks **"Are you a software developer?"**
 Answer No and guided mode is on.
@@ -19,8 +19,9 @@ fixes included.
 | <span class="you">approve</span> before any code | What's wrong or wanted, what will change, and how you'll be able to check it, in your words. Everything on the checklist is something you can check yourself, such as "On the orders page, the newest order is first". For larger work, also the steps in order, one plain sentence each, and the risks. |
 | At the end | A short summary like "all 3 checks passed", and a few steps to try it yourself: what to click or type, and what you should see. |
 
-The agent asks for your name the first time you approve, and records the
-approval with it.
+To approve, you run a command the agent gives you, in a terminal opened in the
+project's folder. It shows you the work and asks you to confirm. The agent
+can't run it for you, so nothing is approved without you.
 
 ## Risks the agent has to mention
 
@@ -48,8 +49,7 @@ is done without saying how it checked.
 
 ## A word of caution
 
-Guided mode makes the agent careful and easy to follow. You still need a
-developer for the risky parts. When the agent recommends a developer review,
+You still need a developer for the risky parts. When the agent recommends a developer review,
 get one before real customers use that feature.
 
 Next: [Getting started](./getting-started).
