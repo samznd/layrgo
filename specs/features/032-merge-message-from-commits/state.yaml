@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 032-merge-message-from-commits
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: Blame GitHub's merge only when the pull request itself was checked
+    status: completed
+    depends_on: []
+    criteria: [AC-1, AC-2]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 441c185e7f0e7af1ab4ad7ed433c4e22df101c7e
+    clean: true
+    spec_hash: 817eed658b26f066cc2b96c38de7b94b7b347f05ca70f957f4ea4ca6252fd9ca
+    at: 2026-12-28T19:39:51Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 441c185e7f0e7af1ab4ad7ed433c4e22df101c7e
+    clean: true
+    spec_hash: 817eed658b26f066cc2b96c38de7b94b7b347f05ca70f957f4ea4ca6252fd9ca
+    at: 2026-12-28T19:40:34Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 441c185e7f0e7af1ab4ad7ed433c4e22df101c7e
+    clean: true
+    spec_hash: 817eed658b26f066cc2b96c38de7b94b7b347f05ca70f957f4ea4ca6252fd9ca
+    at: 2026-12-28T19:40:34Z
+history:
+  - at: 2026-12-28T19:39:51Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-28T19:39:51Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-28T19:40:35Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed

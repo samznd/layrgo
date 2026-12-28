@@ -32,6 +32,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # The pull request's own commit, which its checks ran on, not GitHub's
+          # merge of it with the base. The project's other checks test that one.
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0 # the branch's history, back to where it left the base
       - uses: actions/setup-go@v5
         with:

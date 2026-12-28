@@ -26,6 +26,11 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
   latest versions every week, tested end to end before they're proposed.
 
 ### Changed
+- **Pull requests can fall behind their base.** The `layrgo.yml` workflow that
+  `init` and `adopt` write checks the pull request's own commit, so merging
+  other work first doesn't make the check fail. In a repository with an older
+  workflow, the check says which line to add. It also counts a renamed file's
+  old name as part of the work that renamed it.
 - **The React + Vite frontend follows bulletproof-react's structure.** New
   projects put pages and routes in `src/app/`, each feature's calls in
   `features/<name>/api/` and its components in `components/`, and shared code

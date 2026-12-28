@@ -76,11 +76,24 @@ fails the pull request either way.
 **`layrgo spec check --base` fails on a pull request.** The message names the
 files. Code no completed work was checked on: commit it and run
 `layrgo done` (with `--new` and a description, if it's a change of its own).
-Work completed before the last code change: run `layrgo done` again. A file
+Work completed before the last code change: record that change with
+`layrgo done --new`. A file
 that's part of the wrong work, or none: end a commit's message with a line
 `Layrgo-Work: <id>`. If the files don't need tracked work (documentation,
 say), list them under [`allow` in `layrgo.yaml`](./layrgo-yaml#allow). "Can't find where the branch left" means the checkout has no
 history: use `fetch-depth: 0`.
+
+**`... this is GitHub's merge of the pull request ..., not the commit its checks
+ran on`.** The workflow checks out the pull request merged with its base, which
+changes whenever someone else merges. In `.github/workflows/layrgo.yml`, add
+this under the checkout step's `with:`:
+
+```yaml
+ref: ${{ github.event.pull_request.head.sha }}
+```
+
+Projects made or adopted with the current version have it already. Keep your
+other workflows as they are, so your tests still run on the merged code.
 
 **`... is not available yet`.** You chose something that hasn't shipped, such
 as separate frontend and backend repositories or microservices. Use the
