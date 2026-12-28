@@ -62,9 +62,12 @@ type Options struct {
 	Framework string // lowercase: stdlib
 	Database  string // lowercase: postgres, sqlite
 	Frontend  string // FrontendNone, FrontendVite or FrontendNext
-	SDD       bool   // the project uses spec-driven development
-	Guided    bool   // SDD guided mode: the person isn't a developer
-	Tracked   bool   // "layrgo spec" keeps the work's state (an upgraded project)
+	// SharedFolder is set for a frontend made by v2.2.1 or earlier, whose
+	// shared code is in src/shared/; its agent files describe that layout.
+	SharedFolder bool
+	SDD          bool // the project uses spec-driven development
+	Guided       bool // SDD guided mode: the person isn't a developer
+	Tracked      bool // "layrgo spec" keeps the work's state (an upgraded project)
 }
 
 // The frontends a project can have, as layrgo.yaml names them; none is the
@@ -103,6 +106,13 @@ func DetectFrontend(root string) string {
 // is on 3000.
 var frontendPorts = map[string]string{FrontendVite: "5173", FrontendNext: "3001"}
 
+// HasSharedFolder reports whether the project at root has a frontend with the
+// layout of v2.2.1 and earlier.
+func HasSharedFolder(root string) bool {
+	_, err := os.Stat(filepath.Join(root, "frontend", "src", "shared", "api"))
+	return err == nil
+}
+
 // HasFrontend reports whether the project has a frontend.
 func (o Options) HasFrontend() bool { return o.Frontend != FrontendNone }
 
@@ -126,6 +136,7 @@ type data struct {
 	Vite          bool // the React + Vite frontend
 	Next          bool // the Next.js frontend
 	FrontendPort  string
+	SharedFolder  bool // the frontend has the layout of v2.2.1 and earlier
 	SDD           bool
 	Guided        bool
 	Tracked       bool
@@ -198,6 +209,7 @@ func renderDir(root string, o Options) ([]File, error) {
 		Vite:          o.Frontend == FrontendVite,
 		Next:          o.Frontend == FrontendNext,
 		FrontendPort:  frontendPorts[o.Frontend],
+		SharedFolder:  o.SharedFolder,
 		SDD:           o.SDD,
 		Guided:        o.SDD && o.Guided,
 		Tracked:       o.SDD && o.Tracked,

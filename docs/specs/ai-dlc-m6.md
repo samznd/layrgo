@@ -1,7 +1,9 @@
 # Plan: AI-DLC, Milestone 6 (a Next.js frontend for new projects)
 
 Status: **authorized 2026-12-24**, for this milestone only, with the
-recommended answer to each decision · Builds on v2.2.1 ·
+recommended answer to each decision. All six parts are built; one done-when
+point, the weekly job's first pull request, is open
+([results](../sdd/m6-results.md)) · Builds on v2.2.1 ·
 Listed under "Later, not yet planned" in the README's roadmap
 
 ## Why

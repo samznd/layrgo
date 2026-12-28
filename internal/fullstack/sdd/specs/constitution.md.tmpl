@@ -7,14 +7,15 @@ not the check.
 ## Workflow
 
 [%- if .Tracked %]
-1. Every feature, fix or change is recorded in `specs/features/<id>/` with
-   `layrgo spec new`, and its state is in `state.yaml`, which only `layrgo spec`
-   commands change. No code before `layrgo spec status <id>` allows it; work
-   that needs a plan waits for a person to approve it.
+1. Every feature, fix or change is recorded in `specs/features/<id>/`, and its
+   state is in `state.yaml`, which only `layrgo` commands change. Work with a
+   plan or a risk is recorded with `layrgo spec new` and approved by a person
+   before its code is written. A small change with no risk can be recorded when
+   it's done, with `layrgo done --new`.
 2. The spec wins. When code and spec disagree, change the code, or stop and
    propose a spec change; never quietly change the behaviour.
 3. Work is complete only when the checks in `layrgo.yaml` pass on committed
-   code. *Checked:* `layrgo spec verify` and `layrgo spec complete`.
+   code. *Checked:* `layrgo done`, and `layrgo spec check` in CI.
 [%- else %]
 1. Every feature, fix or change has a spec in `specs/features/<id>/spec.md`,
    and follows the gates in it: no code before the plan is approved (light
@@ -56,12 +57,15 @@ not the check.
 [% if .Frontend -%]
 ## Frontend
 
-15. Code is organised by feature: `frontend/src/features/<name>/`, with an
-    `index.ts` that is the feature's public surface. Code shared by two or
-    more features goes in `frontend/src/shared/`.
+15. Code is organised by feature, in `frontend/src/features/<name>/`, and
+    `frontend/src/app/` composes the features into pages. Code flows one way:
+    shared code (such as `frontend/src/lib/`), then features, then pages. **A
+    feature never imports another feature.** Names are kebab-case, and no
+    `index.ts` only re-exports. *Checked:* ESLint (`boundaries`, `check-file`).
 16. **Components never call `fetch` directly.** All server calls go through
-    the generated client in `@/shared/api`, wrapped in TanStack Query hooks in
-    the feature's `queries.ts`. *Checked:* ESLint (`no-restricted-globals`).
+    the generated client in `@/lib/api-client`, with one file per call, holding
+    its TanStack Query hook, in the feature's `api/` folder. *Checked:* ESLint
+    (`no-restricted-globals`).
 17. Forms use React Hook Form with a Zod schema that mirrors the contract's
     rules.
 18. Every behaviour change has a Vitest + Testing Library test; user-facing
