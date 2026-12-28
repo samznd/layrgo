@@ -54,6 +54,6 @@ has the old structure.
 | The notes page lists the notes without JavaScript | Yes. The HTML from `curl`, with scripts removed, has both notes |
 | `make check-generated` fails when the types are stale | Yes |
 | ESLint fails on a cross-feature import, one against the one-way flow, a name that isn't kebab-case, and a barrel file | Yes, all four |
-| The weekly job has opened a passing update pull request | **Not yet.** The updates pass their tests, but GitHub refuses the pull request until the repository allows Actions to open them |
+| The weekly job has opened a passing update pull request | Yes, on 2026-12-28: [samznd/layrgo#54](https://github.com/samznd/layrgo/pull/54), with three packages. The job ran `make check` in a project of each frontend before opening it. It needed the repository setting that lets Actions open pull requests |
 | An agent adds a feature in the right places, with tests, through `layrgo done` | Yes, above |
 | The docs no longer call Next.js planned | Yes |
