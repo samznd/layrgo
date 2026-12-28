@@ -37,6 +37,14 @@ export default defineConfig({
           items: [{ text: 'Overview', link: '/developers/' }],
         },
         {
+          text: 'Making changes',
+          items: [
+            { text: 'Build a feature by hand', link: '/developers/build-a-feature' },
+            { text: 'Small changes', link: '/developers/small-changes' },
+            { text: 'Larger work', link: '/developers/larger-work' },
+          ],
+        },
+        {
           text: 'Commands',
           items: [
             { text: 'layrgo init', link: '/developers/cli/init' },
@@ -49,20 +57,18 @@ export default defineConfig({
             { text: 'The generated project', link: '/developers/project-layout' },
             { text: 'layrgo.yaml', link: '/developers/layrgo-yaml' },
             { text: 'The workflow', link: '/developers/sdd-workflow' },
-            { text: 'Skills and agents', link: '/developers/skills-and-agents' },
           ],
         },
         {
           text: 'How-to',
-          items: [{ text: 'Recipes', link: '/developers/recipes' }],
+          items: [
+            { text: 'Recipes', link: '/developers/recipes' },
+            { text: 'Upgrading a project', link: '/developers/upgrading' },
+          ],
         },
         {
           text: 'Working with an agent',
-          items: [
-            { text: 'Small changes', link: '/developers/small-changes' },
-            { text: 'Larger work', link: '/developers/larger-work' },
-            { text: 'Upgrading a project', link: '/developers/upgrading' },
-          ],
+          items: [{ text: 'Skills and agents', link: '/developers/skills-and-agents' }],
         },
       ],
       '/': [

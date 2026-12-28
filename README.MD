@@ -46,13 +46,16 @@ Larger or risky work is recorded first, so a person can approve it before the
 code:
 
 ```bash
-layrgo spec new note-tags --depth standard ...   # the agent also writes plan.md
+layrgo spec new note-tags --depth standard ...   # then you or your agent write plan.md
 layrgo spec approve 1                            # a person, at their terminal, or the pull request review
 # then, for each unit: change the code, commit, and
 layrgo done
 ```
 
-Your agent runs the same commands, following the skills Layrgo sets up.
+You can do all of this without an agent:
+[Build a feature by hand](https://samznd.github.io/layrgo/developers/build-a-feature)
+goes through one. An agent runs the same commands, following the skills Layrgo
+sets up.
 
 ## What it enforces
 

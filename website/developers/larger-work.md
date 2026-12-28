@@ -1,17 +1,14 @@
 # Larger work
 
-::: warning Experimental
-The commands and file formats can still change.
-:::
-
 Some work is too big for [one small change](./small-changes): it needs a design
 decision, or several steps that build on each other. For that, `layrgo spec` has
-a **standard** depth. Your agent writes a plan, you approve it, and the work is
-done one **unit** at a time, in the right order.
+a **standard** depth. You or your agent write a plan, a person approves it, and
+the work is done one **unit** at a time, in the right order.
 
 Projects made by `layrgo init` are ready for it; set up a repository you
 already have with [`layrgo adopt`](./small-changes#set-up-a-repository)
-first. Your agent then uses the `sdd-standard` skill for this kind of work.
+first. [Build a feature by hand](./build-a-feature) goes through one with all its
+code. An agent uses the `sdd-standard` skill for this kind of work.
 
 ## From request to done
 
@@ -21,7 +18,7 @@ layrgo spec new note-tags --depth standard \
   --fix "Notes have tags, and the list can be filtered by one" \
   --ac "A note saved with tags has them when it's read again" \
   --ac "Filtering by a tag returns only the notes that have it"
-# the agent writes specs/features/001-note-tags/plan.md
+# write specs/features/001-note-tags/plan.md (see below), or let your agent write it
 layrgo spec approve 1                 # a person, at their terminal, or the pull request review
 
 # change the code for U1, with tests, and commit
@@ -42,8 +39,9 @@ pick the work up halfway.
 
 ## The plan
 
-`plan.md` is for you to read and for Layrgo to enforce. Its **Units** section
-has a fixed format:
+`plan.md` is for people to read and for Layrgo to enforce. Create it next to
+`spec.md`, with the design in whatever form suits you. Its **Units** section has
+a fixed format:
 
 ```markdown
 ## Units
