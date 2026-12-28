@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 036-plain-docs
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: Plainer README and docs
+    status: completed
+    depends_on: []
+    criteria: [AC-1, AC-2, AC-3]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 2db529455edf5e649ed7e5736497fa516d7f162e
+    clean: true
+    spec_hash: 3bb5fa5869e17170327e5df1442abfc97b6bb9b279647ef1878b49409069fc39
+    at: 2026-12-28T20:43:20Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 2db529455edf5e649ed7e5736497fa516d7f162e
+    clean: true
+    spec_hash: 3bb5fa5869e17170327e5df1442abfc97b6bb9b279647ef1878b49409069fc39
+    at: 2026-12-28T20:43:33Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 2db529455edf5e649ed7e5736497fa516d7f162e
+    clean: true
+    spec_hash: 3bb5fa5869e17170327e5df1442abfc97b6bb9b279647ef1878b49409069fc39
+    at: 2026-12-28T20:43:33Z
+history:
+  - at: 2026-12-28T20:43:19Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-28T20:43:19Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-28T20:43:33Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed
