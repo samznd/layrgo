@@ -151,6 +151,21 @@ func TestCheckBranch(t *testing.T) {
 		if p := branchProblem(res); !strings.Contains(p, "github.event.pull_request.head.sha") {
 			t.Errorf("problem = %q, want the checkout line to add", p)
 		}
+
+		// Code that did change after its checks isn't blamed on the merge.
+		r.git("checkout", "-q", "--detach", branch)
+		r.write("code.txt", "good, changed later\n")
+		r.commit()
+		changed := strings.TrimSpace(r.git("rev-parse", "HEAD"))
+		r.git("checkout", "-q", "--detach", "main")
+		r.git("merge", "-q", "--no-ff", "-m", "merge", changed)
+		res, err = r.open().CheckBranch("main", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p := branchProblem(res); !strings.Contains(p, "the code changed after its checks ran") {
+			t.Errorf("problem = %q, want it to say the code changed", p)
+		}
 	})
 
 	t.Run("a file renamed by the work counts under both names", func(t *testing.T) {
