@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 031-plan-m6-on-master
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: M6 plan, checked on current master
+    status: completed
+    depends_on: []
+    criteria: [AC-1]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 825fe67596a54058cee22684b4cac3e4d1f9e367
+    clean: true
+    spec_hash: 7c5da1365cc2669ce9d245ec609795e69f240bb20e928c7b43982742e109d94f
+    at: 2026-12-28T19:29:58Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 825fe67596a54058cee22684b4cac3e4d1f9e367
+    clean: true
+    spec_hash: 7c5da1365cc2669ce9d245ec609795e69f240bb20e928c7b43982742e109d94f
+    at: 2026-12-28T19:30:12Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 825fe67596a54058cee22684b4cac3e4d1f9e367
+    clean: true
+    spec_hash: 7c5da1365cc2669ce9d245ec609795e69f240bb20e928c7b43982742e109d94f
+    at: 2026-12-28T19:30:13Z
+history:
+  - at: 2026-12-28T19:29:58Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-28T19:29:58Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-28T19:30:13Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed
