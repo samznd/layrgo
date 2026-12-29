@@ -1,14 +1,14 @@
 # Written by layrgo. Change it with "layrgo spec" commands, not by hand.
 version: 1
 id: 045-m7-dashboard
-revision: 2
+revision: 5
 depth: standard
-status: ready
+status: active
 risks: [dependency]
 units:
   - id: U1
     title: The dashboard on Vite
-    status: pending
+    status: completed
     depends_on: []
     criteria: [AC-1, AC-2, AC-3, AC-4]
     checks: [fmt, test, vet]
@@ -35,7 +35,31 @@ approvals:
     risks: [dependency]
     spec_hash: 593ec4f26d5b4edaba8d2f168883c14452912dadaa9415a99dbeed0675305471
     plan_hash: f5283b00046a1893823243d431d7580ab48b5dbb79d4a52d35703a2af8a9f64c
-evidence: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: f12d1913c4971a17fa45110acae595c9734f57bc
+    clean: true
+    spec_hash: 593ec4f26d5b4edaba8d2f168883c14452912dadaa9415a99dbeed0675305471
+    at: 2026-12-29T20:09:15Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: f12d1913c4971a17fa45110acae595c9734f57bc
+    clean: true
+    spec_hash: 593ec4f26d5b4edaba8d2f168883c14452912dadaa9415a99dbeed0675305471
+    at: 2026-12-29T20:09:28Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: f12d1913c4971a17fa45110acae595c9734f57bc
+    clean: true
+    spec_hash: 593ec4f26d5b4edaba8d2f168883c14452912dadaa9415a99dbeed0675305471
+    at: 2026-12-29T20:09:28Z
 history:
   - at: 2026-12-29T19:54:28Z
     by: samzd
@@ -46,3 +70,20 @@ history:
     from: draft
     to: ready
     reason: plan approved
+  - at: 2026-12-29T20:09:14Z
+    by: samzd
+    unit: U1
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-29T20:09:14Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-29T20:09:29Z
+    by: samzd
+    unit: U1
+    from: active
+    to: completed
+    reason: every check passed
