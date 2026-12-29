@@ -229,3 +229,39 @@ func readFile(t *testing.T, root, rel string) string {
 	}
 	return string(b)
 }
+
+// Only a monorepo has the decision record about its layout.
+func TestSDD_LayoutDecision(t *testing.T) {
+	const record = "specs/architecture/decisions/0002-repository-layout.md"
+	sdd := &scaffold.SDD{Mode: "standard", Agents: []string{"claude"}}
+
+	one := sddConfig(t, "sqlite", "vite", sdd)
+	one.Dashboard = true
+	if err := scaffold.WriteFiles(one); err != nil {
+		t.Fatal(err)
+	}
+	if exists(one.ProjectPath, record) {
+		t.Error("a project with one app has a decision about a monorepo")
+	}
+	if y := readFile(t, one.ProjectPath, "layrgo.yaml"); !strings.Contains(y, "  kind: dashboard") {
+		t.Errorf("layrgo.yaml doesn't say it's a dashboard:\n%s", y)
+	}
+
+	several := sddConfig(t, "sqlite", "", sdd)
+	several.Apps = []project.App{
+		{Name: "web", Kind: project.KindWebsite, Framework: "nextjs"},
+		{Name: "admin", Kind: project.KindDashboard, Framework: "vite"},
+	}
+	if err := scaffold.WriteFiles(several); err != nil {
+		t.Fatal(err)
+	}
+	text := readFile(t, several.ProjectPath, record)
+	for _, want := range []string{
+		"has 2 apps:\n\n- `apps/web`: a website, with Next.js and Tailwind CSS.\n- `apps/admin`: a dashboard, with React + Vite and shadcn/ui.\n\nThey",
+		"Ruled out:", "Look at this again",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("the decision doesn't have %q:\n%s", want, text)
+		}
+	}
+}

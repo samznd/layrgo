@@ -34,6 +34,7 @@ func TestConfigRoundTrip(t *testing.T) {
 			c.Backend.Architecture = "microservices"
 		},
 		func(c *Config) { c.Backend.Database = "sqlite" },
+		func(c *Config) { c.Frontend = Frontend{Framework: "vite", Kind: KindDashboard} },
 		func(c *Config) { c.Name = "my-api.v2"; c.Agents = []string{} },
 		func(c *Config) { c.Name = "yes" },                                           // a YAML boolean if unquoted
 		func(c *Config) { c.Allow = []string{"*.md", "docs/**", "[ab]/c d", "yes"} }, // * and yes need quoting
@@ -310,6 +311,28 @@ func TestConfigAllow(t *testing.T) {
 		c.Allow = []string{"/abs"}
 		if _, err := load(c); err == nil || !strings.Contains(err.Error(), `"/abs"`) {
 			t.Errorf("%s: a bad entry gave %v", name, err)
+		}
+	}
+}
+
+func TestFrontendKind(t *testing.T) {
+	if strings.Contains(sampleConfig().Marshal(), "kind") {
+		t.Error("a project without a dashboard says a kind")
+	}
+	for _, tc := range []struct {
+		frontend Frontend
+		want     string
+	}{
+		{Frontend{Framework: "vite", Kind: "dashboard"}, ""},
+		{Frontend{Framework: "nextjs", Kind: "website"}, ""},
+		{Frontend{Framework: "vite", Kind: "shop"}, `unsupported frontend.kind "shop"`},
+		{Frontend{Framework: "none", Kind: "dashboard"}, "has no frontend"},
+	} {
+		c := sampleConfig()
+		c.Frontend = tc.frontend
+		err := c.Validate()
+		if tc.want == "" && err != nil || tc.want != "" && (err == nil || !strings.Contains(err.Error(), tc.want)) {
+			t.Errorf("%+v: err = %v, want %q", tc.frontend, err, tc.want)
 		}
 	}
 }

@@ -11,25 +11,35 @@ import (
 )
 
 func printSuccess(cfg scaffold.Config) {
-	frontend, devURL := false, ""
+	var addresses []string
 	shape := "API"
-	switch strings.ToLower(cfg.Frontend) {
-	case "vite":
-		frontend, devURL = true, "http://localhost:5173"
-		shape = "full stack: React + Vite and the API"
-	case "nextjs":
-		frontend, devURL = true, "http://localhost:3001"
-		shape = "full stack: Next.js and the API"
+	kind := "website"
+	if cfg.Dashboard {
+		kind = "dashboard"
+	}
+	switch {
+	case len(cfg.Apps) > 0:
+		addresses = devAddresses(cfg.Apps)
+		shape = fmt.Sprintf("monorepo: %d apps and the API", len(cfg.Apps))
+	case strings.EqualFold(cfg.Frontend, "vite"):
+		addresses = []string{"frontend on http://localhost:5173"}
+		shape = "full stack: a React + Vite " + kind + " and the API"
+	case strings.EqualFold(cfg.Frontend, "nextjs"):
+		addresses = []string{"frontend on http://localhost:3001"}
+		shape = "full stack: a Next.js " + kind + " and the API"
 	}
 	fmt.Println()
 	fmt.Printf("✅ Project %q is ready (%s; net/http + %s)\n\n", cfg.ProjectName, shape, cfg.Database)
+	if len(cfg.Apps) > 0 {
+		fmt.Println(layoutSummary(cfg.Apps))
+	}
 	fmt.Println("Next steps:")
 	fmt.Printf("  cd %s\n", cfg.ProjectName)
 	if !strings.EqualFold(cfg.Database, "sqlite") {
 		fmt.Println("  make db        # start the database (docker compose)")
 	}
-	if frontend {
-		fmt.Println("  make dev       # backend on :3000, frontend on " + devURL)
+	if len(addresses) > 0 {
+		fmt.Println("  make dev       # backend on :3000, " + strings.Join(addresses, ", "))
 	} else {
 		fmt.Println("  make dev       # backend on :3000")
 		fmt.Println("  curl http://localhost:3000/api/v1/health")

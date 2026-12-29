@@ -7,11 +7,11 @@ type Config struct {
 	ProjectName string // Go module name (e.g. "myapp"); the backend's is <name>/backend
 	ProjectPath string // filesystem path (e.g. "./myapp")
 	Database    string // "postgres" or "sqlite", in any casing
-	Frontend    string // "none" or "vite"; empty means "none"
-	Dashboard   bool   // the frontend is a dashboard, on shadcn/ui; "layrgo init" doesn't offer it yet
+	Frontend    string // "none", "vite" or "nextjs"; empty means "none"
+	Dashboard   bool   // the frontend is a dashboard, on shadcn/ui
 
 	// Apps are the project's apps, when it has two or more; Frontend and
-	// Dashboard are then empty. "layrgo init" doesn't offer them yet.
+	// Dashboard are then empty.
 	Apps []project.App
 
 	// LayrgoRef is the Layrgo version the project's CI runs "layrgo spec

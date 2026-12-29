@@ -14,6 +14,7 @@ type appData struct {
 	Name      string
 	Framework string
 	Next      bool
+	Dashboard bool
 	Port      string
 	Quoted    bool // the name needs quotes as a JavaScript key
 }
@@ -69,12 +70,22 @@ func appsWithPorts(apps []project.App) []appData {
 			Name:      a.Name,
 			Framework: a.Framework,
 			Next:      a.Framework == FrontendNext,
+			Dashboard: a.Kind == project.KindDashboard,
 			Port:      strconv.Itoa(first + next[a.Framework]),
 			Quoted:    strings.Contains(a.Name, "-"),
 		})
 		next[a.Framework]++
 	}
 	return out
+}
+
+// DevPorts are the ports the apps' dev servers use, in the same order.
+func DevPorts(apps []project.App) []string {
+	var ports []string
+	for _, a := range appsWithPorts(apps) {
+		ports = append(ports, a.Port)
+	}
+	return ports
 }
 
 // monorepoMoved are the one-frontend templates that a monorepo has once, for

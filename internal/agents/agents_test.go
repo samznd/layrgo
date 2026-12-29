@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -271,5 +272,45 @@ func TestUpdate_DescribesTheLayoutTheProjectHas(t *testing.T) {
 	}
 	if !fullstack.HasSharedFolder(root) {
 		t.Error("src/shared/api isn't recognised")
+	}
+}
+
+// With layrgo.yaml or without, the agent files of a dashboard or a monorepo
+// keep describing it.
+func TestUpdate_KeepsWhatTheAppsAre(t *testing.T) {
+	apps := []project.App{
+		{Name: "web", Kind: project.KindWebsite, Framework: "nextjs"},
+		{Name: "back-office", Kind: project.KindDashboard, Framework: "vite"},
+		{Name: "admin", Kind: project.KindDashboard, Framework: "nextjs"},
+	}
+	for name, cfg := range map[string]scaffold.Config{
+		"vite dashboard": {Frontend: "vite", Dashboard: true},
+		"next dashboard": {Frontend: "nextjs", Dashboard: true},
+		"next website":   {Frontend: "nextjs"},
+		"monorepo":       {Apps: apps},
+	} {
+		for _, sdd := range []*scaffold.SDD{nil, {Mode: "standard", Agents: []string{"claude"}}} {
+			root := filepath.Join(t.TempDir(), "shop")
+			cfg.ProjectName, cfg.ProjectPath, cfg.Database, cfg.SDD = "shop", root, "sqlite", sdd
+			if err := scaffold.WriteFiles(cfg); err != nil {
+				t.Fatal(err)
+			}
+			write(t, filepath.Join(root, "backend", "go.mod"), "module shop/backend\n\ngo 1.23\n")
+
+			if got := fullstack.DetectDashboard(root); got != cfg.Dashboard {
+				t.Errorf("%s: a dashboard: %t, want %t", name, got, cfg.Dashboard)
+			}
+			got, err := fullstack.DetectApps(root)
+			if err != nil || !slices.Equal(got, cfg.Apps) {
+				t.Errorf("%s: apps %v (%v), want %v", name, got, err, cfg.Apps)
+			}
+			res, err := agents.Update(agents.Options{Root: root})
+			if err != nil {
+				t.Fatalf("%s: %v", name, err)
+			}
+			if res.Changed() {
+				t.Errorf("%s, workflow %t: a new project should need no changes: %+v", name, sdd != nil, res.Files)
+			}
+		}
 	}
 }

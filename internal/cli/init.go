@@ -17,6 +17,7 @@ import (
 var (
 	flagDatabase string
 	flagFrontend string
+	flagApps     []string
 	flagForce    bool
 
 	flagSDD     bool
@@ -40,7 +41,7 @@ var (
 )
 
 // The flags that make init non-interactive besides --database.
-var sddFlags = []string{"sdd", "sdd-mode", "agents", "frontend"}
+var sddFlags = []string{"sdd", "sdd-mode", "agents", "frontend", "app"}
 
 // Databases are the --database values, in the wizard's order.
 var Databases = []string{"PostgreSQL", "SQLite"}
@@ -50,8 +51,13 @@ var InitCmd = &cobra.Command{
 	Use:   "init [project-name]",
 	Short: "Initialize a new Go web application",
 	Long: `Initialize a new Go web application: an OpenAPI contract (api/openapi.yaml),
-a modular-monolith backend on net/http and database/sql (backend/), and,
-with --frontend vite, a React + Vite frontend (frontend/), with one Makefile.
+a modular-monolith backend on net/http and database/sql (backend/), and the
+apps you ask for, with one Makefile.
+
+An app is a website (Tailwind CSS) or a dashboard (shadcn/ui), made with
+Next.js or React + Vite. One app goes in frontend/. Two or more make a
+monorepo: each in apps/, with a theme and an API client they share, and Nx to
+run their tasks.
 
 Run without flags for an interactive wizard, or pass a project name with
 flags to scaffold non-interactively (great for scripts and demos).
@@ -59,7 +65,9 @@ flags to scaffold non-interactively (great for scripts and demos).
 Examples:
   layrgo init
   layrgo init shop --database postgres
-  layrgo init shop --database sqlite --frontend vite
+  layrgo init shop --database sqlite --app web=website
+  layrgo init shop --database sqlite --app web=website --app admin=dashboard
+  layrgo init shop --database sqlite --app admin=dashboard:nextjs
   layrgo init shop --database postgres --sdd-mode guided
   layrgo init shop --database postgres --sdd=false
 
@@ -104,6 +112,9 @@ Scaffolding refuses to write into a non-empty directory; pass --force to overrid
 		}
 
 		printSuccess(cfg)
+		if len(flagApps) == 1 {
+			fmt.Printf("The app is in frontend/, as a project with one app has no apps/ folder. The\nname in --app %s isn't used.\n\n", flagApps[0])
+		}
 		return nil
 	},
 }
@@ -111,7 +122,8 @@ Scaffolding refuses to write into a non-empty directory; pass --force to overrid
 func init() {
 	f := InitCmd.Flags()
 	f.StringVar(&flagDatabase, "database", "", "database: postgres or sqlite")
-	f.StringVar(&flagFrontend, "frontend", "none", "frontend: none (API only), vite (React + Vite) or nextjs (Next.js)")
+	f.StringVar(&flagFrontend, "frontend", "none", "a website in frontend/: none (API only), vite (React + Vite) or nextjs (Next.js)")
+	f.StringArrayVar(&flagApps, "app", nil, "an app, as name=kind or name=kind:framework; repeat it for each app (kinds: website, dashboard; frameworks: nextjs, vite)")
 	f.BoolVar(&flagForce, "force", false, "scaffold into a non-empty directory, overwriting existing files")
 
 	f.BoolVar(&flagSDD, "sdd", true, "set up spec-driven development (layrgo.yaml, specs/, skills); --sdd=false leaves it out")
@@ -136,7 +148,7 @@ func resolveConfig(args []string) (scaffold.Config, error) {
 		return configFromFlags(args[0])
 	}
 	if hasNonInteractiveFlags() {
-		return scaffold.Config{}, fmt.Errorf("project name is required when using --database or the SDD flags")
+		return scaffold.Config{}, fmt.Errorf("project name is required when using --database, --frontend, --app or the SDD flags")
 	}
 	return promptConfig()
 }
@@ -198,6 +210,9 @@ func configFromFlags(name string) (scaffold.Config, error) {
 	}
 	cfg.Database = database
 
+	if err := applyAppFlags(&cfg); err != nil {
+		return cfg, err
+	}
 	if err := applySDDFlags(&cfg); err != nil {
 		return cfg, err
 	}
@@ -218,9 +233,19 @@ func canonicalDatabase(value string) (string, error) {
 	return "", fmt.Errorf("invalid database %q (allowed: postgres, sqlite)", value)
 }
 
-// applySDDFlags validates the frontend and SDD flags and sets them on cfg. A
-// known but unshipped frontend fails here, before any directory is created.
-func applySDDFlags(cfg *scaffold.Config) error {
+// applyAppFlags validates --app or --frontend and sets them on cfg.
+func applyAppFlags(cfg *scaffold.Config) error {
+	if len(flagApps) > 0 {
+		if flagChanged("frontend") {
+			return fmt.Errorf("--app and --frontend can't be used together; --app web=website:vite makes what --frontend vite does")
+		}
+		apps, err := parseApps(flagApps)
+		if err != nil {
+			return err
+		}
+		setApps(cfg, apps)
+		return nil
+	}
 	frontend := flagFrontend
 	if frontend == "" {
 		frontend = "none"
@@ -233,7 +258,11 @@ func applySDDFlags(cfg *scaffold.Config) error {
 		return err
 	}
 	cfg.Frontend = v
+	return nil
+}
 
+// applySDDFlags validates the SDD flags and sets them on cfg.
+func applySDDFlags(cfg *scaffold.Config) error {
 	if !flagSDD {
 		if flagChanged("sdd-mode") || flagChanged("agents") {
 			return fmt.Errorf("--sdd-mode and --agents only apply with spec-driven development on; drop them, or drop --sdd=false")
@@ -246,7 +275,7 @@ func applySDDFlags(cfg *scaffold.Config) error {
 	if mode == "" {
 		mode = "standard"
 	}
-	mode, err = canonicalChoice("sdd-mode", mode, project.SDDModes)
+	mode, err := canonicalChoice("sdd-mode", mode, project.SDDModes)
 	if err != nil {
 		return err
 	}

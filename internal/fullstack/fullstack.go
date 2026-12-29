@@ -63,8 +63,7 @@ type Options struct {
 	Database  string // lowercase: postgres, sqlite
 	Frontend  string // FrontendNone, FrontendVite or FrontendNext
 	// Dashboard makes the frontend a dashboard, on shadcn/ui components,
-	// where the default is a website, on Tailwind CSS alone. "layrgo init"
-	// doesn't offer it yet.
+	// where the default is a website, on Tailwind CSS alone.
 	Dashboard bool
 	// Apps are the project's apps, when it has two or more. Each is in
 	// apps/<name>, in a workspace with the packages they share, and Frontend
@@ -86,40 +85,9 @@ const (
 	FrontendNext = "nextjs"
 )
 
-// FrontendOf is the frontend for layrgo.yaml's frontend.framework value, in
-// which "none" means no frontend.
-func FrontendOf(framework string) string {
-	if framework == "none" {
-		return FrontendNone
-	}
-	return framework
-}
-
-// DetectFrontend says which frontend the project at root has, from its
-// files: a Next.js config means Next.js, any other frontend/package.json
-// means Vite.
-func DetectFrontend(root string) string {
-	for _, name := range []string{"next.config.ts", "next.config.mjs", "next.config.js"} {
-		if _, err := os.Stat(filepath.Join(root, "frontend", name)); err == nil {
-			return FrontendNext
-		}
-	}
-	if _, err := os.Stat(filepath.Join(root, "frontend", "package.json")); err == nil {
-		return FrontendVite
-	}
-	return FrontendNone
-}
-
 // frontendPorts are the ports each frontend's dev server uses; the Go server
 // is on 3000.
 var frontendPorts = map[string]string{FrontendVite: "5173", FrontendNext: "3001"}
-
-// HasSharedFolder reports whether the project at root has a frontend with the
-// layout of v2.2.1 and earlier.
-func HasSharedFolder(root string) bool {
-	_, err := os.Stat(filepath.Join(root, "frontend", "src", "shared", "api"))
-	return err == nil
-}
 
 // HasFrontend reports whether the project has a frontend.
 func (o Options) HasFrontend() bool { return o.Frontend != FrontendNone }
@@ -169,10 +137,7 @@ func (o Options) Validate() error {
 		return fmt.Errorf("a dashboard needs a frontend, vite or nextjs")
 	}
 	switch o.Frontend {
-	case FrontendNone, FrontendVite:
-	case FrontendNext:
-		// Rendered here; "layrgo init" offers it once the rest of the project
-		// supports it (see project.Unavailable).
+	case FrontendNone, FrontendVite, FrontendNext:
 	default:
 		return fmt.Errorf("unknown frontend %q (this Layrgo makes vite, nextjs, or none)", o.Frontend)
 	}
@@ -194,7 +159,7 @@ func Files(o Options) ([]File, error) {
 }
 
 // SpecFiles renders the project's specs/ files for spec-driven development:
-// the constitution, the architecture overview and its first decision record.
+// the constitution, the architecture overview and its decision records.
 func SpecFiles(o Options) ([]File, error) {
 	return renderDir("sdd", o)
 }
@@ -404,6 +369,7 @@ func OptionsFromConfig(c project.Config) Options {
 		Framework: c.Backend.Framework,
 		Database:  c.Backend.Database,
 		Frontend:  FrontendOf(c.Frontend.Framework),
+		Dashboard: c.Frontend.Kind == project.KindDashboard,
 		Apps:      c.Apps,
 		SDD:       c.SDD.Enabled,
 		Guided:    c.SDD.Enabled && c.SDD.Mode == "guided",

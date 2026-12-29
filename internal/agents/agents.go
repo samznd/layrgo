@@ -135,12 +135,19 @@ func renderFullStack(root string, override *project.Config) ([]fullstack.File, e
 	if err != nil {
 		return nil, err
 	}
+	apps := cfg.Apps
+	if !hasConfig {
+		if apps, err = fullstack.DetectApps(root); err != nil {
+			return nil, err
+		}
+	}
 	o := fullstack.Options{
 		Name:         name,
 		Framework:    stack.Framework,
 		Database:     stack.Database,
 		Frontend:     fullstack.DetectFrontend(root),
-		Apps:         cfg.Apps,
+		Dashboard:    fullstack.DetectDashboard(root),
+		Apps:         apps,
 		SharedFolder: fullstack.HasSharedFolder(root),
 		SDD:          hasConfig && cfg.SDD.Enabled,
 		Guided:       hasConfig && cfg.SDD.Enabled && cfg.SDD.Mode == "guided",

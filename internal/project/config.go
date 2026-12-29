@@ -96,6 +96,9 @@ var checkName = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 // Frontend is the frontend choice.
 type Frontend struct {
 	Framework string `yaml:"framework"`
+	// Kind is KindDashboard for a dashboard. A website leaves it out, as every
+	// project did before there were dashboards.
+	Kind string `yaml:"kind,omitempty"`
 }
 
 // Backend is the backend's shape and stack.
@@ -169,7 +172,7 @@ func (c Config) Validate() error {
 		return fmt.Errorf("unsupported %s", strings.Join(bad, "; "))
 	}
 
-	if err := c.validateApps(); err != nil {
+	if err := c.validateFrontend(); err != nil {
 		return err
 	}
 	if err := CheckAvailable("frontend", c.Frontend.Framework); err != nil {
@@ -195,10 +198,21 @@ func (c Config) HasFrontend() bool {
 	return len(c.Apps) > 0 || f != "" && f != "none"
 }
 
-// validateApps checks the list of apps, and that it's the only one.
-func (c Config) validateApps() error {
+// validateFrontend checks the frontend's kind, or the list of apps, and that
+// there's only one of the two.
+func (c Config) validateFrontend() error {
+	kind := c.Frontend.Kind
+	if kind != "" && !slices.Contains(Kinds, kind) {
+		return fmt.Errorf("unsupported frontend.kind %q (allowed: %s)", kind, strings.Join(Kinds, ", "))
+	}
+	if kind != "" && !c.HasFrontend() {
+		return fmt.Errorf("frontend.kind is %q, and the project has no frontend", kind)
+	}
 	if len(c.Apps) == 0 {
 		return nil
+	}
+	if kind != "" {
+		return fmt.Errorf("frontend.kind is %q and apps lists %d apps; keep one of the two", kind, len(c.Apps))
 	}
 	if f := c.Frontend.Framework; f != "" {
 		return fmt.Errorf("frontend.framework is %q and apps lists %d apps; keep one of the two", f, len(c.Apps))
@@ -313,6 +327,9 @@ func (c Config) Marshal() string {
 	} else {
 		line("frontend:", nil)
 		line("  framework: "+c.Frontend.Framework, Frontends)
+		if c.Frontend.Kind != "" {
+			line("  kind: "+c.Frontend.Kind, Kinds)
+		}
 	}
 	line("repository: "+c.Repository, Repositories)
 	line("backend:", nil)
@@ -402,6 +419,7 @@ func ParseConfig(b []byte) (Config, error) {
 	}
 	lower := func(s *string) { *s = strings.ToLower(strings.TrimSpace(*s)) }
 	lower(&c.Frontend.Framework)
+	lower(&c.Frontend.Kind)
 	for i := range c.Apps {
 		lower(&c.Apps[i].Kind)
 		lower(&c.Apps[i].Framework)
@@ -458,7 +476,7 @@ func LoadConfig(root string) (c Config, ok bool, err error) {
 		err = fmt.Errorf("unsupported approval %q (allowed: %s, or leave it out)", c.Approval, ApprovalReview)
 	}
 	if err == nil {
-		err = c.validateApps()
+		err = c.validateFrontend()
 	}
 	if err == nil {
 		err = validateAllow(c.Allow)
