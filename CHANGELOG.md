@@ -5,7 +5,30 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+## v2.3.2 — 2026-12-29
+
+### Changed
+- **Projects without the workflow don't mention approvals.** With
+  `layrgo init --sdd=false`, the note at the top of `api/openapi.yaml` says to
+  change the contract first, then write the code that implements it.
+- **The help for `adopt`, `spec` and `update workflow` matches the rest**: the
+  commands are no longer described as experimental.
+
+## v2.3.1 — 2026-12-29
+
+### Changed
+- **Guided mode walks the person through approving.** The agent gives them the
+  one command to run, says where to run it, and checks that the approval was
+  recorded before it starts. `layrgo update agents` brings this to existing
+  projects.
+
+## v2.3.0 — 2026-12-28
+
 ### Added
+- **A guide to building a feature by hand.** The docs go through one feature
+  with no AI assistant: contract, migration, backend, frontend and tests, with
+  the Layrgo commands along the way. `layrgo init` now ends by saying how to
+  make a change yourself, as well as with an agent.
 - **A Next.js frontend for new projects.** `layrgo init --frontend nextjs`,
   or *Next.js* in the wizard, makes the Go API with a Next.js 16 frontend on
   its latest version. Pages are Server Components that load data from the Go
@@ -22,6 +45,11 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
   latest versions every week, tested end to end before they're proposed.
 
 ### Changed
+- **Pull requests can fall behind their base.** The `layrgo.yml` workflow that
+  `init` and `adopt` write checks the pull request's own commit, so merging
+  other work first doesn't make the check fail. In a repository with an older
+  workflow, the check says which line to add. It also counts a renamed file's
+  old name as part of the work that renamed it.
 - **The React + Vite frontend follows bulletproof-react's structure.** New
   projects put pages and routes in `src/app/`, each feature's calls in
   `features/<name>/api/` and its components in `components/`, and shared code
@@ -30,6 +58,11 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
   `index.ts` files that only re-export. Routes load their data before the
   page renders, tests answer API calls with MSW, `pnpm typecheck` covers the
   Cypress tests, and every package is on its latest version.
+- **Project instructions say which work waits for approval.** `AGENTS.md` and
+  the constitution separate work with a plan or a risk, which a person approves
+  before its code is written, from a small change recorded with
+  `layrgo done --new`. Run `layrgo update agents` to refresh `AGENTS.md`; it
+  describes the frontend structure your project has.
 
 ## v2.2.1 — 2026-12-20
 

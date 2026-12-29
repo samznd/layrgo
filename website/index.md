@@ -18,8 +18,8 @@ hero:
       link: /what-works-today
 
 features:
-  - title: Nothing gets built until you say yes
-    details: The assistant writes down what it plans to build and how you'll check it, then stops and waits for you.
+  - title: Big or risky work waits for your yes
+    details: The assistant writes down what it plans to build and how you'll check it, then stops until you approve.
   - title: Plain words, if you want them
     details: Not a developer? Every approval comes as a short summary in everyday language, and anything risky is pointed out.
   - title: One command when it's done
@@ -27,6 +27,6 @@ features:
   - title: A record you can go back to
     details: Each feature's description, plan and test results stay in the project, for you or whoever works on it next.
   - title: Works in a project you already have
-    details: New, and still being tried out. Layrgo adds its instructions to your existing project, in any language, without changing your code.
+    details: Layrgo adds its instructions to your existing project, in any language, without changing your code. This part is new and can still change.
     link: /guide/getting-started#already-have-a-project
 ---

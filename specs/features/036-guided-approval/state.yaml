@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 036-guided-approval
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: 'Guided mode: the person approves with one command'
+    status: completed
+    depends_on: []
+    criteria: [AC-1, AC-2]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 39e834e5682ec14c7e1a1b82cd7dea9d380e04e6
+    clean: true
+    spec_hash: 806cf4aa6fe46cdcceb1ee6a03c2cb4ab8e337fdfbc8fd6a43f22a7b6a247a34
+    at: 2026-12-28T20:44:55Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 39e834e5682ec14c7e1a1b82cd7dea9d380e04e6
+    clean: true
+    spec_hash: 806cf4aa6fe46cdcceb1ee6a03c2cb4ab8e337fdfbc8fd6a43f22a7b6a247a34
+    at: 2026-12-28T20:45:07Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 39e834e5682ec14c7e1a1b82cd7dea9d380e04e6
+    clean: true
+    spec_hash: 806cf4aa6fe46cdcceb1ee6a03c2cb4ab8e337fdfbc8fd6a43f22a7b6a247a34
+    at: 2026-12-28T20:45:08Z
+history:
+  - at: 2026-12-28T20:44:55Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-28T20:44:55Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-28T20:45:08Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed

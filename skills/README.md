@@ -11,8 +11,8 @@ link or a pointer to that folder, never a second copy.
 | [`sdd-plan`](sdd-plan/SKILL.md) | workflow | `plan.md`, contract changes, `tasks.md`; stops at gate 2 |
 | [`sdd-implement`](sdd-implement/SKILL.md) | workflow | Approved tasks one at a time, with tests |
 | [`sdd-verify`](sdd-verify/SKILL.md) | workflow | `verification.md` with evidence; stops at gate 3 |
-| [`sdd-minimal`](sdd-minimal/SKILL.md) | workflow | Experimental: one small change, start to finish, with `layrgo spec` keeping the state. Only `layrgo adopt` installs it |
-| [`sdd-standard`](sdd-standard/SKILL.md) | workflow | Experimental: larger work in dependent units, with an approved plan and `layrgo spec` keeping the state. Only `layrgo adopt` installs it |
+| [`sdd-minimal`](sdd-minimal/SKILL.md) | workflow | One small change, start to finish, with `layrgo spec` keeping the state. `layrgo init` and `layrgo adopt` install it |
+| [`sdd-standard`](sdd-standard/SKILL.md) | workflow | Larger work in dependent units, with an approved plan and `layrgo spec` keeping the state. `layrgo init` and `layrgo adopt` install it |
 | [`layrgo-backend`](layrgo-backend/SKILL.md) | context | Go modular monolith: boundaries, errors, migrations, oapi-codegen |
 | [`layrgo-frontend`](layrgo-frontend/SKILL.md) | context | React + TS: feature folders, generated client, queries, tests |
 

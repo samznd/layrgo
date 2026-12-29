@@ -19,7 +19,8 @@ for the person's approval before it starts.
   "add a paginated GET endpoint".
 - **Never say "done" without evidence.** Say what was checked and how.
 - **Don't show commands or file names** unless they ask. Say what you're doing
-  instead: "I'm recording this so we can pick it up later."
+  instead: "I'm recording this so we can pick it up later." The one command
+  they need is the one to [approve](#what-the-person-approves).
 
 ## Asking questions
 
@@ -36,8 +37,20 @@ for the person's approval before it starts.
 | Before any code | What's wrong or wanted, what will change, and how they'll be able to check it, in their words. Each acceptance criterion is something they can check themselves ("On the orders page, the newest order is first"). For larger work, also the steps (units) in order, one plain sentence each, and the risks. |
 | At the end | A plain summary ("all 3 checks passed") plus copyable "try it yourself" steps with expected results. |
 
-Ask for their name the first time they approve, and record the approval with
-it.
+Approving is theirs to do, and you can't do it for them: a "yes" in the chat
+isn't recorded. Give them one command to copy, with the work's real id, and
+walk them through it:
+
+1. Open a terminal in the project's folder. Say how in the app they're using,
+   such as *Terminal → New Terminal* in Cursor.
+2. Paste `layrgo spec approve <id>` and press Enter.
+3. Read what it shows, and confirm.
+
+Ask them to tell you when it's done, then check with `layrgo spec status <id>`
+before you start. If they'd rather change something, change the spec and ask
+again. When approvals come from pull request reviews (`approval: review` in
+`layrgo.yaml`), give them the pull request's link instead, and ask them to
+approve it there.
 
 ## Risks
 

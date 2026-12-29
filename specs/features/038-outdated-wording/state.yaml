@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 038-outdated-wording
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: Remove outdated approval and experimental wording
+    status: completed
+    depends_on: []
+    criteria: [AC-1, AC-2, AC-3]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: b2e5f4671f3b2b1938d22b194a5528cb78110746
+    clean: true
+    spec_hash: 84c33c4d7586390ed9afc5041f367d0faf9e24912c37fbcbf9d33bd37c0dc38c
+    at: 2026-12-29T18:15:21Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: b2e5f4671f3b2b1938d22b194a5528cb78110746
+    clean: true
+    spec_hash: 84c33c4d7586390ed9afc5041f367d0faf9e24912c37fbcbf9d33bd37c0dc38c
+    at: 2026-12-29T18:15:34Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: b2e5f4671f3b2b1938d22b194a5528cb78110746
+    clean: true
+    spec_hash: 84c33c4d7586390ed9afc5041f367d0faf9e24912c37fbcbf9d33bd37c0dc38c
+    at: 2026-12-29T18:15:34Z
+history:
+  - at: 2026-12-29T18:15:20Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-29T18:15:20Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-29T18:15:35Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed

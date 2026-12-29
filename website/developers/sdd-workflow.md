@@ -1,14 +1,11 @@
 # The workflow
 
 Every project made by `layrgo init`, and every repository set up with
-`layrgo adopt`, uses the same workflow. The agent follows the `sdd-minimal`
-and `sdd-standard` [skills](./skills-and-agents), and each step goes through a
-`layrgo spec` command that refuses what the workflow doesn't allow. The
-friendlier version is [How it works](../guide/how-it-works).
-
-::: warning Experimental
-The commands and file formats can still change.
-:::
+`layrgo adopt`, uses the same workflow, with or without an agent. Each step is a
+`layrgo` command that refuses what the workflow doesn't allow. An agent runs the
+same ones, following the `sdd-minimal` and `sdd-standard`
+[skills](./skills-and-agents). [How it works](../guide/how-it-works) explains it
+without the commands.
 
 ## What the commands enforce
 
@@ -21,15 +18,17 @@ The commands and file formats can still change.
 | Pull requests carry only checked work | `layrgo spec check --base` fails a branch with a changed file that isn't part of work completed on it |
 | The record holds together | `layrgo spec check` fails on broken or contradictory state files |
 
-Layrgo can't tell who typed `layrgo spec approve`, and a carefully forged
-`state.yaml` can pass `layrgo spec check`. Where proof matters, approve in
+`layrgo spec approve` needs a terminal and a person to confirm, but Layrgo can't
+tell who that person is, and a carefully forged `state.yaml` can pass
+`layrgo spec check`. Where proof matters, approve in
 GitHub pull request reviews, which Layrgo counts, and add branch protection.
 
 ## Two depths
 
 - **Minimal**, for a fix or a small change: a short spec (problem, fix,
-  acceptance criteria) and the code, completed with one `layrgo done`. It waits for approval
-  only when it carries a risk such as logins, payments or personal data.
+  acceptance criteria) and the code, completed with one `layrgo done`. It waits
+  for approval only when it carries a risk such as logins, payments or personal
+  data.
   [Small changes](./small-changes) has the details.
 - **Standard**, for work that needs a design or several steps: a spec and a
   plan split into units, approved together before any code, then one unit at a

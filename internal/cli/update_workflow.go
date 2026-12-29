@@ -41,8 +41,6 @@ the change with "git diff", and undo it with "git checkout -- . && git clean
 -fd". A feature that can't be moved is reported and left as it was; fix it,
 commit, and run this again. Running it again changes nothing else.
 
-Experimental: the commands and file formats can still change.
-
 Examples:
   layrgo update workflow --dry-run
   layrgo update workflow

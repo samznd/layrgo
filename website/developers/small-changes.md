@@ -1,9 +1,5 @@
 # Small changes
 
-::: warning Experimental
-The commands and file formats can still change.
-:::
-
 Projects made by `layrgo init` start with this workflow, and `layrgo adopt`
 sets up a Git repository you already have, in any language. After that, each
 small change gets a record, whether you make it or your coding agent does:
@@ -64,8 +60,8 @@ was wrong, what changed, and how someone will check it works. With `--json`,
 with any of the describing flags, or when nothing is at a terminal, it never
 asks, so agents and scripts get the same answer every time.
 
-Your agent runs the same command, following the `sdd-minimal` skill.
-`layrgo spec status` shows where everything stands and the next step. It
+If you work with an agent, it runs the same command, following the `sdd-minimal`
+skill. `layrgo spec status` shows where everything stands and the next step. It
 reads only the files, so a new session, or another agent, can pick the work
 up.
 
@@ -84,9 +80,9 @@ same flags as `layrgo done --new`, plus `--risk`:
 | `api-contract` | an API or file format others rely on |
 | `dependency` | a new or upgraded dependency or outside service |
 
-The agent decides which risks apply, so check that when it tells you what it
-recorded. An approval covers the spec as it is then; changing the spec or
-finding another risk needs a new one.
+Whoever records the change decides which risks apply. If that was your agent,
+check them when it tells you what it recorded. An approval covers the spec as
+it is then; changing the spec or finding another risk needs a new one.
 
 Approving is a person's decision, so it happens at a terminal. When the code
 is committed, run `layrgo done` yourself: it shows the work and its risks,
@@ -132,6 +128,12 @@ way. When there are any, the checks run in a clean temporary checkout of the
 commit, so a new file you forgot to `git add` can't make a check pass. If a
 fresh checkout is too slow for your project, set
 [`untracked: ignore`](./layrgo-yaml) in `layrgo.yaml` to run them in place.
+
+In a project made by `layrgo init`, those are the generated-code check, lint and
+the tests, but not the browser tests, which are slower: run `make e2e`, or
+`make check` for everything, when a change affects what people click. To have
+`layrgo done` run them every time, add a check to `layrgo.yaml` with
+`run: make e2e`.
 
 Passing checks don't prove that a criterion is met. Whether a test really
 covers it is still for you to review.
@@ -204,8 +206,8 @@ history (`fetch-depth: 0` on GitHub); the `layrgo.yml` workflow that `init`
 and `adopt` write has it. That workflow skips Dependabot's dependency updates:
 a person reviews and merges them, and the project's other checks still run.
 
-`layrgo done` and every `spec` command take `--json`. The ones that change existing work also
-take `--revision`, which refuses if the state has changed since you read it.
+`layrgo done` and every `spec` command take `--json`. The ones that change
+existing work also take `--revision`, which refuses if the state has changed since you read it.
 
 | Exit code | Meaning |
 |---|---|

@@ -2,7 +2,7 @@
 
 ```
 [%- if .Frontend %]
-browser ──▶ frontend (Vite dev server :5173 / static build)
+browser ──▶ frontend ([% if .Next %]Next.js server, :3001[% else %]Vite dev server :5173 / static build[% end %])
               │  generated TypeScript client (openapi-fetch)
               ▼
            /api/v1 ──▶ backend (one Go binary, :3000)
@@ -26,8 +26,15 @@ client ──▶ /api/v1 ──▶ backend (one Go binary, :3000)
   server interface is generated from it, and CI fails when it is stale.
 [%- end %] See [ADR 0001](decisions/0001-contract-first.md).
 [% if .Frontend -%]
+[% if .Next -%]
+- **One backend.** The Next.js server renders pages, and holds no business
+  code or data of its own: pages load what they need from the Go API, and the
+  browser calls `/api`, which Next.js forwards there. There are no Server
+  Actions.
+[% else -%]
 - **One backend runtime.** The frontend builds to static files that call the
   Go API; in development the Vite server forwards `/api` to the backend.
+[% end -%]
 [% end -%]
 - **Modular monolith.** Business code is split into modules under
   `backend/internal/modules/`. Each owns its tables and migrations, and other
@@ -59,8 +66,11 @@ tables" is visible in the file tree.
 | Folder | Role |
 |---|---|
 | `src/api/` | generated types from the contract; never edited |
-| `src/shared/api/` | the one API client instance and error helper |
-| `src/features/<name>/` | pages, components, query hooks and schemas of one feature |
-| `src/shared/` | code used by two or more features, and test helpers |
-| `src/router.tsx` | the route table (TanStack Router, code-based) |
+| `src/app/` | pages and routes, which compose the features[% if .Vite %]; `src/app/router.tsx` is the route table (TanStack Router, code-based)[% end %] |
+| `src/features/<name>/` | one feature: `api/` (one file per call, with its hook and input schema) and `components/` |
+| `src/lib/` | shared code: the one API client, its error helper, and the query client |
+[%- if .Next %]
+| `src/config/` | the environment, checked when the app starts |
+[%- end %]
+| `src/testing/` | test helpers, and the stand-in that answers API calls in tests |
 [% end -%]
