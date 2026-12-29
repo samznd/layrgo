@@ -1,20 +1,35 @@
 ---
 name: layrgo-frontend
-description: Stack knowledge for the React + TypeScript frontend of a Layrgo full-stack project (frontend/), with React + Vite or Next.js. Feature folders, the generated OpenAPI client, data fetching with TanStack Query, forms, routing, the rules ESLint enforces, and the test and lint commands. Load it before planning, implementing or verifying any frontend change.
+description: Stack knowledge for the React + TypeScript apps of a Layrgo full-stack project, with React + Vite or Next.js, whether it has one (frontend/) or several (apps/ and packages/). Which app or package a change belongs in, feature folders, shadcn/ui components for dashboards, the generated OpenAPI client, data fetching with TanStack Query, forms, routing, the rules ESLint enforces, and the test and lint commands. Load it before planning, implementing or verifying any frontend change.
 ---
 
 # Layrgo frontend (React + TypeScript)
 
-Check `frontend.framework` in `layrgo.yaml`: `vite` (React + Vite, an app that
-runs in the browser) or `nextjs` (Next.js, pages rendered on a server). Both
-share the layout, the rules and most of the notes feature; they differ in how
-pages and routes are written.
+## Which project this is
+
+Look in `layrgo.yaml`:
+
+- **`frontend:`** means one app, in `frontend/`.
+- **`apps:`** means several. Each is in `apps/<name>/`, and what they share is in
+  `packages/`. Read [Several apps](#several-apps) too.
+
+Then check two things about the app you're changing:
+
+- **`framework`**: `vite` (React + Vite, an app that runs in the browser) or
+  `nextjs` (Next.js, pages rendered on a server). They share the layout, the
+  rules and most of the notes feature, and differ in how pages and routes are
+  written.
+- **`kind`**: `dashboard` is built from shadcn/ui components; read
+  [Dashboards](#dashboards). `website`, or no `kind`, is styled with Tailwind CSS
+  alone.
+
+Paths below start at the app's folder, `frontend/` or `apps/<name>/`.
 
 ## Layout
 
 ```
-frontend/src/
-├── api/schema.gen.ts         GENERATED from api/openapi.yaml. Never edit.
+src/
+├── api/schema.gen.ts         GENERATED from api/openapi.yaml. Never edit. (One app only)
 ├── app/                      pages and routes; composes features
 ├── features/<name>/          one folder per feature
 │   ├── api/                  one file per call: get-notes.ts, create-note.ts
@@ -41,7 +56,7 @@ through adding one.
 3. **Never call `fetch`**, `axios` or `openapi-fetch` directly. Every call goes
    through `api` from `@/lib/api-client`, inside a feature's `api/` file.
    *Checked:* ESLint.
-4. **Never edit `src/api/`.** Change `api/openapi.yaml`, run `make generate`.
+4. **Never edit `schema.gen.ts`.** Change `api/openapi.yaml`, run `make generate`.
    *Checked:* `make check-generated`.
 5. Each call's file declares everything about it: the fetcher, its query
    options (`notesQuery()`), the hook (`useNotes`), and for a mutation, the
@@ -54,8 +69,55 @@ through adding one.
    `catch`, so failures show in the UI instead of becoming unhandled errors.
 8. Show the server's `message` from error responses (`toError` keeps it);
    never show raw exceptions.
-9. Styling: Tailwind classes in the component. TypeScript is strict: no
+9. Styling: Tailwind classes in the component; a dashboard uses its shadcn/ui
+   components first. TypeScript is strict: no
    `any`, no non-null `!`.
+
+## Several apps
+
+| What changes | Where |
+|---|---|
+| One app's pages and features | `apps/<name>/src/` |
+| Colours, corners and type, for every app | `packages/ui/src/theme.css` |
+| A shadcn/ui component, for the dashboards | `packages/ui/src/components/` |
+| The API's types | `api/openapi.yaml`, then `make generate`, which writes `packages/api-client/src/schema.gen.ts` |
+| A name for one of those types | `packages/api-client/src/client.ts`, passed on by each app's `src/lib/api-client.ts` |
+
+- **A change for one app stays in that app.** When a request names no app and the
+  answer isn't clear, ask which one it's for.
+- **A change for several apps is made in each**, in its own feature folder, with
+  its own styling. Move something to a package only when the apps already need
+  the same code.
+- **An app never imports another app, and a package never imports an app.**
+  *Checked:* ESLint (`boundaries/dependencies`).
+- A change in `packages/` reaches every app that uses it, so check them all with
+  `make lint` and `make test`.
+- Versions are in `pnpm-workspace.yaml`, under `catalog`; a `package.json` says
+  `"catalog:"`.
+
+## Dashboards
+
+The components are the project's own code: in `src/components/ui/` with one app,
+imported from `@/components/ui/<name>`; in `packages/ui/src/components/` with
+several, imported from `@repo/ui/components/<name>`.
+
+- Build screens from the components that are there. Use Tailwind classes for
+  layout around them, and the theme's colours (`bg-muted`,
+  `text-muted-foreground`), not fixed ones.
+- When a screen needs a component that isn't there, add only that one. From
+  `frontend/` or `packages/ui/`, look at what it brings, then add it:
+
+  ```bash
+  pnpm dlx shadcn@latest add badge --dry-run
+  pnpm dlx shadcn@latest add badge --yes
+  ```
+
+  A package under "Dependencies" that `package.json` doesn't have is a new
+  dependency, which a person approves first. Pin its exact version. Don't use
+  `--overwrite`: the project may have changed its components.
+- Forms put each input in a `Field` with its `FieldLabel` and `FieldError`, as
+  `note-form.tsx` does.
+- A website never imports these components.
 
 ## React + Vite
 
@@ -82,7 +144,12 @@ through adding one.
   the server calls the Go server directly, at `BACKEND_URL`.
 - No Server Actions: the Go API is the only backend.
 
-## Commands (from `frontend/`, or `make` targets at the root)
+## Commands
+
+At the root, for every app: `make generate`, `make check-generated`, `make lint`,
+`make test`, `make e2e` (starts a throwaway backend and each app, runs Cypress).
+
+With one app, from `frontend/`:
 
 ```bash
 pnpm typecheck        # TypeScript, the app and the Cypress tests
@@ -93,12 +160,19 @@ pnpm build            # production build
 pnpm e2e              # Cypress; needs the stack running; prefer `make e2e`
 ```
 
+With several, from the root:
+
+```bash
+pnpm exec nx run @repo/<name>:test        # or typecheck, or build; one app
+pnpm lint                                 # ESLint + Prettier check, everything
+pnpm format                               # Prettier write, everything
+```
+
+Nx skips what hasn't changed and shows the earlier result.
+
 pnpm 12 is pinned in `package.json`. If a new package needs its install script,
 `pnpm install` fails and names it: ask the person before adding it to
 `allowBuilds` in `pnpm-workspace.yaml`.
-
-At the root: `make generate`, `make check-generated`, `make lint`, `make test`,
-`make e2e` (starts a throwaway backend and the frontend, runs Cypress).
 
 A frontend change is done when `make lint` and `make test` pass; when it
 changes a user flow that crosses the API, `make e2e` too.

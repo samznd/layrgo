@@ -2,7 +2,11 @@
 
 Walkthrough for an `orders` feature, in the shape of `src/features/notes`.
 Assumes the contract already has the endpoints (approved with the plan) and
-`make generate` has run, so `paths["/orders"]` exists in `src/api/schema.gen.ts`.
+`make generate` has run, so `paths["/orders"]` exists in `schema.gen.ts`.
+
+Paths start at the app's folder: `frontend/` in a project with one app, or
+`apps/<name>/` with several. When several apps need the feature, do steps 2 to 5
+in each.
 
 ## 1. Types
 
@@ -11,6 +15,14 @@ Export the schema types you need from `src/lib/api-client.ts`:
 ```ts
 export type Order = components["schemas"]["Order"];
 export type NewOrder = components["schemas"]["NewOrder"];
+```
+
+With several apps, those two lines go in `packages/api-client/src/client.ts`, and
+each app that uses them adds the names to the last line of its
+`src/lib/api-client.ts`:
+
+```ts
+export { ApiRequestError, toError, type NewOrder, type Order } from "@repo/api-client";
 ```
 
 ## 2. One file per call, in `features/orders/api/`
@@ -75,6 +87,10 @@ Write `orders-list.tsx` and `order-form.tsx` like the notes ones: read data
 with the hook, and render the empty and data states; loading is the nearest
 `<Suspense>` boundary's job, and errors go to the page's error boundary. With
 Next.js, start each with `"use client"`.
+
+In a dashboard, build them from the shadcn/ui components, as its notes ones are:
+a `Table` for the list, and `Field`, `Input` and `Button` for the form. In a
+website, use Tailwind CSS alone.
 
 ## 4. The page, in `app/`
 

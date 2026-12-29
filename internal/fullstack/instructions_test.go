@@ -140,13 +140,37 @@ func TestAgentsListTheApps(t *testing.T) {
 
 // The skill the project has says how to find its layout.
 func TestFrontendSkillPaths(t *testing.T) {
-	// The skill covers both frontends, so its paths can come from either.
 	b, err := fs.ReadFile(skills.FS(), "layrgo-frontend/SKILL.md")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(b), "src/shared") || strings.Contains(string(b), "@/shared") {
+	skill := string(b)
+	if strings.Contains(skill, "src/shared") || strings.Contains(skill, "@/shared") {
 		t.Error("the frontend skill names the old src/shared folder")
+	}
+
+	// Every path is in a project with one app or in one with several.
+	var all []string
+	for _, name := range []string{"vite dashboard", "next dashboard", "website and dashboard"} {
+		o := instructionProjects[name]
+		o.Name, o.Framework, o.Database = "shop", "stdlib", "sqlite"
+		_, paths := instructions(t, o)
+		all = append(all, paths...)
+	}
+	for _, m := range frontendPath.FindAllStringSubmatch(skill, -1) {
+		want := strings.Replace(m[1], "@/", "src/", 1)
+		want = strings.Replace(want, "apps/<name>/", "", 1)
+		want, _, _ = strings.Cut(want, "<")
+		if !slices.ContainsFunc(all, func(p string) bool {
+			return strings.HasPrefix(p, want) || strings.Contains(p, "/"+want)
+		}) {
+			t.Errorf("the frontend skill names %s, which no project has", m[1])
+		}
+	}
+	for _, want := range []string{"`frontend:`", "`apps:`", "@repo/ui/components/", "Tailwind CSS\n  alone"} {
+		if !strings.Contains(skill, want) {
+			t.Errorf("the frontend skill doesn't mention %q", want)
+		}
 	}
 }
 
