@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Moves the packages of the frontend templates to their latest versions, keeping
 # them pinned exactly, with their lockfiles: the websites (files/frontend-vite
-# and files/frontend-next) and the dashboards (files/dashboard-vite and
-# files/dashboard-next). It prints what changed, as Markdown, for a pull
+# and files/frontend-next), the dashboards (files/dashboard-vite and
+# files/dashboard-next), and the monorepo (files/monorepo/root), whose catalog
+# gets the same versions. It prints what changed, as Markdown, for a pull
 # request. It doesn't test anything: run the full-stack integration test
 # afterwards (the frontend-updates workflow does).
 #
@@ -81,3 +82,39 @@ for frontend in frontend-vite frontend-next dashboard-vite dashboard-next; do
     echo "| $frontend | (indirect dependencies) | | newer versions in pnpm-lock.yaml |"
   fi
 done
+
+# The monorepo: the versions above, in its catalog, and a lockfile made for
+# every kind of app.
+root="internal/fullstack/files/monorepo/root"
+node -e '
+  const fs = require("fs");
+  const [workspace, ...packages] = process.argv.slice(1);
+  const versions = {};
+  for (const file of packages) {
+    const pkg = JSON.parse(fs.readFileSync(file, "utf8"));
+    Object.assign(versions, pkg.dependencies, pkg.devDependencies);
+  }
+  const [before, rest] = fs.readFileSync(workspace, "utf8").split("\ncatalog:\n");
+  const end = rest.indexOf("\n\n");
+  const catalog = rest.slice(0, end).split("\n").map((line) => {
+    const name = line.slice(0, line.lastIndexOf(": ")).trim().replaceAll("\"", "");
+    if (!versions[name]) throw new Error(`${name} is in the catalog, and no frontend has it`);
+    return line.slice(0, line.lastIndexOf(": ") + 2) + versions[name];
+  });
+  fs.writeFileSync(workspace, before + "\ncatalog:\n" + catalog.join("\n") + rest.slice(end));
+' "$root/pnpm-workspace.yaml.tmpl" "$work"/*/package.json
+
+mkdir "$work/monorepo"
+go run ./internal/fullstack/lockworkspace "$work/monorepo"
+cp "$root/pnpm-lock.yaml.tmpl" "$work/monorepo/pnpm-lock.yaml"
+(
+  cd "$work/monorepo"
+  pnpm install --lockfile-only --no-frozen-lockfile >&2
+  # The versions are exact, so this moves only the packages they bring.
+  pnpm update --recursive --lockfile-only >&2
+  pnpm install --lockfile-only --frozen-lockfile >&2
+)
+if ! cmp -s "$root/pnpm-lock.yaml.tmpl" "$work/monorepo/pnpm-lock.yaml"; then
+  cp "$work/monorepo/pnpm-lock.yaml" "$root/pnpm-lock.yaml.tmpl"
+  echo "| monorepo | (its catalog and lockfile) | | the same versions |"
+fi
