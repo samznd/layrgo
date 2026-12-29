@@ -29,7 +29,7 @@ can't be combined with `--sdd-mode` or `--agents`.
 ### Apps
 
 ::: info `--app` needs the next release
-So do the wizard's questions about apps. With v2.3.2, use `--frontend`.
+So do the wizard's questions about apps, and the order below. With v2.3.2, use `--frontend`.
 :::
 
 An app has a kind, which decides how it's styled, and a framework:
@@ -113,17 +113,35 @@ $ layrgo init shop --database postgres --framework gin
 Without arguments, `layrgo init` asks, in order:
 
 1. Project name
-2. Which apps the project has, besides the API: a website, a dashboard, both,
+2. Are you a software developer? *No* leads to
+   [a shorter set of questions](#if-you-answer-no)
+3. Which apps the project has, besides the API: a website, a dashboard, both,
    a list of your own, or none. For each app it asks for the framework, with
    the suggested one first. With two or more apps it shows the suggested layout
    and why; answering No goes back to this question.
-3. Database: *PostgreSQL* or *SQLite*
-4. Set up spec-driven development? (default yes)
-5. Are you a software developer? (No turns on guided mode)
+4. Database: *PostgreSQL* or *SQLite*
+5. Set up spec-driven development? (default yes)
 6. Which coding agents will work on this project? (all three selected)
 
 *A website and a dashboard* names the apps `web` and `admin`. To pick other
-names, choose *Other*. Questions 5 and 6 are skipped when you answer No to question 4.
+names, choose *Other*. Question 6 is skipped when you answer No to question 5.
+
+### If you answer No
+
+Someone who isn't a developer is asked what people will use (a website, a
+dashboard or both) and which coding agents will work on the project. The wizard
+shows what they'll get in plain words, and asks before it makes anything. The
+rest is chosen for them:
+
+| | |
+|---|---|
+| Framework | The suggested one: Next.js for a website, React + Vite for a dashboard |
+| Layout | `frontend/` for one app, a monorepo for both |
+| Database | SQLite, which needs nothing installed |
+| Workflow | On, in [guided mode](../../guide/guided-mode) |
+
+This is the same as `--app web=website --app admin=dashboard --database sqlite
+--sdd-mode guided`, with one `--app` for one app.
 
 ## After `init`
 
