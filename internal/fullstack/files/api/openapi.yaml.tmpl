@@ -4,8 +4,12 @@ info:
   version: 0.1.0
   description: |
     The contract between the backend and the frontend. Both sides are
-    generated from this file with `make generate`. Change it first, during
+    generated from this file with `make generate`. Change it first
+[%- if .SDD %], during
     planning, and get it approved before writing code.
+[%- else %],
+    then write the code that implements it.
+[%- end %]
 
     Every operation states its auth requirement in `security`: `[]` means
     anyone may call it.

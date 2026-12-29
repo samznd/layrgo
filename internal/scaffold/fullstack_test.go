@@ -116,7 +116,7 @@ func TestFullStack_SDDOffLeavesNoTraces(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		for _, banned := range []string{"specs/", ".agents/skills", "layrgo.yaml", "spec-driven", "sdd-specify", "constitution", "SDD"} {
+		for _, banned := range []string{"specs/", ".agents/skills", "layrgo.yaml", "spec-driven", "sdd-specify", "constitution", "SDD", "approved"} {
 			if strings.Contains(string(b), banned) {
 				t.Errorf("SDD off but %s mentions %q", rel, banned)
 			}
