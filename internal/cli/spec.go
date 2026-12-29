@@ -44,9 +44,7 @@ Exit codes:
   1  invalid input, or files that can't be used
   2  something else changed the state first; look again, then retry
   3  the workflow's rules don't allow it now; the message says why
-  4  a check didn't pass ("verify"), or problems were found ("check")
-
-Experimental: the commands and file formats can still change.`,
+  4  a check didn't pass ("verify"), or problems were found ("check")`,
 	}
 	cmd.AddCommand(specNewCmd(), specStatusCmd(), specApproveCmd(), specStartCmd(),
 		specVerifyCmd(), specCompleteCmd(), specCancelCmd(), specReopenCmd(), specUnlockCmd(), specCheckCmd(),

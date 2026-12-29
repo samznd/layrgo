@@ -40,8 +40,6 @@ Each check given with --check is then run once, to show whether it works
 before any work depends on it. A check that fails is still added; fix it, or
 change it in layrgo.yaml. Skip this with --no-try.
 
-Experimental: the commands and file formats can still change.
-
 Examples:
   layrgo adopt --check "test=go test ./..." --dry-run
   layrgo adopt --check "lint=npm run lint" --check "test=npm test"`,

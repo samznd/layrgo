@@ -158,3 +158,19 @@ func TestStandardSpecCommands(t *testing.T) {
 	want(3, "spec", "start", "1", "U1")
 	want(0, "spec", "check")
 }
+
+// No command is experimental any more, so no help text says one is.
+func TestHelpSaysNothingIsExperimental(t *testing.T) {
+	var check func(*cobra.Command)
+	check = func(cmd *cobra.Command) {
+		if strings.Contains(strings.ToLower(cmd.Short+cmd.Long), "experimental") {
+			t.Errorf("the help of %q says it's experimental", cmd.CommandPath())
+		}
+		for _, sub := range cmd.Commands() {
+			check(sub)
+		}
+	}
+	for _, cmd := range []*cobra.Command{AdoptCmd(), DoneCmd(), SpecCmd(), UpdateWorkflowCmd()} {
+		check(cmd)
+	}
+}

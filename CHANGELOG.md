@@ -5,6 +5,13 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+### Changed
+- **Projects without the workflow don't mention approvals.** With
+  `layrgo init --sdd=false`, the note at the top of `api/openapi.yaml` says to
+  change the contract first, then write the code that implements it.
+- **The help for `adopt`, `spec` and `update workflow` matches the rest**: the
+  commands are no longer described as experimental.
+
 ## v2.3.1 — 2026-12-29
 
 ### Changed
