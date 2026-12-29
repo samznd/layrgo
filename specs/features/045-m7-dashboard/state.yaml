@@ -1,7 +1,7 @@
 # Written by layrgo. Change it with "layrgo spec" commands, not by hand.
 version: 1
 id: 045-m7-dashboard
-revision: 5
+revision: 8
 depth: standard
 status: active
 risks: [dependency]
@@ -15,7 +15,7 @@ units:
     definition: 57af4b3c5d76ffd88e8917f3b3c2de3394c033a558234afe782d642601937cc0
   - id: U2
     title: The dashboard on Next.js
-    status: pending
+    status: completed
     depends_on: [U1]
     criteria: [AC-1, AC-3]
     checks: [fmt, test, vet]
@@ -60,6 +60,30 @@ evidence:
     clean: true
     spec_hash: 593ec4f26d5b4edaba8d2f168883c14452912dadaa9415a99dbeed0675305471
     at: 2026-12-29T20:09:28Z
+  - unit: U2
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: cd0b9307e9d375291ed5c6f31731839351e29544
+    clean: true
+    spec_hash: 593ec4f26d5b4edaba8d2f168883c14452912dadaa9415a99dbeed0675305471
+    at: 2026-12-29T20:12:07Z
+  - unit: U2
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: cd0b9307e9d375291ed5c6f31731839351e29544
+    clean: true
+    spec_hash: 593ec4f26d5b4edaba8d2f168883c14452912dadaa9415a99dbeed0675305471
+    at: 2026-12-29T20:12:22Z
+  - unit: U2
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: cd0b9307e9d375291ed5c6f31731839351e29544
+    clean: true
+    spec_hash: 593ec4f26d5b4edaba8d2f168883c14452912dadaa9415a99dbeed0675305471
+    at: 2026-12-29T20:12:22Z
 history:
   - at: 2026-12-29T19:54:28Z
     by: samzd
@@ -84,6 +108,18 @@ history:
   - at: 2026-12-29T20:09:29Z
     by: samzd
     unit: U1
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-29T20:12:07Z
+    by: samzd
+    unit: U2
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-29T20:12:23Z
+    by: samzd
+    unit: U2
     from: active
     to: completed
     reason: every check passed
