@@ -1,0 +1,83 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 046-m7-monorepo
+revision: 4
+depth: standard
+status: active
+risks: []
+units:
+  - id: U1
+    title: The apps, in the options and layrgo.yaml
+    status: active
+    depends_on: []
+    criteria: [AC-6]
+    checks: [fmt, test, vet]
+    definition: b0d581f4a34ea5a02c3eac94121de0cdb0d209ff2905dd9b093784123c8e9b40
+  - id: U2
+    title: The monorepo's templates
+    status: pending
+    depends_on: [U1]
+    criteria: [AC-1, AC-2, AC-3, AC-4, AC-5]
+    checks: [fmt, test, vet]
+    definition: 78b4a674b981c7cf8e41f16d9f1b8d2d0dace3f7079062f15fef51d4a69df1be
+  - id: U3
+    title: Weekly updates
+    status: pending
+    depends_on: [U2]
+    criteria: [AC-7]
+    checks: [fmt, test, vet]
+    definition: 7a47047c0cde99be6a2b2155454ba273ea719db6baa7ee98b83bd12d59d7108b
+approvals:
+  - gate: plan
+    decision: approved
+    by: samzd
+    at: 2026-12-29T20:29:34Z
+    risks: []
+    spec_hash: 06de35f577de5579e061ed6e11244d98f9844d8382ee8e73bcdebf851915dcf0
+    plan_hash: 1d3456eb0455a8aadde3d94af6d5bb55c2ebb67eb000ce2335588ad0fcf1b887
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 9a6c2763ba4ebf869e17e51519b4a318dfb185fe
+    clean: true
+    spec_hash: 06de35f577de5579e061ed6e11244d98f9844d8382ee8e73bcdebf851915dcf0
+    at: 2026-12-29T20:32:25Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: failed
+    commit: 9a6c2763ba4ebf869e17e51519b4a318dfb185fe
+    clean: true
+    spec_hash: 06de35f577de5579e061ed6e11244d98f9844d8382ee8e73bcdebf851915dcf0
+    at: 2026-12-29T20:32:29Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 9a6c2763ba4ebf869e17e51519b4a318dfb185fe
+    clean: true
+    spec_hash: 06de35f577de5579e061ed6e11244d98f9844d8382ee8e73bcdebf851915dcf0
+    at: 2026-12-29T20:32:30Z
+history:
+  - at: 2026-12-29T20:27:53Z
+    by: samzd
+    to: draft
+    reason: created
+  - at: 2026-12-29T20:29:34Z
+    by: samzd
+    from: draft
+    to: ready
+    reason: plan approved
+  - at: 2026-12-29T20:32:25Z
+    by: samzd
+    unit: U1
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-29T20:32:25Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started

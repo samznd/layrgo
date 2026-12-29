@@ -66,6 +66,10 @@ type Options struct {
 	// where the default is a website, on Tailwind CSS alone. "layrgo init"
 	// doesn't offer it yet.
 	Dashboard bool
+	// Apps are the project's apps, when it has two or more. Each is in
+	// apps/<name>, in a workspace with the packages they share, and Frontend
+	// and Dashboard are empty.
+	Apps []project.App
 	// SharedFolder is set for a frontend made by v2.2.1 or earlier, whose
 	// shared code is in src/shared/; its agent files describe that layout.
 	SharedFolder bool
@@ -150,6 +154,12 @@ type data struct {
 // Validate reports a framework, database or frontend this shape doesn't
 // support.
 func (o Options) Validate() error {
+	if len(o.Apps) > 0 && (o.HasFrontend() || o.Dashboard) {
+		return fmt.Errorf("a project has a frontend or a list of apps, not both")
+	}
+	if err := project.ValidateApps(o.Apps); err != nil {
+		return err
+	}
 	if o.Dashboard && !o.HasFrontend() {
 		return fmt.Errorf("a dashboard needs a frontend, vite or nextjs")
 	}
@@ -357,6 +367,7 @@ func OptionsFromConfig(c project.Config) Options {
 		Framework: c.Backend.Framework,
 		Database:  c.Backend.Database,
 		Frontend:  FrontendOf(c.Frontend.Framework),
+		Apps:      c.Apps,
 		SDD:       c.SDD.Enabled,
 		Guided:    c.SDD.Enabled && c.SDD.Mode == "guided",
 		Tracked:   c.SDD.Enabled && c.Tracked(),

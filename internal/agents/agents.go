@@ -140,6 +140,7 @@ func renderFullStack(root string, override *project.Config) ([]fullstack.File, e
 		Framework:    stack.Framework,
 		Database:     stack.Database,
 		Frontend:     fullstack.DetectFrontend(root),
+		Apps:         cfg.Apps,
 		SharedFolder: fullstack.HasSharedFolder(root),
 		SDD:          hasConfig && cfg.SDD.Enabled,
 		Guided:       hasConfig && cfg.SDD.Enabled && cfg.SDD.Mode == "guided",
