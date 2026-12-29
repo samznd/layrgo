@@ -119,3 +119,76 @@ func TestSuccessMessageNamesEachApp(t *testing.T) {
 		}
 	}
 }
+
+func TestWizardApps(t *testing.T) {
+	suggestedSite, suggestedDash := frameworkChoices["website"][0].label, frameworkChoices["dashboard"][0].label
+	const appsQuestion = "Which apps will this project have, besides the API?"
+	for name, tc := range map[string]struct {
+		answers   []any
+		frontend  string
+		dashboard bool
+		apps      []project.App
+		asked     map[string]int
+	}{
+		"only the API":     {answers: []any{appsNone}, frontend: "none"},
+		"a website":        {answers: []any{appsWebsite, suggestedSite}, frontend: "nextjs"},
+		"a dashboard":      {answers: []any{appsDashboard, suggestedDash}, frontend: "vite", dashboard: true},
+		"a Next dashboard": {answers: []any{appsDashboard, "Next.js"}, frontend: "nextjs", dashboard: true},
+		"both": {
+			answers: []any{appsBoth, suggestedSite, suggestedDash, true},
+			apps:    twoApps,
+			asked:   map[string]int{"Framework for the website:": 1, "Framework for the dashboard:": 1, "Use this layout?": 1},
+		},
+		"no to the layout goes back": {
+			answers:  []any{appsBoth, suggestedSite, suggestedDash, false, appsWebsite, "React + Vite"},
+			frontend: "vite",
+			asked:    map[string]int{appsQuestion: 2},
+		},
+		"a list, with names that can't be used": {
+			answers: []any{appsOther,
+				"My Shop", "shop", "A website", "React + Vite", true,
+				"shop", "ui", " back-office ", "A dashboard", "Next.js", false,
+				true},
+			apps:  []project.App{{Name: "shop", Kind: "website", Framework: "vite"}, {Name: "back-office", Kind: "dashboard", Framework: "nextjs"}},
+			asked: map[string]int{"Name of app 1:": 2, "Name of app 2:": 3, "What is back-office?": 1},
+		},
+		"a list of one": {
+			answers:   []any{appsOther, "admin", "A dashboard", suggestedDash, false},
+			frontend:  "vite",
+			dashboard: true,
+			asked:     map[string]int{"Use this layout?": 0},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			answers := append(append([]any{"shop"}, tc.answers...), "SQLite", false)
+			asked := scripted(t, answers...)
+			cfg, err := promptConfig()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cfg.Frontend != tc.frontend || cfg.Dashboard != tc.dashboard || !reflect.DeepEqual(cfg.Apps, tc.apps) {
+				t.Errorf("frontend %q, dashboard %t, apps %v", cfg.Frontend, cfg.Dashboard, cfg.Apps)
+			}
+			for question, want := range tc.asked {
+				got := 0
+				for _, q := range *asked {
+					if q == question {
+						got++
+					}
+				}
+				if got != want {
+					t.Errorf("%q asked %d times, want %d: %q", question, got, want, *asked)
+				}
+			}
+		})
+	}
+}
+
+// The first framework offered is the one --app picks.
+func TestWizardSuggestsWhatTheFlagPicks(t *testing.T) {
+	for _, kind := range project.Kinds {
+		if got, want := frameworkChoices[kind][0].value, project.SuggestedFramework[kind]; got != want {
+			t.Errorf("%s: the wizard suggests %s, and --app picks %s", kind, got, want)
+		}
+	}
+}

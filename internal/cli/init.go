@@ -319,11 +319,11 @@ func promptConfig() (scaffold.Config, error) {
 		return cfg, cancelErr(err)
 	}
 
-	frontend, err := promptFrontend()
+	apps, err := promptApps()
 	if err != nil {
 		return cfg, cancelErr(err)
 	}
-	cfg.Frontend = frontend
+	setApps(&cfg, apps)
 
 	var database string
 	if err := ask(&survey.Select{
@@ -349,46 +349,6 @@ func promptConfig() (scaffold.Config, error) {
 
 	cfg.ProjectPath = filepath.Join(".", cfg.ProjectName)
 	return cfg, nil
-}
-
-// frontendChoices are the wizard's frontend options, in order, with their
-// layrgo.yaml values. The labels say which ones aren't available yet.
-var frontendChoices = []struct{ label, value string }{
-	{"React + Vite (recommended)", "vite"},
-	{"None, API only", "none"},
-	{"Next.js, for pages found in search", "nextjs"},
-}
-
-// promptFrontend asks for the frontend. Picking one that doesn't ship yet
-// says where it stands and asks again.
-func promptFrontend() (string, error) {
-	labels := make([]string, len(frontendChoices))
-	values := map[string]string{}
-	for i, c := range frontendChoices {
-		label := c.label
-		if _, unavailable := project.Unavailable["frontend"][c.value]; unavailable {
-			label += " (not available yet)"
-		}
-		labels[i] = label
-		values[label] = c.value
-	}
-	for {
-		var label string
-		if err := ask(&survey.Select{
-			Message: "Choose the frontend:",
-			Options: labels,
-			Default: labels[0],
-			Help:    "Both frontends are generated against the same API contract as the backend. React + Vite makes an app that runs in the browser. Next.js renders pages on a server, so they arrive with their content: pick it when pages need to be found in search or show before JavaScript runs.",
-		}, &label); err != nil {
-			return "", err
-		}
-		value := values[label]
-		if err := project.CheckAvailable("frontend", value); err != nil {
-			fmt.Printf("ℹ️  %v\n", err)
-			continue
-		}
-		return value, nil
-	}
 }
 
 // agentChoices maps the wizard's agent labels to layrgo.yaml values.

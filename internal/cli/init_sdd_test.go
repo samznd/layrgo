@@ -150,7 +150,8 @@ func scripted(t *testing.T, answers ...any) *[]string {
 func TestWizard_FrontendAndGuidedMode(t *testing.T) {
 	asked := scripted(t,
 		"shop",
-		"Next.js, for pages found in search",
+		appsWebsite,
+		frameworkChoices["website"][0].label,
 		"PostgreSQL",
 		true,  // set up SDD
 		false, // not a developer: guided
@@ -166,8 +167,8 @@ func TestWizard_FrontendAndGuidedMode(t *testing.T) {
 	if cfg.SDD == nil || cfg.SDD.Mode != "guided" || !slices.Equal(cfg.SDD.Agents, []string{"claude", "cursor"}) {
 		t.Errorf("SDD = %+v, want guided with claude, cursor", cfg.SDD)
 	}
-	if n := strings.Count(strings.Join(*asked, "\n"), "Choose the frontend:"); n != 1 {
-		t.Errorf("frontend asked %d times, want 1", n)
+	if slices.Contains(*asked, "Use this layout?") {
+		t.Errorf("asked about the layout of a project with one app: %q", *asked)
 	}
 	if !slices.Contains(*asked, "Are you a software developer?") {
 		t.Errorf("questions asked: %q", *asked)
@@ -175,7 +176,7 @@ func TestWizard_FrontendAndGuidedMode(t *testing.T) {
 }
 
 func TestWizard_SDDOffSkipsItsQuestions(t *testing.T) {
-	asked := scripted(t, "shop", "React + Vite (recommended)", "SQLite", false)
+	asked := scripted(t, "shop", appsWebsite, "React + Vite", "SQLite", false)
 	cfg, err := promptConfig()
 	if err != nil {
 		t.Fatal(err)

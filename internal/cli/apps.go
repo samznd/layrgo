@@ -2,8 +2,10 @@ package cli
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
+	"github.com/AlecAivazis/survey/v2"
 	"github.com/samznd/layrgo/v2/internal/fullstack"
 	"github.com/samznd/layrgo/v2/internal/project"
 	"github.com/samznd/layrgo/v2/internal/scaffold"
@@ -113,4 +115,149 @@ func devAddresses(apps []project.App) []string {
 		out = append(out, fmt.Sprintf("%s on http://localhost:%s", apps[i].Name, port))
 	}
 	return out
+}
+
+// The answers to the wizard's question about apps, in order.
+const (
+	appsWebsite   = "A website: landing pages, or an app the public uses"
+	appsDashboard = "A dashboard: an admin panel or an internal tool"
+	appsBoth      = "A website and a dashboard"
+	appsOther     = "Other: I'll list them"
+	appsNone      = "None, only the API"
+)
+
+// frameworkChoices are the frameworks for each kind of app, the suggested one
+// first, with the reason.
+var frameworkChoices = map[string][]struct{ label, value string }{
+	project.KindWebsite: {
+		{"Next.js (suggested: pages arrive with their content, so search finds them)", "nextjs"},
+		{"React + Vite", "vite"},
+	},
+	project.KindDashboard: {
+		{"React + Vite (suggested: it's behind a login, so pages don't need a server)", "vite"},
+		{"Next.js", "nextjs"},
+	},
+}
+
+// promptApps asks which apps the project has. For two or more it shows the
+// suggested layout; turning it down asks again.
+func promptApps() ([]project.App, error) {
+	for {
+		var answer string
+		if err := ask(&survey.Select{
+			Message: "Which apps will this project have, besides the API?",
+			Options: []string{appsWebsite, appsDashboard, appsBoth, appsOther, appsNone},
+			Default: appsWebsite,
+			Help:    "Every app is made against the same API contract as the backend. A website is styled with Tailwind CSS, a dashboard with shadcn/ui components.",
+		}, &answer); err != nil {
+			return nil, err
+		}
+
+		var apps []project.App
+		switch answer {
+		case appsNone:
+			return nil, nil
+		case appsWebsite:
+			apps = []project.App{{Name: "web", Kind: project.KindWebsite}}
+		case appsDashboard:
+			apps = []project.App{{Name: "admin", Kind: project.KindDashboard}}
+		case appsBoth:
+			apps = []project.App{{Name: "web", Kind: project.KindWebsite}, {Name: "admin", Kind: project.KindDashboard}}
+		case appsOther:
+			var err error
+			if apps, err = promptAppList(); err != nil {
+				return nil, err
+			}
+		}
+		for i := range apps {
+			if apps[i].Framework != "" {
+				continue
+			}
+			framework, err := promptFramework("the "+apps[i].Kind, apps[i].Kind)
+			if err != nil {
+				return nil, err
+			}
+			apps[i].Framework = framework
+		}
+		if len(apps) < 2 {
+			return apps, nil
+		}
+
+		fmt.Printf("\nSuggested layout: a monorepo, because this project has %d apps.\n\n%s\n", len(apps), layoutSummary(apps))
+		use := true
+		if err := ask(&survey.Confirm{
+			Message: "Use this layout?",
+			Default: true,
+			Help:    "No goes back to the question about apps. A project with one app has no apps/ folder.",
+		}, &use); err != nil {
+			return nil, err
+		}
+		if use {
+			return apps, nil
+		}
+	}
+}
+
+// promptAppList asks for each app's name, kind and framework.
+func promptAppList() ([]project.App, error) {
+	kinds := []string{"A website", "A dashboard"}
+	var apps []project.App
+	for {
+		var name string
+		if err := ask(&survey.Input{
+			Message: fmt.Sprintf("Name of app %d:", len(apps)+1),
+			Help:    "It's the app's folder in apps/: lowercase letters, digits and hyphens, such as web or back-office.",
+		}, &name); err != nil {
+			return nil, err
+		}
+		name = strings.TrimSpace(name)
+		err := project.ValidateAppName(name)
+		if err == nil && slices.ContainsFunc(apps, func(a project.App) bool { return a.Name == name }) {
+			err = fmt.Errorf("app %q is listed twice", name)
+		}
+		if err != nil {
+			fmt.Printf("! %v\n", err)
+			continue
+		}
+
+		var kind string
+		if err := ask(&survey.Select{Message: fmt.Sprintf("What is %s?", name), Options: kinds, Default: kinds[0]}, &kind); err != nil {
+			return nil, err
+		}
+		app := project.App{Name: name, Kind: project.KindWebsite}
+		if kind == kinds[1] {
+			app.Kind = project.KindDashboard
+		}
+		if app.Framework, err = promptFramework(name, app.Kind); err != nil {
+			return nil, err
+		}
+		apps = append(apps, app)
+
+		// Someone who picked "Other" most likely has more than one.
+		more := len(apps) == 1
+		if err := ask(&survey.Confirm{Message: "Add another app?", Default: more}, &more); err != nil {
+			return nil, err
+		}
+		if !more {
+			return apps, nil
+		}
+	}
+}
+
+func promptFramework(what, kind string) (string, error) {
+	choices := frameworkChoices[kind]
+	var labels []string
+	for _, c := range choices {
+		labels = append(labels, c.label)
+	}
+	var label string
+	if err := ask(&survey.Select{
+		Message: fmt.Sprintf("Framework for %s:", what),
+		Options: labels,
+		Default: labels[0],
+		Help:    "Next.js renders pages on a server, so they arrive with their content. React + Vite makes an app that runs in the browser.",
+	}, &label); err != nil {
+		return "", err
+	}
+	return choices[slices.Index(labels, label)].value, nil
 }
