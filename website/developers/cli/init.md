@@ -101,8 +101,9 @@ characters.
 3. Writes the project files ([full list](../project-layout)).
 4. Runs `go mod init` in `backend/`, installs pinned versions of the
    dependencies, and generates the Go server from `api/openapi.yaml`. With the
-   frontend, it then runs `pnpm install`; if pnpm isn't installed, it says so
-   and every file is still written, so you can run `make install` later.
+   frontend, it then runs `pnpm install`; if pnpm is missing or older than 11,
+   it says so and every file is still written, so you can install pnpm 12 and
+   run `make install` later.
 
 If a step after the folder was created fails, `init` deletes the folder it
 created. A folder that existed before is never deleted.

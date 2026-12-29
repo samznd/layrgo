@@ -5,6 +5,14 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+### Changed
+- **New projects use pnpm 12.** The version is pinned in
+  `frontend/package.json`, and CI installs that one. A package can run an
+  install script only if `frontend/pnpm-workspace.yaml` allows it; Cypress is
+  the only one that does. `layrgo init` needs pnpm 11 or later to install the
+  frontend. With an older one it still makes the project, and says to install
+  pnpm 12 and run `make install`. Existing projects keep the pnpm they have.
+
 ## v2.3.2 — 2026-12-29
 
 ### Changed

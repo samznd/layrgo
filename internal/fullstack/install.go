@@ -4,8 +4,10 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -31,8 +33,8 @@ func Modules(o Options) []string {
 }
 
 // Install sets up the backend module, generates the server code from the
-// contract and, when pnpm is on PATH, installs the frontend packages. It
-// returns a note for the user when a step was skipped.
+// contract and, when a recent enough pnpm is on PATH, installs the frontend
+// packages. It returns a note for the user when a step was skipped.
 func Install(root string, o Options, out io.Writer) (note string, err error) {
 	backend := filepath.Join(root, "backend")
 	steps := [][]string{
@@ -50,13 +52,42 @@ func Install(root string, o Options, out io.Writer) (note string, err error) {
 	if !o.HasFrontend() {
 		return "", nil
 	}
-	if _, err := exec.LookPath("pnpm"); err != nil {
-		return "pnpm was not found, so the frontend packages are not installed yet. Install pnpm 8 (https://pnpm.io/installation), then run `make install`.", nil
+	if note := pnpmNote(); note != "" {
+		return note, nil
 	}
 	if err := run(filepath.Join(root, "frontend"), out, "pnpm", "install", "--frozen-lockfile"); err != nil {
 		return "", err
 	}
 	return "", nil
+}
+
+// minPnpm is the oldest pnpm that can install the frontend: it switches to the
+// version package.json pins, which older ones can't do.
+const minPnpm = 11
+
+// pnpmNote says what to do when there's no pnpm that can install the
+// frontend, and is empty when there is one.
+func pnpmNote() string {
+	const then = "so the frontend packages are not installed yet. Install pnpm 12 (https://pnpm.io/installation), then run `make install`."
+	if _, err := exec.LookPath("pnpm"); err != nil {
+		return "pnpm was not found, " + then
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), commandTimeout)
+	defer cancel()
+	// Asked outside the project: inside it, pnpm answers with the pinned version.
+	cmd := exec.CommandContext(ctx, "pnpm", "--version")
+	cmd.Dir = os.TempDir()
+	out, err := cmd.Output()
+	version := strings.TrimSpace(string(out))
+	major, _, _ := strings.Cut(version, ".")
+	n, convErr := strconv.Atoi(major)
+	switch {
+	case err != nil || convErr != nil:
+		return "`pnpm --version` didn't give a version, " + then
+	case n < minPnpm:
+		return fmt.Sprintf("pnpm %s is too old for this project, %s", version, then)
+	}
+	return ""
 }
 
 func run(dir string, out io.Writer, args ...string) error {

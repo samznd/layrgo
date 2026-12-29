@@ -33,6 +33,7 @@ for frontend in vite next; do
   mkdir -p "$work/$frontend"
   sed 's/\[% \.Name %\]/layrgo-update/' "$dir/package.json.tmpl" >"$work/$frontend/package.json"
   cp "$dir/pnpm-lock.yaml.tmpl" "$work/$frontend/pnpm-lock.yaml"
+  cp "$dir/pnpm-workspace.yaml.tmpl" "$work/$frontend/pnpm-workspace.yaml"
   cp "$work/$frontend/package.json" "$work/$frontend/before.json"
   cp "$work/$frontend/pnpm-lock.yaml" "$work/$frontend/before.yaml"
 
@@ -40,6 +41,25 @@ for frontend in vite next; do
     cd "$work/$frontend"
     pnpm update --latest --lockfile-only "${excludes[@]}" >&2
     pnpm update --lockfile-only "${HELD[@]}" >&2
+    # That leaves the range in package.json. Pin the version it chose.
+    pnpm list --lockfile-only --depth 0 --json >resolved.json
+    node -e '
+      const fs = require("fs");
+      const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+      const [resolved] = JSON.parse(fs.readFileSync("resolved.json", "utf8"));
+      for (const kind of ["dependencies", "devDependencies"]) {
+        for (const name of Object.keys(pkg[kind])) {
+          const version = resolved[kind]?.[name]?.version;
+          if (!/^\d+\.\d+\.\d+/.test(version ?? "")) {
+            throw new Error(`no exact version for ${name}: ${version}`);
+          }
+          pkg[kind][name] = version;
+        }
+      }
+      fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+    '
+    pnpm install --lockfile-only >&2
+    pnpm install --lockfile-only --frozen-lockfile >&2
   )
 
   sed 's/"name": "layrgo-update-frontend"/"name": "[% .Name %]-frontend"/' \

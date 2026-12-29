@@ -1,0 +1,209 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 043-m7-pnpm-12
+revision: 15
+depth: standard
+status: completed
+risks: [dependency]
+units:
+  - id: U1
+    title: pnpm 12 in the templates
+    status: completed
+    depends_on: []
+    criteria: [AC-1, AC-2, AC-3, AC-5]
+    checks: [fmt, test, vet]
+    definition: 62124e1daa49fb1c0b845f3391e7c1c64f392b289ae096d675532498a6b6cb3c
+  - id: U2
+    title: An older pnpm at init
+    status: completed
+    depends_on: [U1]
+    criteria: [AC-4]
+    checks: [fmt, test, vet]
+    definition: 8826200e3b30c468c45886e43ea0d49ab6868e75632c2b74ad8cf7e72ea46172
+  - id: U3
+    title: Layrgo's CI, update job and docs site
+    status: completed
+    depends_on: [U1]
+    criteria: [AC-6]
+    checks: [fmt, test, vet]
+    definition: 7471a70eaede5b7739e4adb697ff1da5bad304fbdf9769186d34d88ad13f7d19
+  - id: U4
+    title: Docs
+    status: completed
+    depends_on: [U2, U3]
+    criteria: [AC-7]
+    checks: [fmt, test, vet]
+    definition: 9f3c05fe8995da662e17e1906366e7d0cc51b64cbde8f1fbee9740ca1e2e5025
+approvals:
+  - gate: plan
+    decision: approved
+    by: samzd
+    at: 2026-12-29T19:18:44Z
+    risks: [dependency]
+    spec_hash: a5d2d6d4d13a0c04fd23eeca701c6659457a87d3d28ce86f9f5014bf1d491de3
+    plan_hash: 1eb5d4d6721b59c36f3b3a89ea68cd742884223c9064ee3df5cea8f7ec5a4e91
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 777621a57a6470fa469f7abf599c4ef46233e696
+    clean: true
+    spec_hash: a5d2d6d4d13a0c04fd23eeca701c6659457a87d3d28ce86f9f5014bf1d491de3
+    at: 2026-12-29T19:21:18Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 777621a57a6470fa469f7abf599c4ef46233e696
+    clean: true
+    spec_hash: a5d2d6d4d13a0c04fd23eeca701c6659457a87d3d28ce86f9f5014bf1d491de3
+    at: 2026-12-29T19:21:32Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 777621a57a6470fa469f7abf599c4ef46233e696
+    clean: true
+    spec_hash: a5d2d6d4d13a0c04fd23eeca701c6659457a87d3d28ce86f9f5014bf1d491de3
+    at: 2026-12-29T19:21:32Z
+  - unit: U2
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 516db4cb203f934cb589eed713cbeb73b0500549
+    clean: true
+    spec_hash: a5d2d6d4d13a0c04fd23eeca701c6659457a87d3d28ce86f9f5014bf1d491de3
+    at: 2026-12-29T19:22:02Z
+  - unit: U2
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 516db4cb203f934cb589eed713cbeb73b0500549
+    clean: true
+    spec_hash: a5d2d6d4d13a0c04fd23eeca701c6659457a87d3d28ce86f9f5014bf1d491de3
+    at: 2026-12-29T19:22:15Z
+  - unit: U2
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 516db4cb203f934cb589eed713cbeb73b0500549
+    clean: true
+    spec_hash: a5d2d6d4d13a0c04fd23eeca701c6659457a87d3d28ce86f9f5014bf1d491de3
+    at: 2026-12-29T19:22:16Z
+  - unit: U3
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 9483d15354088a7c63a870c9e18815405ca53217
+    clean: true
+    spec_hash: a5d2d6d4d13a0c04fd23eeca701c6659457a87d3d28ce86f9f5014bf1d491de3
+    at: 2026-12-29T19:26:22Z
+  - unit: U3
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 9483d15354088a7c63a870c9e18815405ca53217
+    clean: true
+    spec_hash: a5d2d6d4d13a0c04fd23eeca701c6659457a87d3d28ce86f9f5014bf1d491de3
+    at: 2026-12-29T19:27:16Z
+  - unit: U3
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 9483d15354088a7c63a870c9e18815405ca53217
+    clean: true
+    spec_hash: a5d2d6d4d13a0c04fd23eeca701c6659457a87d3d28ce86f9f5014bf1d491de3
+    at: 2026-12-29T19:27:16Z
+  - unit: U4
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 6247e3bf5de700338daa9450623e9dbfaa6e5bb6
+    clean: true
+    spec_hash: a5d2d6d4d13a0c04fd23eeca701c6659457a87d3d28ce86f9f5014bf1d491de3
+    at: 2026-12-29T19:29:33Z
+  - unit: U4
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 6247e3bf5de700338daa9450623e9dbfaa6e5bb6
+    clean: true
+    spec_hash: a5d2d6d4d13a0c04fd23eeca701c6659457a87d3d28ce86f9f5014bf1d491de3
+    at: 2026-12-29T19:29:35Z
+  - unit: U4
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 6247e3bf5de700338daa9450623e9dbfaa6e5bb6
+    clean: true
+    spec_hash: a5d2d6d4d13a0c04fd23eeca701c6659457a87d3d28ce86f9f5014bf1d491de3
+    at: 2026-12-29T19:29:36Z
+history:
+  - at: 2026-12-29T19:15:30Z
+    by: samzd
+    to: draft
+    reason: created
+  - at: 2026-12-29T19:18:44Z
+    by: samzd
+    from: draft
+    to: ready
+    reason: plan approved
+  - at: 2026-12-29T19:21:18Z
+    by: samzd
+    unit: U1
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-29T19:21:18Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-29T19:21:32Z
+    by: samzd
+    unit: U1
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-29T19:22:01Z
+    by: samzd
+    unit: U2
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-29T19:22:16Z
+    by: samzd
+    unit: U2
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-29T19:26:21Z
+    by: samzd
+    unit: U3
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-29T19:27:16Z
+    by: samzd
+    unit: U3
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-29T19:29:33Z
+    by: samzd
+    unit: U4
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-29T19:29:36Z
+    by: samzd
+    unit: U4
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-29T19:29:36Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed
