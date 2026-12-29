@@ -1,0 +1,48 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 047-m7-init-apps
+revision: 2
+depth: standard
+status: ready
+risks: []
+units:
+  - id: U1
+    title: The apps from flags, and what's recorded
+    status: pending
+    depends_on: []
+    criteria: [AC-1, AC-2, AC-4, AC-5, AC-6]
+    checks: [fmt, test, vet]
+    definition: e99818a7c1a0cf035c0aff87c5a6c66588682dd42a656c4c2308072dbaf7dbdc
+  - id: U2
+    title: The wizard
+    status: pending
+    depends_on: [U1]
+    criteria: [AC-3]
+    checks: [fmt, test, vet]
+    definition: 0da12e6e70c8eadcc22f7e44cfcf1076592abde35a4f1ebf3cde56c4989cbcc0
+  - id: U3
+    title: The docs
+    status: pending
+    depends_on: [U2]
+    criteria: [AC-7]
+    checks: [fmt, test, vet]
+    definition: aff43a3f3f4589f56da3905c7d756d7955b3517897caf0e5fb47f68e22dc9f88
+approvals:
+  - gate: plan
+    decision: approved
+    by: samzd
+    at: 2026-12-29T20:54:41Z
+    risks: []
+    spec_hash: 564da2f1c37fb844daa80183b46b438dbd20bf4b8864da586b360167fee64005
+    plan_hash: e74cb67ce239e7070e106f9f58fa7a927a59a8021a368290a0b7a26e6cb5e9be
+evidence: []
+history:
+  - at: 2026-12-29T20:54:10Z
+    by: samzd
+    to: draft
+    reason: created
+  - at: 2026-12-29T20:54:41Z
+    by: samzd
+    from: draft
+    to: ready
+    reason: plan approved
