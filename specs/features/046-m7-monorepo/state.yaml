@@ -1,9 +1,9 @@
 # Written by layrgo. Change it with "layrgo spec" commands, not by hand.
 version: 1
 id: 046-m7-monorepo
-revision: 9
+revision: 13
 depth: standard
-status: active
+status: completed
 risks: []
 units:
   - id: U1
@@ -22,7 +22,7 @@ units:
     definition: 78b4a674b981c7cf8e41f16d9f1b8d2d0dace3f7079062f15fef51d4a69df1be
   - id: U3
     title: Weekly updates
-    status: pending
+    status: completed
     depends_on: [U2]
     criteria: [AC-7]
     checks: [fmt, test, vet]
@@ -108,6 +108,30 @@ evidence:
     clean: true
     spec_hash: 06de35f577de5579e061ed6e11244d98f9844d8382ee8e73bcdebf851915dcf0
     at: 2026-12-29T20:43:14Z
+  - unit: U3
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 2cac34de97f957c92acf261db657828ef9e9f571
+    clean: true
+    spec_hash: 06de35f577de5579e061ed6e11244d98f9844d8382ee8e73bcdebf851915dcf0
+    at: 2026-12-29T20:45:44Z
+  - unit: U3
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 2cac34de97f957c92acf261db657828ef9e9f571
+    clean: true
+    spec_hash: 06de35f577de5579e061ed6e11244d98f9844d8382ee8e73bcdebf851915dcf0
+    at: 2026-12-29T20:45:45Z
+  - unit: U3
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 2cac34de97f957c92acf261db657828ef9e9f571
+    clean: true
+    spec_hash: 06de35f577de5579e061ed6e11244d98f9844d8382ee8e73bcdebf851915dcf0
+    at: 2026-12-29T20:45:46Z
 history:
   - at: 2026-12-29T20:27:53Z
     by: samzd
@@ -144,6 +168,23 @@ history:
   - at: 2026-12-29T20:43:14Z
     by: samzd
     unit: U2
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-29T20:45:43Z
+    by: samzd
+    unit: U3
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-29T20:45:46Z
+    by: samzd
+    unit: U3
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-29T20:45:46Z
+    by: samzd
     from: active
     to: completed
     reason: every check passed
