@@ -2,7 +2,10 @@ package fullstack
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -65,6 +68,45 @@ func TestFrontendPnpmPermissions(t *testing.T) {
 	}
 	if ws := renderedFiles(t, FrontendVite)["frontend/pnpm-workspace.yaml"]; !strings.Contains(ws, "\"@tanstack/react-router\":\n    skills: false") {
 		t.Errorf("vite: TanStack Router's skills aren't turned down:\n%s", ws)
+	}
+}
+
+// Without a pnpm that can install the frontend, the note says which one to
+// install; with one, there's no note.
+func TestPnpmNote(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the stand-in pnpm is a shell script")
+	}
+	for _, c := range []struct{ name, script, want string }{
+		{"missing", "", "pnpm was not found"},
+		{"8", "echo 8.8.0", "pnpm 8.8.0 is too old"},
+		{"10", "echo 10.34.10", "pnpm 10.34.10 is too old"},
+		{"11", "echo 11.29.1", ""},
+		{"12", "echo 12.31.0", ""},
+		{"unreadable", "echo hello", "didn't give a version"},
+		{"failing", "exit 1", "didn't give a version"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			bin := t.TempDir()
+			if c.script != "" {
+				if err := os.WriteFile(filepath.Join(bin, "pnpm"), []byte("#!/bin/sh\n"+c.script+"\n"), 0o755); err != nil {
+					t.Fatal(err)
+				}
+			}
+			t.Setenv("PATH", bin)
+			note := pnpmNote()
+			if c.want == "" {
+				if note != "" {
+					t.Errorf("note = %q, want none", note)
+				}
+				return
+			}
+			for _, want := range []string{c.want, "Install pnpm 12", "make install"} {
+				if !strings.Contains(note, want) {
+					t.Errorf("note = %q, want it to contain %q", note, want)
+				}
+			}
+		})
 	}
 }
 
