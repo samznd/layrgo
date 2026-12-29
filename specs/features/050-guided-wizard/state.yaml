@@ -1,15 +1,41 @@
 # Written by layrgo. Change it with "layrgo spec" commands, not by hand.
 version: 1
 id: 050-guided-wizard
-revision: 1
+revision: 2
 depth: standard
-status: draft
+status: ready
 risks: []
-units: []
-approvals: []
+units:
+  - id: U1
+    title: The questions
+    status: pending
+    depends_on: []
+    criteria: [AC-1, AC-2, AC-3, AC-4, AC-5]
+    checks: [fmt, test, vet]
+    definition: 66f2c887f8ec3c13f69285e390041645afc6bb409ea6a7fa37e6e6f3469599c9
+  - id: U2
+    title: The docs
+    status: pending
+    depends_on: [U1]
+    criteria: [AC-6]
+    checks: [fmt, test, vet]
+    definition: 9a51334f8a695e163a6c7369c38d37195dc6c6388467dfa758be937e09f0cf22
+approvals:
+  - gate: plan
+    decision: approved
+    by: samzd
+    at: 2026-12-29T22:04:47Z
+    risks: []
+    spec_hash: 8271787f5bfe80e020db77acfe76a691cd9c4d0a855595e53eeb1ea4ba88bdc2
+    plan_hash: 0128b9875b72446be6639ce377177dd033dd206964ccab0652257c6347bfbffe
 evidence: []
 history:
   - at: 2026-12-29T22:03:56Z
     by: samzd
     to: draft
     reason: created
+  - at: 2026-12-29T22:04:47Z
+    by: samzd
+    from: draft
+    to: ready
+    reason: plan approved

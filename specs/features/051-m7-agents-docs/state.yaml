@@ -1,15 +1,48 @@
 # Written by layrgo. Change it with "layrgo spec" commands, not by hand.
 version: 1
 id: 051-m7-agents-docs
-revision: 1
+revision: 2
 depth: standard
-status: draft
+status: ready
 risks: []
-units: []
-approvals: []
+units:
+  - id: U1
+    title: The project's own files
+    status: pending
+    depends_on: []
+    criteria: [AC-1, AC-2, AC-4, AC-5]
+    checks: [fmt, test, vet]
+    definition: 04753340c54de545efa8837926f666b5e14d129fb4bd25eaee136b5cdeb89693
+  - id: U2
+    title: The skill
+    status: pending
+    depends_on: [U1]
+    criteria: [AC-3]
+    checks: [fmt, test, vet]
+    definition: 45f3c46fa2abd7fc9f56027191940106ed2cca443e6bfe63c8917b149d413699
+  - id: U3
+    title: The docs
+    status: pending
+    depends_on: [U2]
+    criteria: [AC-6]
+    checks: [fmt, test, vet]
+    definition: df8b8dc41b29d5ecc29b037ae3304ca3c323391e713b5619dfe67e5701abc527
+approvals:
+  - gate: plan
+    decision: approved
+    by: samzd
+    at: 2026-12-29T22:04:58Z
+    risks: []
+    spec_hash: bdaf027a2883f92f5e9218bcb801a944d9bd9b81c02c197ceeb75ad049c1bf35
+    plan_hash: e14f891f66a40b2ffef870a8b1dec22113b34926fdaa86c872caea299f102224
 evidence: []
 history:
   - at: 2026-12-29T22:03:56Z
     by: samzd
     to: draft
     reason: created
+  - at: 2026-12-29T22:04:58Z
+    by: samzd
+    from: draft
+    to: ready
+    reason: plan approved
