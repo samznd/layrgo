@@ -1,14 +1,14 @@
 # Written by layrgo. Change it with "layrgo spec" commands, not by hand.
 version: 1
 id: 050-guided-wizard
-revision: 2
+revision: 5
 depth: standard
-status: ready
+status: active
 risks: []
 units:
   - id: U1
     title: The questions
-    status: pending
+    status: completed
     depends_on: []
     criteria: [AC-1, AC-2, AC-3, AC-4, AC-5]
     checks: [fmt, test, vet]
@@ -28,7 +28,31 @@ approvals:
     risks: []
     spec_hash: 8271787f5bfe80e020db77acfe76a691cd9c4d0a855595e53eeb1ea4ba88bdc2
     plan_hash: 0128b9875b72446be6639ce377177dd033dd206964ccab0652257c6347bfbffe
-evidence: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 6823eaad32a80e600a24011468a3a5ea63d0c208
+    clean: true
+    spec_hash: 8271787f5bfe80e020db77acfe76a691cd9c4d0a855595e53eeb1ea4ba88bdc2
+    at: 2026-12-29T22:07:55Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 6823eaad32a80e600a24011468a3a5ea63d0c208
+    clean: true
+    spec_hash: 8271787f5bfe80e020db77acfe76a691cd9c4d0a855595e53eeb1ea4ba88bdc2
+    at: 2026-12-29T22:08:07Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 6823eaad32a80e600a24011468a3a5ea63d0c208
+    clean: true
+    spec_hash: 8271787f5bfe80e020db77acfe76a691cd9c4d0a855595e53eeb1ea4ba88bdc2
+    at: 2026-12-29T22:08:07Z
 history:
   - at: 2026-12-29T22:03:56Z
     by: samzd
@@ -39,3 +63,20 @@ history:
     from: draft
     to: ready
     reason: plan approved
+  - at: 2026-12-29T22:07:54Z
+    by: samzd
+    unit: U1
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-29T22:07:54Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-29T22:08:07Z
+    by: samzd
+    unit: U1
+    from: active
+    to: completed
+    reason: every check passed
