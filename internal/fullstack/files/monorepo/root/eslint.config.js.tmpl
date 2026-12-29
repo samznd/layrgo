@@ -1,0 +1,187 @@
+import js from "@eslint/js";
+import { defineConfig, globalIgnores } from "eslint/config";
+[%- if .Next %]
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+[%- end %]
+import prettier from "eslint-config-prettier";
+import boundaries from "eslint-plugin-boundaries";
+import checkFile from "eslint-plugin-check-file";
+import reactHooks from "eslint-plugin-react-hooks";
+import reactRefresh from "eslint-plugin-react-refresh";
+import globals from "globals";
+import tseslint from "typescript-eslint";
+
+// Every app and the framework it uses. Add a new app here.
+const apps = {
+[%- range .Apps %]
+  [% if .Quoted %]"[% .Name %]"[% else %][% .Name %][% end %]: "[% .Framework %]",
+[%- end %]
+};
+const appsWith = (framework) =>
+  Object.keys(apps)
+    .filter((name) => apps[name] === framework)
+    .map((name) => `apps/${name}`);
+
+const source = ["apps/*/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"];
+const useApiClient = "Use the app's API client (@/lib/api-client) instead.";
+
+// What code in an app may import: these layers of the same app, and packages.
+const sameApp = { app: "{{ from.element.captured.app }}" };
+const packages = { element: { type: "package" } };
+
+export default defineConfig([
+[%- if .Next %]
+  {
+    // The Next.js apps.
+    files: appsWith("nextjs").map((app) => `${app}/**/*.{js,mjs,ts,tsx,mts}`),
+    extends: [nextVitals, nextTs],
+    settings: { next: { rootDir: appsWith("nextjs") } },
+  },
+[%- end %]
+  {
+    // The Vite apps, and the packages.
+    files: [...appsWith("vite"), "packages"].map((folder) => `${folder}/**/*.{ts,tsx}`),
+    extends: [js.configs.recommended, ...tseslint.configs.strict],
+    languageOptions: { globals: globals.browser },
+    plugins: { "react-hooks": reactHooks, "react-refresh": reactRefresh },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
+    },
+  },
+  {
+    // How the code is organised. An app never imports another app, and a
+    // package never imports an app. Inside an app, after bulletproof-react:
+    // shared code, then features, then app/, which composes them. Code only
+    // imports from its own layer or the ones before it, and a feature never
+    // imports another.
+    files: source,
+    plugins: { boundaries },
+    settings: {
+      "import/resolver": {
+        typescript: {
+          alwaysTryTypes: true,
+          noWarnOnMultipleProjects: true,
+          project: ["apps/*/tsconfig.json", "packages/*/tsconfig.json"],
+        },
+      },
+      "boundaries/elements": [
+        { type: "app", pattern: "apps/*/src/app", capture: ["app"] },
+        { type: "feature", pattern: "apps/*/src/features/*", capture: ["app", "feature"] },
+        {
+          type: "shared",
+          pattern: "apps/*/src/(components|config|hooks|lib|testing|types|utils)",
+          capture: ["app"],
+        },
+        { type: "package", pattern: "packages/*", capture: ["package"] },
+      ],
+    },
+    rules: {
+      "boundaries/dependencies": [
+        "error",
+        {
+          default: "disallow",
+          policies: [
+            { from: packages, allow: { to: packages } },
+            {
+              from: { element: { type: "shared" } },
+              allow: { to: [packages, { element: { type: "shared", captured: sameApp } }] },
+            },
+            {
+              from: { element: { type: "feature" } },
+              allow: {
+                to: [
+                  packages,
+                  { element: { type: "shared", captured: sameApp } },
+                  {
+                    element: {
+                      type: "feature",
+                      captured: { ...sameApp, feature: "{{ from.element.captured.feature }}" },
+                    },
+                  },
+                ],
+              },
+            },
+            {
+              from: { element: { type: "app" } },
+              allow: {
+                to: [
+                  packages,
+                  { element: { types: ["app", "feature", "shared"], captured: sameApp } },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // File and folder names, after Airbnb's guide and bulletproof-react:
+    // kebab-case, with Next.js's own route folders ([id], (group)) allowed,
+    // and no index files that only re-export others.
+    files: source,
+    ignores: ["**/*.gen.ts"],
+    plugins: { "check-file": checkFile },
+    rules: {
+      "check-file/filename-naming-convention": [
+        "error",
+        { "**/*.{ts,tsx}": "KEBAB_CASE" },
+        { ignoreMiddleExtensions: true },
+      ],
+      "check-file/folder-naming-convention": [
+        "error",
+        { "{apps,packages}/*/src/**/": "NEXT_JS_APP_ROUTER_CASE" },
+      ],
+      "check-file/filename-blocklist": [
+        "error",
+        { "**/index.ts": "*.ts", "**/index.tsx": "*.tsx" },
+      ],
+    },
+  },
+  {
+    // All server calls go through the generated client in packages/api-client,
+    // which also has the only fetch. The tests' stand-in answers it.
+    files: source,
+    ignores: ["packages/api-client/src/client.ts", "apps/*/src/testing/**"],
+    rules: {
+      "no-restricted-globals": ["error", { name: "fetch", message: useApiClient }],
+      "no-restricted-properties": [
+        "error",
+        { object: "window", property: "fetch", message: useApiClient },
+        { object: "globalThis", property: "fetch", message: useApiClient },
+      ],
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            { name: "openapi-fetch", message: useApiClient },
+            { name: "axios", message: useApiClient },
+          ],
+        },
+      ],
+    },
+  },
+[%- if .Dashboard %]
+  {
+    // shadcn/ui's components export their variants next to the component.
+    files: ["packages/ui/src/components/**"],
+    rules: { "react-refresh/only-export-components": "off" },
+  },
+[%- end %]
+  {
+    files: ["apps/*/cypress/**/*.ts", "apps/*/cypress.config.ts"],
+    languageOptions: { globals: { ...globals.node } },
+  },
+  prettier,
+  globalIgnores([
+    "**/.next/**",
+    "**/dist/**",
+    "**/next-env.d.ts",
+    "**/*.gen.ts",
+    "**/cypress/screenshots/**",
+    "**/cypress/videos/**",
+    "backend/**",
+  ]),
+]);

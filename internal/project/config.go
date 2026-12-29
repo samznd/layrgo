@@ -38,17 +38,25 @@ var Unavailable = map[string]map[string]string{
 // ErrNotAvailable marks a choice that Layrgo knows but doesn't ship yet.
 var ErrNotAvailable = errors.New("not available yet")
 
-// ConfigVersion is the layrgo.yaml format this Layrgo reads and writes.
-const ConfigVersion = 1
+// ConfigVersion is the layrgo.yaml format Layrgo writes, and AppsVersion the
+// one for a project with several apps. A Layrgo that doesn't know about apps
+// refuses AppsVersion, where it would otherwise ignore them.
+const (
+	ConfigVersion = 1
+	AppsVersion   = 2
+)
 
 // Config is the content of layrgo.yaml. Values are lowercase.
 //
 // A repository set up with "layrgo adopt" has Adopted set and Checks filled,
 // and no frontend, repository or backend: Layrgo didn't generate its code.
+//
+// A project with several apps lists them in Apps, and has no Frontend.
 type Config struct {
 	Version    int      `yaml:"version"`
 	Name       string   `yaml:"name"`
 	Frontend   Frontend `yaml:"frontend"`
+	Apps       []App    `yaml:"apps"`
 	Repository string   `yaml:"repository"`
 	Backend    Backend  `yaml:"backend"`
 	SDD        SDD      `yaml:"sdd"`
@@ -142,7 +150,9 @@ func (c Config) Validate() error {
 			bad = append(bad, fmt.Sprintf("%s %q (allowed: %s)", name, value, strings.Join(allowed, ", ")))
 		}
 	}
-	check("frontend.framework", c.Frontend.Framework, Frontends)
+	if len(c.Apps) == 0 {
+		check("frontend.framework", c.Frontend.Framework, Frontends)
+	}
 	check("repository", c.Repository, Repositories)
 	check("backend.architecture", c.Backend.Architecture, Architectures)
 	check("sdd.mode", c.SDD.Mode, SDDModes)
@@ -159,6 +169,9 @@ func (c Config) Validate() error {
 		return fmt.Errorf("unsupported %s", strings.Join(bad, "; "))
 	}
 
+	if err := c.validateApps(); err != nil {
+		return err
+	}
 	if err := CheckAvailable("frontend", c.Frontend.Framework); err != nil {
 		return err
 	}
@@ -174,6 +187,26 @@ func (c Config) Validate() error {
 		}
 	}
 	return nil
+}
+
+// HasFrontend reports whether the project has a frontend, one or several.
+func (c Config) HasFrontend() bool {
+	f := c.Frontend.Framework
+	return len(c.Apps) > 0 || f != "" && f != "none"
+}
+
+// validateApps checks the list of apps, and that it's the only one.
+func (c Config) validateApps() error {
+	if len(c.Apps) == 0 {
+		return nil
+	}
+	if f := c.Frontend.Framework; f != "" {
+		return fmt.Errorf("frontend.framework is %q and apps lists %d apps; keep one of the two", f, len(c.Apps))
+	}
+	if c.Version != AppsVersion {
+		return fmt.Errorf("version is %d, and a project with apps has version %d", c.Version, AppsVersion)
+	}
+	return ValidateApps(c.Apps)
 }
 
 // checkRetired refuses a project made with a choice this Layrgo no longer
@@ -270,8 +303,17 @@ func (c Config) Marshal() string {
 	line("# How this project was set up. Skills and layrgo commands read this file.", nil)
 	line(fmt.Sprintf("version: %d", c.Version), nil)
 	line("name: "+yamlScalar(c.Name), nil)
-	line("frontend:", nil)
-	line("  framework: "+c.Frontend.Framework, Frontends)
+	if len(c.Apps) > 0 {
+		line("apps:", []string{"each one's folder is apps/<name>"})
+		for _, a := range c.Apps {
+			line("  - name: "+yamlScalar(a.Name), nil)
+			line("    kind: "+a.Kind, Kinds)
+			line("    framework: "+a.Framework, AppFrameworks)
+		}
+	} else {
+		line("frontend:", nil)
+		line("  framework: "+c.Frontend.Framework, Frontends)
+	}
 	line("repository: "+c.Repository, Repositories)
 	line("backend:", nil)
 	line("  architecture: "+c.Backend.Architecture, Architectures)
@@ -360,6 +402,10 @@ func ParseConfig(b []byte) (Config, error) {
 	}
 	lower := func(s *string) { *s = strings.ToLower(strings.TrimSpace(*s)) }
 	lower(&c.Frontend.Framework)
+	for i := range c.Apps {
+		lower(&c.Apps[i].Kind)
+		lower(&c.Apps[i].Framework)
+	}
 	lower(&c.Repository)
 	lower(&c.Backend.Architecture)
 	lower(&c.Backend.Framework)
@@ -392,8 +438,8 @@ func LoadConfig(root string) (c Config, ok bool, err error) {
 	if err != nil {
 		return Config{}, false, err
 	}
-	if c.Version > ConfigVersion {
-		return Config{}, false, fmt.Errorf("%s has version %d, and this Layrgo reads version %d; upgrade Layrgo", ConfigFile, c.Version, ConfigVersion)
+	if c.Version > AppsVersion {
+		return Config{}, false, fmt.Errorf("%s has version %d, and this Layrgo reads up to version %d; upgrade Layrgo", ConfigFile, c.Version, AppsVersion)
 	}
 	switch {
 	case c.Adopted:
@@ -410,6 +456,9 @@ func LoadConfig(root string) (c Config, ok bool, err error) {
 	}
 	if err == nil && c.Approval != "" && c.Approval != ApprovalReview {
 		err = fmt.Errorf("unsupported approval %q (allowed: %s, or leave it out)", c.Approval, ApprovalReview)
+	}
+	if err == nil {
+		err = c.validateApps()
 	}
 	if err == nil {
 		err = validateAllow(c.Allow)

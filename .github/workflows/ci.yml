@@ -75,4 +75,4 @@ jobs:
       - name: Full-stack project
         env:
           LAYRGO_IT_FRONTEND: "1"
-        run: go test ./internal/scaffold/ -count=1 -timeout=40m -v -run 'TestFullStackIntegration_Frontend'
+        run: go test ./internal/scaffold/ -count=1 -timeout=40m -v -run 'TestFullStackIntegration_(Frontend|Monorepo)'

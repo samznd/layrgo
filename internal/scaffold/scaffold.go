@@ -22,7 +22,7 @@ func Scaffold(cfg Config) error {
 // WriteFiles generates the files and directories without touching the
 // network, so tests can cover every shape without running "go get".
 func WriteFiles(cfg Config) error {
-	if cfg.Frontend == "" {
+	if cfg.Frontend == "" && len(cfg.Apps) == 0 {
 		cfg.Frontend = "none"
 	}
 	if err := validateConfig(cfg); err != nil {
@@ -49,10 +49,15 @@ func projectConfig(cfg Config) project.Config {
 	for _, a := range cfg.SDD.Agents {
 		agents = append(agents, strings.ToLower(a))
 	}
+	version := project.ConfigVersion
+	if len(cfg.Apps) > 0 {
+		version = project.AppsVersion
+	}
 	return project.Config{
-		Version:    1,
+		Version:    version,
 		Name:       cfg.ProjectName,
 		Frontend:   project.Frontend{Framework: strings.ToLower(cfg.Frontend)},
+		Apps:       cfg.Apps,
 		Repository: "monorepo",
 		Backend: project.Backend{
 			Architecture: Architecture,

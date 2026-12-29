@@ -9,6 +9,20 @@
 .env
 [%- if .Frontend %]
 
+[% if .Monorepo -%]
+# Apps and packages
+node_modules
+[%- if .Vite %]
+apps/*/dist
+[%- end %]
+[%- if .Next %]
+apps/*/.next
+apps/*/next-env.d.ts
+apps/*/*.tsbuildinfo
+[%- end %]
+apps/*/cypress/screenshots
+apps/*/cypress/videos
+[%- else -%]
 # Frontend
 frontend/node_modules
 [%- if .Vite %]
@@ -21,4 +35,5 @@ frontend/*.tsbuildinfo
 [%- end %]
 frontend/cypress/screenshots
 frontend/cypress/videos
+[%- end %]
 [%- end %]

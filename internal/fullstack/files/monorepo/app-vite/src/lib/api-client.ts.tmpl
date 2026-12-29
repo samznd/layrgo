@@ -1,0 +1,13 @@
+import { createApiClient } from "@repo/api-client";
+
+/**
+ * The app's API client. Every server call goes through it; components never
+ * call fetch directly.
+ *
+ * The URL is absolute, so it also works where relative URLs don't resolve
+ * (tests). In the browser it's the page's own origin; the Vite dev server
+ * forwards /api to the Go backend.
+ */
+export const api = createApiClient(new URL("/api/v1", globalThis.location.origin).toString());
+
+export { ApiRequestError, toError, type ApiError, type NewNote, type Note } from "@repo/api-client";

@@ -66,6 +66,10 @@ type Options struct {
 	// where the default is a website, on Tailwind CSS alone. "layrgo init"
 	// doesn't offer it yet.
 	Dashboard bool
+	// Apps are the project's apps, when it has two or more. Each is in
+	// apps/<name>, in a workspace with the packages they share, and Frontend
+	// and Dashboard are empty.
+	Apps []project.App
 	// SharedFolder is set for a frontend made by v2.2.1 or earlier, whose
 	// shared code is in src/shared/; its agent files describe that layout.
 	SharedFolder bool
@@ -141,7 +145,11 @@ type data struct {
 	Next          bool // the Next.js frontend
 	Dashboard     bool // a dashboard, not a website
 	FrontendPort  string
-	SharedFolder  bool // the frontend has the layout of v2.2.1 and earlier
+	UI            string    // where shadcn/ui's components are imported from
+	Monorepo      bool      // several apps, in a workspace; the fields above are then true when any app is
+	Apps          []appData // the apps of a monorepo
+	AppName       string    // the app a file is for, in a monorepo
+	SharedFolder  bool      // the frontend has the layout of v2.2.1 and earlier
 	SDD           bool
 	Guided        bool
 	Tracked       bool
@@ -150,6 +158,12 @@ type data struct {
 // Validate reports a framework, database or frontend this shape doesn't
 // support.
 func (o Options) Validate() error {
+	if len(o.Apps) > 0 && (o.HasFrontend() || o.Dashboard) {
+		return fmt.Errorf("a project has a frontend or a list of apps, not both")
+	}
+	if err := project.ValidateApps(o.Apps); err != nil {
+		return err
+	}
 	if o.Dashboard && !o.HasFrontend() {
 		return fmt.Errorf("a dashboard needs a frontend, vite or nextjs")
 	}
@@ -201,31 +215,26 @@ func AgentFiles(o Options) ([]File, error) {
 	return out, nil
 }
 
-// frontendLayer says where a template goes. The frontends' templates are in
-// folders of their own, and become frontend/ in a project that has them:
-// frontend-* make the website, and dashboard-* hold what's different in a
-// dashboard, a layer above. ok is false when the project doesn't have it.
-func (o Options) frontendLayer(rel string) (layer int, to string, ok bool) {
-	for _, f := range []struct {
-		folder string
-		layer  int
-		has    bool
-	}{
-		{"frontend-shared/", 0, o.HasFrontend()},
-		{"frontend-vite/", 0, o.Frontend == FrontendVite},
-		{"frontend-next/", 0, o.Frontend == FrontendNext},
-		{"dashboard-shared/", 1, o.Dashboard},
-		{"dashboard-vite/", 1, o.Dashboard && o.Frontend == FrontendVite},
-		{"dashboard-next/", 1, o.Dashboard && o.Frontend == FrontendNext},
-	} {
-		if rest, found := strings.CutPrefix(rel, f.folder); found {
-			return f.layer, "frontend/" + rest, f.has
+func renderDir(root string, o Options) ([]File, error) {
+	byRel, err := o.renderTemplates(root)
+	if err != nil {
+		return nil, err
+	}
+	if len(o.Apps) > 0 && root == "files" {
+		if err := trimWorkspace(byRel); err != nil {
+			return nil, err
 		}
 	}
-	return 0, rel, true
+	out := make([]File, 0, len(byRel))
+	for _, f := range byRel {
+		out = append(out, f)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Rel < out[j].Rel })
+	return out, nil
 }
 
-func renderDir(root string, o Options) ([]File, error) {
+// renderTemplates renders every template under root that the project has.
+func (o Options) renderTemplates(root string) (map[string]File, error) {
 	if err := o.Validate(); err != nil {
 		return nil, err
 	}
@@ -242,21 +251,67 @@ func renderDir(root string, o Options) ([]File, error) {
 		Next:          o.Frontend == FrontendNext,
 		Dashboard:     o.Dashboard,
 		FrontendPort:  frontendPorts[o.Frontend],
+		UI:            "@/components/ui",
 		SharedFolder:  o.SharedFolder,
 		SDD:           o.SDD,
 		Guided:        o.SDD && o.Guided,
 		Tracked:       o.SDD && o.Tracked,
 	}
+	r := renderer{root: root, layers: map[string]int{}, files: map[string]File{}}
+	if len(o.Apps) == 0 {
+		return r.files, r.walk(d, o.frontendLayer)
+	}
+	return r.files, o.renderMonorepo(&r, d)
+}
 
-	// A dashboard's file takes the place of the website's file at the same path.
-	layers := map[string]int{}
-	byRel := map[string]File{}
-	err := fs.WalkDir(files, root, func(p string, e fs.DirEntry, err error) error {
+// placement says where a template goes: its path in the project, and its
+// layer. A file takes the place of one from a lower layer at the same path.
+// ok is false when the project doesn't have it.
+type placement func(rel string) (layer int, to string, ok bool)
+
+type renderer struct {
+	root   string
+	layers map[string]int
+	files  map[string]File
+}
+
+// frontendLayer places the templates of a project with one frontend or none.
+// The frontends' templates are in folders of their own, and become frontend/
+// in a project that has them: frontend-* make the website, and dashboard-* hold
+// what's different in a dashboard, a layer above.
+func (o Options) frontendLayer(rel string) (layer int, to string, ok bool) {
+	for _, f := range o.frontendFolders() {
+		if rest, found := strings.CutPrefix(rel, f.folder); found {
+			return f.layer, "frontend/" + rest, f.has
+		}
+	}
+	return 0, rel, !strings.HasPrefix(rel, "monorepo/")
+}
+
+type templateFolder struct {
+	folder string
+	layer  int
+	has    bool
+}
+
+func (o Options) frontendFolders() []templateFolder {
+	return []templateFolder{
+		{"frontend-shared/", 0, o.HasFrontend()},
+		{"frontend-vite/", 0, o.Frontend == FrontendVite},
+		{"frontend-next/", 0, o.Frontend == FrontendNext},
+		{"dashboard-shared/", 1, o.Dashboard},
+		{"dashboard-vite/", 1, o.Dashboard && o.Frontend == FrontendVite},
+		{"dashboard-next/", 1, o.Dashboard && o.Frontend == FrontendNext},
+	}
+}
+
+// walk renders the templates that place gives a path.
+func (r *renderer) walk(d data, place placement) error {
+	return fs.WalkDir(files, r.root, func(p string, e fs.DirEntry, err error) error {
 		if err != nil || e.IsDir() {
 			return err
 		}
-		rel := strings.TrimSuffix(strings.TrimPrefix(p, root+"/"), ".tmpl")
-		layer, rel, ok := o.frontendLayer(rel)
+		layer, rel, ok := place(strings.TrimSuffix(strings.TrimPrefix(p, r.root+"/"), ".tmpl"))
 		if !ok {
 			return nil
 		}
@@ -278,24 +333,15 @@ func renderDir(root string, o Options) ([]File, error) {
 		if path.Ext(rel) == ".sh" {
 			mode = 0o755
 		}
-		if other, taken := layers[rel]; taken && other == layer {
+		if other, taken := r.layers[rel]; taken && other == layer {
 			return fmt.Errorf("two templates make %s", rel)
 		} else if taken && other > layer {
 			return nil
 		}
-		layers[rel] = layer
-		byRel[rel] = File{Rel: rel, Content: content, Mode: mode}
+		r.layers[rel] = layer
+		r.files[rel] = File{Rel: rel, Content: content, Mode: mode}
 		return nil
 	})
-	if err != nil {
-		return nil, err
-	}
-	out := make([]File, 0, len(byRel))
-	for _, f := range byRel {
-		out = append(out, f)
-	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Rel < out[j].Rel })
-	return out, nil
 }
 
 func render(name, src string, d data) (string, error) {
@@ -357,6 +403,7 @@ func OptionsFromConfig(c project.Config) Options {
 		Framework: c.Backend.Framework,
 		Database:  c.Backend.Database,
 		Frontend:  FrontendOf(c.Frontend.Framework),
+		Apps:      c.Apps,
 		SDD:       c.SDD.Enabled,
 		Guided:    c.SDD.Enabled && c.SDD.Mode == "guided",
 		Tracked:   c.SDD.Enabled && c.Tracked(),

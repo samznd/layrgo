@@ -1,0 +1,11 @@
+.next
+dist
+next-env.d.ts
+*.gen.ts
+cypress/screenshots
+cypress/videos
+[%- if .Dashboard %]
+# Kept as shadcn/ui writes them, so its tool can tell which ones you changed.
+packages/ui/src/components/
+packages/ui/src/shadcn.css
+[%- end %]

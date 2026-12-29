@@ -1,6 +1,6 @@
 # Every Monday, moves the frontend templates' packages to their latest
 # versions, runs the full-stack integration test for every frontend, website
-# and dashboard (make check, Cypress included), and opens a pull request when it passes.
+# and dashboard, alone and in a monorepo (make check, Cypress included), and opens a pull request when it passes.
 #
 # A dependency change needs a person's approval (specs/constitution.md, rule
 # 2), so the job records the update with the dependency risk and stops there.
@@ -66,7 +66,7 @@ jobs:
         if: steps.update.outputs.changed == 'true'
         env:
           LAYRGO_IT_FRONTEND: "1"
-        run: go test ./internal/scaffold/ -count=1 -timeout=40m -v -run 'TestFullStackIntegration_Frontend'
+        run: go test ./internal/scaffold/ -count=1 -timeout=40m -v -run 'TestFullStackIntegration_(Frontend|Monorepo)'
 
       - name: Record the update and open a pull request
         if: steps.update.outputs.changed == 'true'

@@ -312,8 +312,9 @@ Merging a change under `website/` to `master` publishes it to
 The frontend templates pin exact versions, with lockfiles, so every project a
 release makes is the same and known to pass its checks. Every Monday the
 `frontend-updates` workflow runs `scripts/update-frontend.sh`, which moves the
-website and dashboard templates, for Vite and Next.js, to their latest versions.
-It then makes a project with each and runs its `make check`, Cypress included.
+website and dashboard templates, for Vite and Next.js, to their latest versions,
+and the monorepo's catalog with them. It then makes a project with each, and two
+monorepos, and runs their `make check`, Cypress included.
 When that passes, it records the update with the `dependency` risk and opens a
 pull request; approve it, then run `layrgo done` on its branch and push. The
 workflow needs "Allow GitHub Actions to create and approve pull requests" in the

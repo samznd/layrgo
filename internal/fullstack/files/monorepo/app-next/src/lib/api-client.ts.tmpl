@@ -1,0 +1,18 @@
+import { createApiClient } from "@repo/api-client";
+import { env } from "@/config/env";
+
+/**
+ * The app's API client. Every server call goes through it; components never
+ * call fetch directly.
+ *
+ * On the server it calls the Go server itself; in the browser it calls this
+ * app's /api, which next.config.ts forwards there. The URL is absolute in both,
+ * so it also works where relative URLs don't resolve (tests).
+ */
+export const api = createApiClient(
+  typeof window === "undefined"
+    ? new URL("/api/v1", env.BACKEND_URL).toString()
+    : new URL("/api/v1", window.location.origin).toString(),
+);
+
+export { ApiRequestError, toError, type ApiError, type NewNote, type Note } from "@repo/api-client";

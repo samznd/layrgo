@@ -214,7 +214,7 @@ func TestAdoptedConfig(t *testing.T) {
 		"listed twice":                        func(c *Config) { c.Checks[1].Name = "test" },
 		"no command":                          func(c *Config) { c.Checks[0].Run = " " },
 		"guided":                              func(c *Config) { c.SDD.Mode = "guided" },
-		"upgrade Layrgo":                      func(c *Config) { c.Version = 2 },
+		"upgrade Layrgo":                      func(c *Config) { c.Version = 3 },
 		"empty entry":                         func(c *Config) { c.Allow = []string{"docs/**", " "} },
 		`"/docs/**" is absolute`:              func(c *Config) { c.Allow = []string{"/docs/**"} },
 		`":(top)docs" starts with ":"`:        func(c *Config) { c.Allow = []string{":(top)docs"} },

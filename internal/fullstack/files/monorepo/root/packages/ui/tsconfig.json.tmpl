@@ -1,0 +1,11 @@
+[% if .Dashboard -%]
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@repo/ui/*": ["./src/*"]
+    }
+  },
+  "include": ["src"]
+}
+[% end -%]
