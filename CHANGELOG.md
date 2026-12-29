@@ -5,6 +5,8 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+## v2.3.2 — 2026-12-29
+
 ### Changed
 - **Projects without the workflow don't mention approvals.** With
   `layrgo init --sdd=false`, the note at the top of `api/openapi.yaml` says to
