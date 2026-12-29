@@ -35,9 +35,11 @@ checks:
 
 | Key | Values | Notes |
 |---|---|---|
-| `version` | `1` | The file format's version |
+| `version` | `1`, `2` | The file format's version: `2` for a project with `apps`, so that an older Layrgo says to upgrade instead of ignoring them |
 | `name` | your project's name | The backend's Go module path is `<name>/backend` |
 | `frontend.framework` | `none`, `vite`, `nextjs` | `vite`: an app that runs in the browser; `nextjs`: pages rendered on a server |
+| `frontend.kind` | `website`, `dashboard` | Written for a dashboard. Without it, the frontend is a website |
+| `apps` | a list of `name`, `kind` and `framework` | A project with two or more apps has this instead of `frontend`; [see below](#apps) |
 | `repository` | `monorepo`, `separate` | Only `monorepo` today |
 | `backend.architecture` | `modular-monolith`, `microservices` | `microservices` is deferred |
 | `backend.framework` | `stdlib` | `net/http` |
@@ -74,6 +76,27 @@ It's fine to edit by hand. Setting `sdd.mode: guided` and running
 `layrgo update agents` switches a project to guided mode. See
 [Recipes](./recipes) for turning the workflow off and changing agents. Edit
 `checks` to change what proves a change works.
+
+## `apps`
+
+A project with several apps lists them, in the order that decides their ports.
+Each one's folder is `apps/<name>`:
+
+```yaml
+version: 2
+name: shop
+apps:                            # each one's folder is apps/<name>
+  - name: web
+    kind: website                # website | dashboard
+    framework: nextjs            # vite | nextjs
+  - name: admin
+    kind: dashboard              # website | dashboard
+    framework: vite              # vite | nextjs
+```
+
+`layrgo init` writes the list when you ask for two or more apps
+([which needs the next release](./cli/init#apps)). Editing it doesn't add or
+remove an app.
 
 ## `allow`
 

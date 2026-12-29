@@ -5,7 +5,27 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+### Added
+- **Websites and dashboards.** `layrgo init` asks which apps a project has. A
+  website is styled with Tailwind CSS, and a dashboard with shadcn/ui
+  components. It suggests Next.js for a website and React + Vite for a
+  dashboard, says why, and lets you pick the other. In a script, use
+  `--app web=website` or `--app admin=dashboard:nextjs`. `--frontend` still
+  makes a website.
+- **Projects with several apps.** Two or more apps make a monorepo, and the
+  wizard shows the layout and the reasons before it writes one. Each app is in
+  `apps/`; they share a theme and components in `packages/ui`, and the
+  generated API client in `packages/api-client`. ESLint keeps the apps from
+  importing each other. Nx runs the type checks, tests and builds on top of a
+  pnpm workspace, and skips what a change doesn't touch. With the workflow, a
+  decision record says why the project has this layout.
+- **`layrgo.yaml` says which apps a project has**: `kind: dashboard` under
+  `frontend`, or a list under `apps` with `version: 2`, which needs this
+  release or later.
+
 ### Changed
+- **The wizard starts on a website with Next.js**, where it used to start on
+  React + Vite.
 - **New projects use pnpm 12.** The version is pinned in
   `frontend/package.json`, and CI installs that one. A package can run an
   install script only if `frontend/pnpm-workspace.yaml` allows it; Cypress is

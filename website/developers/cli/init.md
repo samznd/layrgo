@@ -10,12 +10,13 @@ layrgo init <name> [flags]      # no questions; for scripts and CI
 ## Flags
 
 Run with a project name and `--database` to skip the wizard. Passing
-`--database` or any of the workflow flags without a name is an error, so a
-script can't end up waiting on a question.
+`--database`, `--app`, `--frontend` or any of the workflow flags without a name
+is an error, so a script can't end up waiting on a question.
 
 | Flag | Values | Default |
 |---|---|---|
 | `--database` | `postgres`, `sqlite` | required |
+| `--app` | `name=kind` or `name=kind:framework`, once for each app | no apps |
 | `--frontend` | `none`, `vite`, `nextjs` | `none` |
 | `--sdd` | set up the workflow | `true` |
 | `--sdd-mode` | `standard`, `guided` | `standard` |
@@ -24,6 +25,55 @@ script can't end up waiting on a question.
 
 Values aren't case-sensitive, and `postgresql` means `postgres`. `--sdd=false`
 can't be combined with `--sdd-mode` or `--agents`.
+
+### Apps
+
+::: info `--app` needs the next release
+So do the wizard's questions about apps. With v2.3.2, use `--frontend`.
+:::
+
+An app has a kind, which decides how it's styled, and a framework:
+
+| Kind | For | Styled with | Framework, unless you name one |
+|---|---|---|---|
+| `website` | landing pages, or an app the public uses | Tailwind CSS | `nextjs`: pages arrive with their content, so search finds them |
+| `dashboard` | an admin panel or an internal tool | shadcn/ui components, on Tailwind CSS | `vite`: it's behind a login, so pages don't need a server |
+
+```bash
+layrgo init shop --database sqlite --app admin=dashboard
+layrgo init shop --database sqlite --app web=website --app admin=dashboard
+layrgo init shop --database sqlite --app web=website:vite --app admin=dashboard:nextjs
+```
+
+**One app** goes in `frontend/`, and its name isn't used. **Two or more** make a
+monorepo:
+
+```text
+shop/
+├── backend/               the API
+├── apps/web               a website
+├── apps/admin             a dashboard
+├── packages/ui            the theme, and the dashboards' components
+└── packages/api-client    the API client, generated from api/openapi.yaml
+```
+
+The apps share one theme, one API client and one version of each package. ESLint
+fails when an app imports another app. pnpm links the packages, and
+[Nx](https://nx.dev) runs the type checks, tests and builds, skipping the ones a
+change doesn't touch. Nx's usage data and its cloud service are turned off.
+With the workflow, `specs/architecture/decisions/0002-repository-layout.md`
+records the layout and the reasons for it.
+
+`make dev` starts everything: the API on `:3000`, Next.js apps from `:3001` and
+Vite apps from `:5173`.
+
+A name is the app's folder and part of its package's name, so it has lowercase
+letters, digits and single hyphens. `ui` and `api-client` are taken by the
+packages.
+
+### `--frontend`
+
+A shorter way to ask for one website. It can't be combined with `--app`.
 
 `--frontend vite` adds a React + Vite frontend to the
 [project](../project-layout): an app that runs in the browser.
@@ -63,15 +113,17 @@ $ layrgo init shop --database postgres --framework gin
 Without arguments, `layrgo init` asks, in order:
 
 1. Project name
-2. Frontend: *React + Vite (recommended)*, *None, API only*, *Next.js, for
-   pages found in search*
+2. Which apps the project has, besides the API: a website, a dashboard, both,
+   a list of your own, or none. For each app it asks for the framework, with
+   the suggested one first. With two or more apps it shows the suggested layout
+   and why; answering No goes back to this question.
 3. Database: *PostgreSQL* or *SQLite*
 4. Set up spec-driven development? (default yes)
 5. Are you a software developer? (No turns on guided mode)
 6. Which coding agents will work on this project? (all three selected)
 
-Picking an option that isn't available says where it stands and asks again.
-Questions 5 and 6 are skipped when you answer No to question 4.
+*A website and a dashboard* names the apps `web` and `admin`. To pick other
+names, choose *Other*. Questions 5 and 6 are skipped when you answer No to question 4.
 
 ## After `init`
 
