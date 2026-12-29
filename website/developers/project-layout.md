@@ -57,12 +57,8 @@ screens are built from, and `components.json`, which shadcn's command reads.
 
 ### With several apps
 
-::: info This needs the next release
-So do dashboards, and [`--app`](./cli/init#apps).
-:::
-
 `layrgo init shop --database sqlite --app web=website --app admin=dashboard`
-has the same `api/`, `backend/` and files around them, and these in place of
+([more about `--app`](./cli/init#apps)) has the same `api/`, `backend/` and files around them, and these in place of
 `frontend/`:
 
 ```text

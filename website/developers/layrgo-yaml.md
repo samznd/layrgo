@@ -94,9 +94,8 @@ apps:                            # each one's folder is apps/<name>
     framework: vite              # vite | nextjs
 ```
 
-`layrgo init` writes the list when you ask for two or more apps
-([which needs the next release](./cli/init#apps)). Editing it doesn't add or
-remove an app.
+`layrgo init` writes the list when you ask for
+[two or more apps](./cli/init#apps). Editing it doesn't add or remove an app.
 
 ## `allow`
 

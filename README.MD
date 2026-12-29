@@ -104,8 +104,7 @@ make check   # what CI runs: generated code, lint, tests, Cypress
 Then make a change yourself, or ask your coding agent for one. Run
 `layrgo init` with no flags for a wizard.
 
-For a project with several apps, name each one and what kind it is (this needs
-the next release):
+For a project with several apps, name each one and what kind it is:
 
 ```bash
 layrgo init shop --database sqlite --app web=website --app admin=dashboard
@@ -195,7 +194,7 @@ Every flag, example and exit code is in the [command reference](https://samznd.g
 
 ```bash
 layrgo init                  # interactive wizard
-layrgo init shop --database postgres [--frontend vite|nextjs] [--sdd-mode guided]
+layrgo init shop --database postgres [--app name=kind]... [--sdd-mode guided]
 layrgo adopt --check "test=..."   # set up a repository you already have
 layrgo done                  # check committed code and complete the work, in one step
 layrgo spec                  # record, approve and follow work; check a branch
@@ -209,7 +208,7 @@ layrgo version
 | Flag          | Description                    |
 | ------------- | ------------------------------ |
 | `--database`  | `postgres` or `sqlite`         |
-| `--app`       | An app, as `name=website` or `name=dashboard`, once for each. Add `:nextjs` or `:vite` to pick the framework. In the next release |
+| `--app`       | An app, as `name=website` or `name=dashboard`, once for each. Add `:nextjs` or `:vite` to pick the framework |
 | `--frontend`  | One website: `none` (default, API only), `vite` (React + Vite) or `nextjs` (Next.js, pages rendered on a server) |
 | `--sdd`       | Set up the workflow (default `true`); `--sdd=false` leaves it out |
 | `--sdd-mode`  | `standard` (default) or `guided`, for people who aren't software developers |

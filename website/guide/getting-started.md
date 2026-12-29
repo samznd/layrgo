@@ -39,11 +39,6 @@ It then shows what you'll get, in plain words, and asks before it makes
 anything. Layrgo picks the technology for you and turns on
 [guided mode](./guided-mode).
 
-::: info This needs the next release
-Layrgo v2.3.2 asks everyone the technical questions first. The suggested
-answers work there, and "Are you a software developer?" comes near the end.
-:::
-
 The website or dashboard needs [Node.js](https://nodejs.org) and
 [pnpm](https://pnpm.io/installation) 12 installed; Layrgo tells you if pnpm is
 missing or too old.

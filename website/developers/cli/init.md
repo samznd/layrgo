@@ -28,10 +28,6 @@ can't be combined with `--sdd-mode` or `--agents`.
 
 ### Apps
 
-::: info `--app` needs the next release
-So do the wizard's questions about apps, and the order below. With v2.3.2, use `--frontend`.
-:::
-
 An app has a kind, which decides how it's styled, and a framework:
 
 | Kind | For | Styled with | Framework, unless you name one |
