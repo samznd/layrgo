@@ -318,6 +318,25 @@ func promptConfig() (scaffold.Config, error) {
 	if err := ask(&survey.Input{Message: "What is your project name?"}, &cfg.ProjectName); err != nil {
 		return cfg, cancelErr(err)
 	}
+	if err := validateProjectName(cfg.ProjectName); err != nil {
+		return cfg, err
+	}
+	cfg.ProjectPath = filepath.Join(".", cfg.ProjectName)
+
+	developer := true
+	if err := ask(&survey.Confirm{
+		Message: "Are you a software developer?",
+		Default: true,
+		Help:    "No: you're only asked what the app is for, Layrgo picks the technology, and your coding agent explains each change in plain words (guided mode).",
+	}, &developer); err != nil {
+		return cfg, cancelErr(err)
+	}
+	if !developer {
+		if err := promptGuided(&cfg); err != nil {
+			return cfg, cancelErr(err)
+		}
+		return cfg, nil
+	}
 
 	apps, err := promptApps()
 	if err != nil {
@@ -342,12 +361,6 @@ func promptConfig() (scaffold.Config, error) {
 		return cfg, cancelErr(err)
 	}
 	cfg.SDD = sdd
-
-	if err := validateProjectName(cfg.ProjectName); err != nil {
-		return cfg, err
-	}
-
-	cfg.ProjectPath = filepath.Join(".", cfg.ProjectName)
 	return cfg, nil
 }
 
@@ -358,8 +371,8 @@ var agentChoices = []struct{ label, value string }{
 	{"Cursor", "cursor"},
 }
 
-// promptSDD asks whether to set up spec-driven development and, if so, the
-// mode and the coding agents. It returns nil when SDD is off.
+// promptSDD asks a developer whether to set up spec-driven development and, if
+// so, the coding agents. It returns nil when SDD is off.
 func promptSDD() (*scaffold.SDD, error) {
 	useSDD := true
 	if err := ask(&survey.Confirm{
@@ -373,19 +386,15 @@ func promptSDD() (*scaffold.SDD, error) {
 		return nil, nil
 	}
 
-	developer := true
-	if err := ask(&survey.Confirm{
-		Message: "Are you a software developer?",
-		Default: true,
-		Help:    "No: approvals come as plain-language summaries (guided mode).",
-	}, &developer); err != nil {
+	agents, err := promptAgents()
+	if err != nil {
 		return nil, err
 	}
-	mode := "standard"
-	if !developer {
-		mode = "guided"
-	}
+	return &scaffold.SDD{Mode: "standard", Agents: agents}, nil
+}
 
+// promptAgents asks which coding agents to set up for.
+func promptAgents() ([]string, error) {
 	labels := make([]string, len(agentChoices))
 	for i, a := range agentChoices {
 		labels[i] = a.label
@@ -404,7 +413,7 @@ func promptSDD() (*scaffold.SDD, error) {
 			agents = append(agents, a.value)
 		}
 	}
-	return &scaffold.SDD{Mode: mode, Agents: agents}, nil
+	return agents, nil
 }
 
 func cancelErr(err error) error {

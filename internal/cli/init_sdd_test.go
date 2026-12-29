@@ -147,36 +147,43 @@ func scripted(t *testing.T, answers ...any) *[]string {
 	return asked
 }
 
-func TestWizard_FrontendAndGuidedMode(t *testing.T) {
+// A developer is asked for each choice, in this order.
+func TestWizard_Developer(t *testing.T) {
 	asked := scripted(t,
 		"shop",
+		true, // a developer
 		appsWebsite,
 		frameworkChoices["website"][0].label,
 		"PostgreSQL",
-		true,  // set up SDD
-		false, // not a developer: guided
+		true, // set up SDD
 		[]string{"Cursor", "Claude Code"},
 	)
 	cfg, err := promptConfig()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Frontend != "nextjs" || cfg.Database != "postgres" {
+	if cfg.Frontend != "nextjs" || cfg.Database != "postgres" || cfg.ProjectPath != "shop" {
 		t.Errorf("cfg = %+v", cfg)
 	}
-	if cfg.SDD == nil || cfg.SDD.Mode != "guided" || !slices.Equal(cfg.SDD.Agents, []string{"claude", "cursor"}) {
-		t.Errorf("SDD = %+v, want guided with claude, cursor", cfg.SDD)
+	if cfg.SDD == nil || cfg.SDD.Mode != "standard" || !slices.Equal(cfg.SDD.Agents, []string{"claude", "cursor"}) {
+		t.Errorf("SDD = %+v, want standard with claude, cursor", cfg.SDD)
 	}
-	if slices.Contains(*asked, "Use this layout?") {
-		t.Errorf("asked about the layout of a project with one app: %q", *asked)
+	want := []string{
+		"What is your project name?",
+		"Are you a software developer?",
+		"Which apps will this project have, besides the API?",
+		"Framework for the website:",
+		"Choose your database:",
+		"Set up spec-driven development?",
+		"Which coding agents will work on this project?",
 	}
-	if !slices.Contains(*asked, "Are you a software developer?") {
-		t.Errorf("questions asked: %q", *asked)
+	if !slices.Equal(*asked, want) {
+		t.Errorf("asked %q, want %q", *asked, want)
 	}
 }
 
 func TestWizard_SDDOffSkipsItsQuestions(t *testing.T) {
-	asked := scripted(t, "shop", appsWebsite, "React + Vite", "SQLite", false)
+	asked := scripted(t, "shop", true, appsWebsite, "React + Vite", "SQLite", false)
 	cfg, err := promptConfig()
 	if err != nil {
 		t.Fatal(err)
@@ -185,7 +192,7 @@ func TestWizard_SDDOffSkipsItsQuestions(t *testing.T) {
 		t.Errorf("cfg = %+v, SDD %+v", cfg, cfg.SDD)
 	}
 	for _, q := range *asked {
-		if q == "Are you a software developer?" || q == "Which coding agents will work on this project?" {
+		if q == "Which coding agents will work on this project?" {
 			t.Errorf("asked %q with SDD off", q)
 		}
 	}

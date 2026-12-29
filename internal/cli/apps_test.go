@@ -160,7 +160,7 @@ func TestWizardApps(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			answers := append(append([]any{"shop"}, tc.answers...), "SQLite", false)
+			answers := append(append([]any{"shop", true}, tc.answers...), "SQLite", false)
 			asked := scripted(t, answers...)
 			cfg, err := promptConfig()
 			if err != nil {
