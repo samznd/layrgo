@@ -12,6 +12,10 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
   the only one that does. `layrgo init` needs pnpm 11 or later to install the
   frontend. With an older one it still makes the project, and says to install
   pnpm 12 and run `make install`. Existing projects keep the pnpm they have.
+- **New projects check their backend's layout.** The backend follows the
+  Standard Go Project Layout, and its architecture test now fails on a `pkg/`
+  or `src/` folder, or an executable outside `cmd/`. The `layrgo-backend`
+  skill says so too.
 
 ## v2.3.2 — 2026-12-29
 

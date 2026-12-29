@@ -26,12 +26,22 @@ backend/
 │   │   ├── repository.go     the only file with SQL for this module
 │   │   └── migrations/       NNN_name.sql, embedded, applied at startup
 │   ├── platform/             config, db (open, migrate, SQL helpers), dbtest, httpx (errors, auth hook)
-│   └── archtest/             boundary checks (see below)
+│   └── archtest/             layout and boundary checks (see below)
 └── go.mod
 ```
 
 The module `internal/modules/notes` is the reference. Copy its shape; the
 walkthrough is in [module.md](references/module.md).
+
+The layout follows the
+[Standard Go Project Layout](https://github.com/golang-standards/project-layout),
+with these rules. `internal/archtest` checks the first two, except in projects
+made before it had that check:
+
+- Every executable (`package main`) has its own folder in `cmd/`, with a small
+  `main` that only wires up code from `internal/`.
+- Application code goes in `internal/`. There's no `pkg/` and no `src/`.
+- Don't add the layout's other folders until there's something to put in them.
 
 ## Boundaries (checked by `internal/archtest`)
 
@@ -45,8 +55,8 @@ walkthrough is in [module.md](references/module.md).
    `internal/api`.
 4. Only `cmd/server` and `internal/app` know about every module.
 
-`go test ./internal/archtest/` fails on a cross-module import or a foreign
-table name. Don't weaken the test to make a change pass; fix the change.
+`go test ./internal/archtest/` fails on a cross-module import, a foreign table
+name or a broken layout rule. Don't weaken the test to make a change pass; fix the change.
 
 ## Contract first
 

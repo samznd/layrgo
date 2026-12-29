@@ -130,6 +130,28 @@ func TestFullStackIntegration_ChecksCatchMistakes(t *testing.T) {
 			t.Fatalf("archtest passed with a cross-module import: %v\n%s", err, out)
 		}
 	})
+
+	t.Run("layout", func(t *testing.T) {
+		for dir, src := range map[string]string{
+			"pkg":          "package util\n",
+			"src":          "package util\n",
+			"worker":       "package main\n\nfunc main() {}\n",
+			"internal/job": "package main\n\nfunc main() {}\n",
+		} {
+			full := filepath.Join(backend, filepath.FromSlash(dir))
+			if err := os.MkdirAll(full, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(full, "x.go"), []byte(src), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			out, err := tryRun(backend, "go", "test", "-count=1", "./internal/archtest/")
+			_ = os.RemoveAll(full)
+			if err == nil || !strings.Contains(out, dir) {
+				t.Errorf("archtest passed with %s/: %v\n%s", dir, err, out)
+			}
+		}
+	})
 }
 
 // The full-stack project passes everything its CI runs, and its e2e test.
