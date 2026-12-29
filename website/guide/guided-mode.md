@@ -7,7 +7,9 @@ developer who joins later will find an ordinary project, with its history
 written down.
 
 When Layrgo creates a project it asks **"Are you a software developer?"**
-Answer No and guided mode is on.
+Answer No and guided mode is on. Layrgo then asks what people will use, a
+website, a dashboard or both, and chooses the technology itself
+([Getting started](./getting-started#_2-create-a-project) shows the steps).
 
 ## What you see
 

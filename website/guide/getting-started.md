@@ -26,19 +26,31 @@ go install github.com/samznd/layrgo/v2/cmd/layrgo@latest
 layrgo init
 ```
 
-Layrgo will ask you some questions. If you're unsure, the suggested answers
-work. The first asks whether your app has screens: the suggested answer,
-**React + Vite**, gives you a website and the server behind it. Pick
-**Next.js** instead when people should find your pages through a search
-engine: its pages are built on a server, so they arrive ready to read. Either
-one needs [Node.js](https://nodejs.org) and
-[pnpm](https://pnpm.io/installation) 12 installed; Layrgo tells you if pnpm is
-missing or too old. Two other questions affect what this guide describes:
+Layrgo asks for your project's name, then **"Are you a software developer?"**
+Answer No, and it asks only two more things:
 
-- **Set up spec-driven development?** Answer Yes. This is what makes the agent
-  stop and ask, and it's already the default.
-- **Are you a software developer?** Answer No if you'd like
-  [guided mode](./guided-mode).
+- **What will people use?** Choose a website for pages the public visits, a
+  dashboard for private screens such as an admin panel, or both. If you're not
+  sure, start with a website.
+- **Which coding agents will work on this project?** All three are selected.
+  Keep them if you don't know yet.
+
+It then shows what you'll get, in plain words, and asks before it makes
+anything. Layrgo picks the technology for you and turns on
+[guided mode](./guided-mode).
+
+::: info This needs the next release
+Layrgo v2.3.2 asks everyone the technical questions first. The suggested
+answers work there, and "Are you a software developer?" comes near the end.
+:::
+
+The website or dashboard needs [Node.js](https://nodejs.org) and
+[pnpm](https://pnpm.io/installation) 12 installed; Layrgo tells you if pnpm is
+missing or too old.
+
+Your project keeps its information in SQLite, a database with nothing to
+install. It suits an app that runs on one server. If you outgrow it, a developer
+can move the project to PostgreSQL.
 
 When it finishes, you'll have a new folder named after your project. Save its
 first version, so Layrgo can tell later what changed (replace `shop` with your

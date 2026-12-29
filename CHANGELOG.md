@@ -22,6 +22,11 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 - **`layrgo.yaml` says which apps a project has**: `kind: dashboard` under
   `frontend`, or a list under `apps` with `version: 2`, which needs this
   release or later.
+- **A shorter wizard for people who don't write code.** The wizard asks "Are you
+  a software developer?" right after the project's name, and checks the name
+  first. Someone who answers No says whether they want a website, a dashboard
+  or both, sees what they'll get in plain words, and gets the suggested
+  frameworks and layout, SQLite and guided mode.
 
 ### Changed
 - **The wizard starts on a website with Next.js**, where it used to start on
