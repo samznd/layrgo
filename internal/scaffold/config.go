@@ -6,6 +6,7 @@ type Config struct {
 	ProjectPath string // filesystem path (e.g. "./myapp")
 	Database    string // "postgres" or "sqlite", in any casing
 	Frontend    string // "none" or "vite"; empty means "none"
+	Dashboard   bool   // the frontend is a dashboard, on shadcn/ui; "layrgo init" doesn't offer it yet
 
 	// LayrgoRef is the Layrgo version the project's CI runs "layrgo spec
 	// check" with; empty means "latest".

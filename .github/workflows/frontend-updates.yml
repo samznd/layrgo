@@ -1,6 +1,6 @@
 # Every Monday, moves the frontend templates' packages to their latest
-# versions, runs the full-stack integration test for both frontends (make
-# check, Cypress included), and opens a pull request when it passes.
+# versions, runs the full-stack integration test for every frontend, website
+# and dashboard (make check, Cypress included), and opens a pull request when it passes.
 #
 # A dependency change needs a person's approval (specs/constitution.md, rule
 # 2), so the job records the update with the dependency risk and stops there.
@@ -62,7 +62,7 @@ jobs:
             echo "changed=true" >>"$GITHUB_OUTPUT"
           fi
 
-      - name: Test both frontends
+      - name: Test every frontend
         if: steps.update.outputs.changed == 'true'
         env:
           LAYRGO_IT_FRONTEND: "1"
@@ -82,7 +82,7 @@ jobs:
           id=$(go run ./cmd/layrgo spec new "$name" --risk dependency --json \
             --title "Frontend packages to their latest versions ($day)" \
             --problem "Newer versions of the frontend templates' packages are out." \
-            --fix "Move both frontend templates to the latest versions scripts/update-frontend.sh finds, keeping held packages in their range." \
+            --fix "Move the frontend templates, websites and dashboards, to the latest versions scripts/update-frontend.sh finds, keeping held packages in their range." \
             --ac "A project made with each frontend passes make check, Cypress included" | jq -r .id)
           git add specs
           git commit -q -m "Record $id" -m "Layrgo-Work: $id"
@@ -91,7 +91,7 @@ jobs:
           git push origin "$branch"
 
           {
-            echo "The frontend templates' packages, moved to their latest versions by the weekly \`frontend-updates\` job. The full-stack integration test passed for both frontends: a project made with each runs \`make check\`, Cypress included."
+            echo "The frontend templates' packages, moved to their latest versions by the weekly \`frontend-updates\` job. The full-stack integration test passed for every frontend: a project made with each runs \`make check\`, Cypress included."
             echo
             cat "$RUNNER_TEMP/summary.md"
             echo

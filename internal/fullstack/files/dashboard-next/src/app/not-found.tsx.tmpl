@@ -1,0 +1,12 @@
+import Link from "next/link";
+
+export default function NotFound() {
+  return (
+    <>
+      <h1 className="text-2xl font-semibold">Not found</h1>
+      <Link href="/" className="block w-fit text-sm underline-offset-4 hover:underline">
+        ← All notes
+      </Link>
+    </>
+  );
+}

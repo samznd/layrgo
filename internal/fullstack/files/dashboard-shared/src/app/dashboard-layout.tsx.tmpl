@@ -1,0 +1,13 @@
+import type { ReactNode } from "react";
+
+/** DashboardLayout is the frame around every page. */
+export function DashboardLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="min-h-svh bg-muted/40">
+      <header className="border-b bg-background">
+        <p className="mx-auto flex h-14 max-w-5xl items-center px-6 font-semibold">[% .Name %]</p>
+      </header>
+      <main className="mx-auto max-w-5xl space-y-6 p-6">{children}</main>
+    </div>
+  );
+}

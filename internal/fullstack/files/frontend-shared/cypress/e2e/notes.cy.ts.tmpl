@@ -7,7 +7,7 @@ describe("notes", () => {
     cy.get("textarea[name=body]").type("written by Cypress");
     cy.contains("button", "Add note").click();
 
-    cy.get("[data-testid=note-list] li").first().should("contain.text", title);
+    cy.get("[data-testid=note-list] a").first().should("contain.text", title);
   });
 
   it("opens a note from the list", () => {

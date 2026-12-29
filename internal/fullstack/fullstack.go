@@ -62,6 +62,10 @@ type Options struct {
 	Framework string // lowercase: stdlib
 	Database  string // lowercase: postgres, sqlite
 	Frontend  string // FrontendNone, FrontendVite or FrontendNext
+	// Dashboard makes the frontend a dashboard, on shadcn/ui components,
+	// where the default is a website, on Tailwind CSS alone. "layrgo init"
+	// doesn't offer it yet.
+	Dashboard bool
 	// SharedFolder is set for a frontend made by v2.2.1 or earlier, whose
 	// shared code is in src/shared/; its agent files describe that layout.
 	SharedFolder bool
@@ -135,6 +139,7 @@ type data struct {
 	Frontend      bool // any frontend
 	Vite          bool // the React + Vite frontend
 	Next          bool // the Next.js frontend
+	Dashboard     bool // a dashboard, not a website
 	FrontendPort  string
 	SharedFolder  bool // the frontend has the layout of v2.2.1 and earlier
 	SDD           bool
@@ -145,6 +150,9 @@ type data struct {
 // Validate reports a framework, database or frontend this shape doesn't
 // support.
 func (o Options) Validate() error {
+	if o.Dashboard && !o.HasFrontend() {
+		return fmt.Errorf("a dashboard needs a frontend, vite or nextjs")
+	}
 	switch o.Frontend {
 	case FrontendNone, FrontendVite:
 	case FrontendNext:
@@ -193,6 +201,30 @@ func AgentFiles(o Options) ([]File, error) {
 	return out, nil
 }
 
+// frontendLayer says where a template goes. The frontends' templates are in
+// folders of their own, and become frontend/ in a project that has them:
+// frontend-* make the website, and dashboard-* hold what's different in a
+// dashboard, a layer above. ok is false when the project doesn't have it.
+func (o Options) frontendLayer(rel string) (layer int, to string, ok bool) {
+	for _, f := range []struct {
+		folder string
+		layer  int
+		has    bool
+	}{
+		{"frontend-shared/", 0, o.HasFrontend()},
+		{"frontend-vite/", 0, o.Frontend == FrontendVite},
+		{"frontend-next/", 0, o.Frontend == FrontendNext},
+		{"dashboard-shared/", 1, o.Dashboard},
+		{"dashboard-vite/", 1, o.Dashboard && o.Frontend == FrontendVite},
+		{"dashboard-next/", 1, o.Dashboard && o.Frontend == FrontendNext},
+	} {
+		if rest, found := strings.CutPrefix(rel, f.folder); found {
+			return f.layer, "frontend/" + rest, f.has
+		}
+	}
+	return 0, rel, true
+}
+
 func renderDir(root string, o Options) ([]File, error) {
 	if err := o.Validate(); err != nil {
 		return nil, err
@@ -208,6 +240,7 @@ func renderDir(root string, o Options) ([]File, error) {
 		Frontend:      o.HasFrontend(),
 		Vite:          o.Frontend == FrontendVite,
 		Next:          o.Frontend == FrontendNext,
+		Dashboard:     o.Dashboard,
 		FrontendPort:  frontendPorts[o.Frontend],
 		SharedFolder:  o.SharedFolder,
 		SDD:           o.SDD,
@@ -215,22 +248,17 @@ func renderDir(root string, o Options) ([]File, error) {
 		Tracked:       o.SDD && o.Tracked,
 	}
 
-	var out []File
+	// A dashboard's file takes the place of the website's file at the same path.
+	layers := map[string]int{}
+	byRel := map[string]File{}
 	err := fs.WalkDir(files, root, func(p string, e fs.DirEntry, err error) error {
 		if err != nil || e.IsDir() {
 			return err
 		}
 		rel := strings.TrimSuffix(strings.TrimPrefix(p, root+"/"), ".tmpl")
-		// Each frontend's templates are in their own folder, and become
-		// frontend/ in a project that has that frontend; frontend-shared/
-		// holds the files that are the same in every frontend.
-		for folder, frontend := range map[string]string{"frontend-vite/": FrontendVite, "frontend-next/": FrontendNext, "frontend-shared/": "any"} {
-			if strings.HasPrefix(rel, folder) {
-				if frontend == "any" && !o.HasFrontend() || frontend != "any" && o.Frontend != frontend {
-					return nil
-				}
-				rel = "frontend/" + strings.TrimPrefix(rel, folder)
-			}
+		layer, rel, ok := o.frontendLayer(rel)
+		if !ok {
+			return nil
 		}
 
 		src, err := fs.ReadFile(files, p)
@@ -250,11 +278,21 @@ func renderDir(root string, o Options) ([]File, error) {
 		if path.Ext(rel) == ".sh" {
 			mode = 0o755
 		}
-		out = append(out, File{Rel: rel, Content: content, Mode: mode})
+		if other, taken := layers[rel]; taken && other == layer {
+			return fmt.Errorf("two templates make %s", rel)
+		} else if taken && other > layer {
+			return nil
+		}
+		layers[rel] = layer
+		byRel[rel] = File{Rel: rel, Content: content, Mode: mode}
 		return nil
 	})
 	if err != nil {
 		return nil, err
+	}
+	out := make([]File, 0, len(byRel))
+	for _, f := range byRel {
+		out = append(out, f)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Rel < out[j].Rel })
 	return out, nil

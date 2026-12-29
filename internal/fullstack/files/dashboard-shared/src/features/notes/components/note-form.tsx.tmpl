@@ -1,0 +1,50 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { Button } from "@/components/ui/button";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { createNoteInput, useCreateNote, type CreateNoteInput } from "../api/create-note";
+
+/** NoteForm adds a note. */
+export function NoteForm() {
+  const createNote = useCreateNote();
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<CreateNoteInput>({
+    resolver: zodResolver(createNoteInput),
+    defaultValues: { title: "", body: "" },
+  });
+
+  // mutate, not mutateAsync: a failed request shows createNote.error below
+  // instead of becoming an unhandled rejection.
+  const onSubmit = handleSubmit((values) =>
+    createNote.mutate(values, { onSuccess: () => reset() }),
+  );
+
+  return (
+    <form onSubmit={onSubmit} noValidate>
+      <FieldGroup>
+        <Field data-invalid={errors.title ? true : undefined}>
+          <FieldLabel htmlFor="title">Title</FieldLabel>
+          <Input id="title" {...register("title")} aria-invalid={errors.title ? true : undefined} />
+          {errors.title && <FieldError>{errors.title.message}</FieldError>}
+        </Field>
+        <Field data-invalid={errors.body ? true : undefined}>
+          <FieldLabel htmlFor="body">Body</FieldLabel>
+          <Textarea id="body" {...register("body")} aria-invalid={errors.body ? true : undefined} />
+          {errors.body && <FieldError>{errors.body.message}</FieldError>}
+        </Field>
+        {createNote.error && <FieldError>{createNote.error.message}</FieldError>}
+        <Button type="submit" disabled={createNote.isPending} className="self-start">
+          Add note
+        </Button>
+      </FieldGroup>
+    </form>
+  );
+}
