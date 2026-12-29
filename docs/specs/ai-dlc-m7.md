@@ -8,22 +8,31 @@ is done · Trimmed 2026-12-29: what a small project doesn't need moved to
 
 `layrgo init` makes one shape: the Go API, and at most one frontend in
 `frontend/`. Real projects often have more. A shop has the site customers
-use and an admin panel, both talking to the same API. Those apps look alike
-because they share buttons, forms, colours and the API client, and each copy
-drifts from the others unless something holds them together.
+use and an admin panel, both talking to the same API. They should look like
+one product and call the API the same way, but separate copies of the colours,
+type and API client drift apart unless something holds them together.
 
 Today someone in that position has to pick a layout, a workspace tool and a
 way to share components on their own. This milestone has `init` ask which apps
 the project has, suggest a layout that fits, say why, and build it.
 
 It adds only what a second app needs. Projects with no frontend or one
-frontend get no new folders, tools or settings, apart from a current pnpm.
+frontend get no new folders, tools or settings, apart from a current pnpm and,
+for a dashboard, its components.
 
 ## What it suggests
 
-`init` asks for the apps the project has: a name, and Vite or Next.js for
-each. It then suggests a layout, explains it in a few lines, and lets the
-person accept it or go back and change the apps.
+`init` asks for the apps the project has: a name, and what kind each is. The
+kind decides how the app is styled, and suggests a framework, which the person
+can change.
+
+| Kind | For | Styled with | Suggested framework |
+|---|---|---|---|
+| Website | Landing pages, and apps the public uses | Tailwind CSS alone, since these pages have their own design | Next.js, so pages arrive with their content and can be found in search |
+| Dashboard | Dashboards and admin panels | shadcn/ui components, on Tailwind CSS, since these screens are mostly tables, forms and dialogs | Vite, since they're behind a login |
+
+It then suggests a layout, explains it in a few lines, and lets the person
+accept it or go back and change the apps.
 
 | The project has | Layrgo suggests | Why |
 |---|---|---|
@@ -65,10 +74,10 @@ shop/
 ├── api/openapi.yaml          the contract, as today
 ├── backend/                  the Go module, as today
 ├── apps/
-│   ├── web/                  e.g. the customer site (Next.js)
-│   └── admin/                e.g. the staff panel (Vite)
+│   ├── web/                  a website: Next.js, Tailwind CSS
+│   └── admin/                a dashboard: Vite, shadcn/ui
 ├── packages/
-│   ├── ui/                   the design system: tokens, styles, components
+│   ├── ui/                   the design system: the theme, and shadcn/ui components
 │   └── api-client/           the client and types generated from the contract
 ├── pnpm-workspace.yaml       the workspace, with a catalog of shared versions
 ├── tsconfig.base.json        the settings every app and package extends
@@ -76,11 +85,15 @@ shop/
 └── Makefile                  the same targets as today, over every app
 ```
 
-- **`packages/ui`, the design system.** Design tokens (colours, spacing, type)
-  as a Tailwind 4 theme, the global styles, and components built the way
-  shadcn/ui builds them: the code lives in the repository and belongs to the
-  project. It starts with only the components the notes example uses; the
-  project adds the rest as it needs them.
+- **`packages/ui`, the design system**, in two parts:
+  - **The theme**: colours, spacing and type as a Tailwind 4 theme, which every
+    app uses, so the website and the dashboard look like the same product.
+  - **The components**: shadcn/ui's, which dashboards use. Their code lives in
+    the repository and belongs to the project. It starts with only the ones the
+    notes example uses; the project adds the rest as it needs them. A project
+    with no dashboard has the theme and no components.
+
+  A website's components stay in its own app, written with Tailwind CSS.
 - **`packages/api-client`.** The types are generated once from
   `api/openapi.yaml`, with the one `openapi-fetch` client, so every app calls
   the API the same way and `make check-generated` checks one file.
@@ -105,17 +118,21 @@ Each part is its own piece of work, recorded and completed with
    pnpm 9.5 or later. This helps single-app projects too, so it comes first.
 2. **The layout check** in `archtest`, and the rule in the `layrgo-backend`
    skill.
-3. **The monorepo, built by hand** with one Next.js and one Vite app, and
+3. **The dashboard, built by hand:** the notes example with shadcn/ui
+   components, next to today's Tailwind CSS one, which is the website.
+4. **The monorepo, built by hand** with one website and one dashboard, and
    checked as M6's frontends were, then turned into templates: `apps/`,
    `packages/ui`, `packages/api-client`, and the Makefile, scripts, CI,
    `.gitignore`, Dependabot and `layrgo.yaml` around them. The weekly update
    job covers the catalog.
-4. **The questions and the suggestion** in the wizard, with flags for scripts
-   (for example `--app web=nextjs --app admin=vite`), and the decision record.
-5. **Agents and docs:** `AGENTS.md` and the `layrgo-frontend` skill say which
-   app or package a change belongs in; the README, `init`'s page, the project
-   layout page and the changelog.
-6. **Evidence:** an integration test that makes a monorepo and runs
+5. **The questions and the suggestion** in the wizard, with flags for scripts
+   (for example `--app web=website --app admin=dashboard`, and
+   `--app admin=dashboard:nextjs` to change the framework), and the decision
+   record.
+6. **Agents and docs:** `AGENTS.md` and the `layrgo-frontend` skill say which
+   app or package a change belongs in, and which kind uses shadcn/ui; the
+   README, `init`'s page, the project layout page and the changelog.
+7. **Evidence:** an integration test that makes a monorepo and runs
    `make check`, Cypress included, then a real feature built in one with
    `layrgo done`, written up.
 
@@ -126,19 +143,21 @@ Excluded: everything under Later, and a release.
 - `layrgo init` with two apps suggests the monorepo, says why, and writes the
   reasons to the decision record. With one app or none, it makes today's
   layout.
-- `layrgo init shop --app web=nextjs --app admin=vite --database sqlite`
+- `layrgo init shop --app web=website --app admin=dashboard --database sqlite`
   makes a project where `make install && make check` passes, Cypress included,
   for both apps.
-- A button changed in `packages/ui` changes in both apps; a contract change
-  that one app's code doesn't match fails `make check`.
+- The dashboard uses shadcn/ui components from `packages/ui`; the website
+  imports only the theme, and its built pages contain no shadcn/ui code.
+- A colour changed in the theme changes in both apps; a contract change that
+  one app's code doesn't match fails `make check`.
 - ESLint fails on one app importing another, and on a package importing an
   app.
 - `archtest` fails on a `pkg/` or `src/` folder, or a `main` outside `cmd/`.
-- Projects with no frontend or one frontend come out as they do now, apart
-  from pnpm 12 and the layout check.
-- An agent following the skills adds a component to the design system and
-  uses it in both apps, through `layrgo done`, without adding anything the
-  request didn't need.
+- Projects with no frontend, or with one website, come out as they do now,
+  apart from pnpm 12 and the layout check.
+- An agent following the skills adds a feature to both apps, with shadcn/ui in
+  the dashboard and Tailwind CSS alone in the website, through `layrgo done`,
+  without adding anything the request didn't need.
 
 ## Later, when someone needs it
 
@@ -157,6 +176,11 @@ Left out so that this milestone stays small. Each would be its own decision.
 Also not planned: separate repositories per app or service, publishing the
 design system to npm, and mobile apps.
 
+## Decided
+
+- **Styling follows the kind of app** (2026-12-29): shadcn/ui for dashboards
+  and admin panels, Tailwind CSS alone for landing pages and website apps.
+
 ## Decisions to make
 
 1. **Running tasks across the apps.** (a) pnpm workspaces alone: `pnpm -r`
@@ -164,10 +188,12 @@ design system to npm, and mobile apps.
    runs every time. (b) Turborepo on top, which skips what hasn't changed: one
    more tool and settings file. **Recommended: (a)**; with two apps there's
    little to skip, and Turborepo can be added later without moving files.
-2. **The design system.** (a) shadcn/ui's way: components copied into
-   `packages/ui` and owned by the project, on Radix and Tailwind 4. (b) Only
-   tokens and global styles, with each app writing its own components.
-   **Recommended: (a)**, starting with what the notes example uses.
+2. **A project whose only app is a dashboard.** (a) It gets shadcn/ui too, in
+   `frontend/src/components/ui`, with today's layout and no workspace. (b)
+   shadcn/ui only in the monorepo; one app always uses Tailwind CSS alone.
+   **Recommended: (a)**, so the kind of app decides the styling wherever the
+   app is. The flag is `--app admin=dashboard`; `--frontend vite` and
+   `--frontend nextjs` keep making a website.
 3. **pnpm 12 for existing projects.** (a) New projects only; projects made
    before keep their pnpm until someone moves them. (b) Also a command that
    moves an existing project. **Recommended: (a).**
