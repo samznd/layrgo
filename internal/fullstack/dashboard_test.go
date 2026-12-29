@@ -41,6 +41,20 @@ func TestDashboardFiles(t *testing.T) {
 			"frontend/src/features/notes/components/note-form.tsx",
 			"frontend/src/features/notes/components/notes-list.tsx",
 		},
+		FrontendNext: {
+			"frontend/.prettierignore",
+			"frontend/package.json",
+			"frontend/pnpm-lock.yaml",
+			"frontend/src/app/error.tsx",
+			"frontend/src/app/globals.css",
+			"frontend/src/app/layout.tsx",
+			"frontend/src/app/not-found.tsx",
+			"frontend/src/app/notes/[noteId]/page.tsx",
+			"frontend/src/app/page.tsx",
+			"frontend/src/features/notes/components/note-detail.tsx",
+			"frontend/src/features/notes/components/note-form.tsx",
+			"frontend/src/features/notes/components/notes-list.tsx",
+		},
 	}
 	added := []string{
 		"frontend/components.json",

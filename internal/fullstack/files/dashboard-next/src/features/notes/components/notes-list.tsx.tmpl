@@ -1,0 +1,43 @@
+"use client";
+
+import Link from "next/link";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useNotes } from "../api/get-notes";
+
+/** NotesList shows every note, newest first, each linking to its page. */
+export function NotesList() {
+  const { data: notes } = useNotes();
+
+  if (notes.length === 0) return <p className="text-muted-foreground">No notes yet.</p>;
+  return (
+    <Table data-testid="note-list">
+      <TableHeader>
+        <TableRow>
+          <TableHead>Title</TableHead>
+          <TableHead className="w-32">Created</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {notes.map((note) => (
+          <TableRow key={note.id}>
+            <TableCell className="font-medium whitespace-normal">
+              <Link href={`/notes/${note.id}`} className="underline-offset-4 hover:underline">
+                {note.title}
+              </Link>
+            </TableCell>
+            <TableCell className="text-muted-foreground">
+              <time dateTime={note.createdAt}>{note.createdAt.slice(0, 10)}</time>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}

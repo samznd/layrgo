@@ -1,0 +1,22 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+
+/** The page shown when a page fails to load, such as when the API is down. */
+export default function Error({
+  error,
+  retry,
+}: {
+  error: Error & { digest?: string };
+  retry: () => void;
+}) {
+  return (
+    <>
+      <h1 className="text-2xl font-semibold">Something went wrong</h1>
+      <p role="alert">{error.message}</p>
+      <Button variant="outline" onClick={() => retry()}>
+        Try again
+      </Button>
+    </>
+  );
+}

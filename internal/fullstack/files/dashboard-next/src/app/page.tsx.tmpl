@@ -1,0 +1,47 @@
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { Suspense } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { notesQuery } from "@/features/notes/api/get-notes";
+import { NoteForm } from "@/features/notes/components/note-form";
+import { NotesList } from "@/features/notes/components/notes-list";
+import { makeQueryClient } from "@/lib/react-query";
+
+export default function NotesPage() {
+  return (
+    <>
+      <h1 className="text-2xl font-semibold">Notes</h1>
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <Card className="lg:order-last">
+          <CardHeader>
+            <CardTitle>New note</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <NoteForm />
+          </CardContent>
+        </Card>
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>All notes</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Suspense fallback={<p>Loading…</p>}>
+              <NotesData />
+            </Suspense>
+          </CardContent>
+        </Card>
+      </div>
+    </>
+  );
+}
+
+// NotesData loads the notes on the server, so the page arrives with them, and
+// hands them to the browser's query client.
+async function NotesData() {
+  const queryClient = makeQueryClient();
+  await queryClient.fetchQuery(notesQuery());
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <NotesList />
+    </HydrationBoundary>
+  );
+}

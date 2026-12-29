@@ -150,8 +150,8 @@ type data struct {
 // Validate reports a framework, database or frontend this shape doesn't
 // support.
 func (o Options) Validate() error {
-	if o.Dashboard && o.Frontend != FrontendVite {
-		return fmt.Errorf("this Layrgo makes dashboards with vite only, not %q", o.Frontend)
+	if o.Dashboard && !o.HasFrontend() {
+		return fmt.Errorf("a dashboard needs a frontend, vite or nextjs")
 	}
 	switch o.Frontend {
 	case FrontendNone, FrontendVite:
@@ -216,6 +216,7 @@ func (o Options) frontendLayer(rel string) (layer int, to string, ok bool) {
 		{"frontend-next/", 0, o.Frontend == FrontendNext},
 		{"dashboard-shared/", 1, o.Dashboard},
 		{"dashboard-vite/", 1, o.Dashboard && o.Frontend == FrontendVite},
+		{"dashboard-next/", 1, o.Dashboard && o.Frontend == FrontendNext},
 	} {
 		if rest, found := strings.CutPrefix(rel, f.folder); found {
 			return f.layer, "frontend/" + rest, f.has

@@ -173,7 +173,7 @@ func TestFullStackIntegration_Frontend(t *testing.T) {
 			run(t, root, "make", "check")
 		})
 	}
-	for _, frontend := range []string{"vite"} {
+	for _, frontend := range []string{"vite", "nextjs"} {
 		t.Run(frontend+" dashboard", func(t *testing.T) {
 			root := scaffoldConfigIT(t, scaffold.Config{Database: "sqlite", Frontend: frontend, Dashboard: true})
 			run(t, root, "make", "check")
