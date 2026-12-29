@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "analytics": false,
+  "neverConnectToCloud": true,
+  "useDaemonProcess": false,
+  "tui": { "enabled": false },
+  "namedInputs": {
+    "default": ["{projectRoot}/**/*", "shared"],
+    "shared": [
+      "{workspaceRoot}/package.json",
+      "{workspaceRoot}/pnpm-workspace.yaml",
+      "{workspaceRoot}/tsconfig.base.json",
+      { "runtime": "node --version" }
+    ]
+  },
+  "targetDefaults": {
+    "typecheck": { "cache": true, "inputs": ["default", "^default"] },
+    "test": { "cache": true, "inputs": ["default", "^default"] },
+    "build": {
+      "cache": true,
+      "inputs": ["default", "^default"[% if .Next %], { "env": "BACKEND_URL" }[% end %]],
+      "outputs": [[% if .Vite %]"{projectRoot}/dist"[% end %][% if and .Vite .Next %], [% end %][% if .Next %]"{projectRoot}/.next", "!{projectRoot}/.next/cache"[% end %]]
+    }
+  }
+}

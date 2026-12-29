@@ -1,9 +1,12 @@
 package scaffold_test
 
 import (
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -205,6 +208,8 @@ func TestFullStackIntegration_Monorepo(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
+			// A cache of its own, so results from another run don't count.
+			t.Setenv("NX_CACHE_DIRECTORY", t.TempDir())
 			root := scaffoldConfigIT(t, scaffold.Config{Database: "sqlite", Apps: apps})
 			run(t, root, "make", "check")
 
@@ -223,6 +228,11 @@ func TestFullStackIntegration_Monorepo(t *testing.T) {
 			}
 
 			website, dashboard := apps[0].Name, apps[1].Name
+			// Both projects have the same nx.json, so one is enough.
+			if apps[0].Framework == "nextjs" {
+				checkNxCache(t, root, apps)
+			}
+
 			lib := func(app string) string { return "apps/" + app + "/src/lib/broken.ts" }
 			for _, broken := range []struct{ rule, file, code string }{
 				{"an app imports another", lib(website), `export { api } from "../../../` + dashboard + `/src/lib/api-client";`},
@@ -302,4 +312,106 @@ func builtFilesContain(t *testing.T, dir, text string) bool {
 		t.Fatalf("no build in %s: %v", dir, err)
 	}
 	return found
+}
+
+// checkNxCache checks what Nx reruns after each kind of change, and that it
+// takes the rest from its cache.
+func checkNxCache(t *testing.T, root string, apps []project.App) {
+	t.Helper()
+	const api, ui = "@repo/api-client", "@repo/ui"
+	first, second := "@repo/"+apps[0].Name, "@repo/"+apps[1].Name
+	// ran returns the tasks that weren't in the cache. It reads the record Nx
+	// keeps of its last run, as what Nx prints depends on where it runs.
+	ran := func(targets ...string) []string {
+		t.Helper()
+		run(t, root, append([]string{"pnpm", "exec", "nx", "run-many", "-t"}, targets...)...)
+		b, err := os.ReadFile(filepath.Join(os.Getenv("NX_CACHE_DIRECTORY"), "run.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var last struct {
+			Tasks []struct{ TaskID, CacheStatus string }
+		}
+		if err := json.Unmarshal(b, &last); err != nil {
+			t.Fatal(err)
+		}
+		if len(last.Tasks) == 0 {
+			t.Fatalf("Nx's record of its run has no tasks:\n%s", b)
+		}
+		var tasks []string
+		for _, task := range last.Tasks {
+			switch task.CacheStatus {
+			case "cache-miss":
+				tasks = append(tasks, task.TaskID)
+			case "local-cache-hit", "local-cache-kept-existing":
+			default:
+				t.Fatalf("Nx's record has cache status %q for %q", task.CacheStatus, task.TaskID)
+			}
+		}
+		return tasks
+	}
+	all := []string{"typecheck", "test", "build"}
+	run(t, root, append([]string{"pnpm", "exec", "nx", "run-many", "-t"}, all...)...)
+	if got := ran(all...); len(got) > 0 {
+		t.Errorf("nothing changed, and Nx ran %q", got)
+	}
+
+	app := "apps/" + apps[0].Name
+	for _, c := range []struct {
+		what, file, add string
+		targets, want   []string
+	}{
+		{"one app", app + "/src/lib/api-client.ts", "// changed\n", all, []string{first + ":build", first + ":test", first + ":typecheck"}},
+		{"the contract", "packages/api-client/src/schema.gen.ts", "// changed\n", []string{"typecheck"}, []string{first + ":typecheck", second + ":typecheck", api + ":typecheck"}},
+		{"the theme", "packages/ui/src/theme.css", "/* changed */\n", []string{"build"}, []string{first + ":build", second + ":build"}},
+		{"a shared setting", "tsconfig.base.json", "\n", []string{"typecheck"}, []string{first + ":typecheck", second + ":typecheck", api + ":typecheck", ui + ":typecheck"}},
+	} {
+		file := filepath.Join(root, filepath.FromSlash(c.file))
+		before, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(file, append(slices.Clone(before), c.add...), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if got := ran(c.targets...); !sameItems(got, c.want) {
+			t.Errorf("after changing %s, Nx ran %q, want %q", c.what, got, c.want)
+		}
+		if err := os.WriteFile(file, before, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// A package that only the lockfile names: chai, which Vitest brings.
+	lockfile := filepath.Join(root, "pnpm-lock.yaml")
+	before, err := os.ReadFile(lockfile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	chai := regexp.MustCompile(`(?m)(^  chai@.*\n.*integrity: sha512-)..`)
+	if !chai.Match(before) {
+		t.Fatal("the lockfile has no chai")
+	}
+	if err := os.WriteFile(lockfile, chai.ReplaceAll(before, []byte("${1}ZZ")), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := ran("test"), []string{first + ":test", second + ":test"}; !sameItems(got, want) {
+		t.Errorf("after changing the lockfile, Nx ran %q, want %q", got, want)
+	}
+	if err := os.WriteFile(lockfile, before, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	// The address a Next.js build sends /api to.
+	t.Setenv("BACKEND_URL", "http://localhost:4000")
+	if got, want := ran("build"), []string{first + ":build", second + ":build"}; !sameItems(got, want) {
+		t.Errorf("after changing BACKEND_URL, Nx ran %q, want %q", got, want)
+	}
+}
+
+func sameItems(a, b []string) bool {
+	a, b = slices.Clone(a), slices.Clone(b)
+	slices.Sort(a)
+	slices.Sort(b)
+	return slices.Equal(a, b)
 }

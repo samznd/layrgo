@@ -12,6 +12,7 @@
 [% if .Monorepo -%]
 # Apps and packages
 node_modules
+.nx/
 [%- if .Vite %]
 apps/*/dist
 [%- end %]
