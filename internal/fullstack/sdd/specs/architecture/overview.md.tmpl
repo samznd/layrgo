@@ -1,7 +1,17 @@
 # Architecture overview
 
 ```
-[%- if .Frontend %]
+[%- if .Monorepo %]
+[%- range $i, $app := .Apps %]
+[% if $i %]        ──▶[% else %]browser ──▶[% end %] apps/[% .Name %] ([% if .Next %]Next.js server, :[% .Port %][% else %]Vite dev server :[% .Port %] / static build[% end %])
+[%- end %]
+              │  packages/api-client: generated TypeScript client (openapi-fetch)
+              ▼
+           /api/v1 ──▶ backend (one Go binary, :3000)
+                         │  generated strict server (oapi-codegen, [% .FrameworkName %])
+                         ▼
+                       modules ──▶ [% .DatabaseName %] (one database)
+[%- else if .Frontend %]
 browser ──▶ frontend ([% if .Next %]Next.js server, :3001[% else %]Vite dev server :5173 / static build[% end %])
               │  generated TypeScript client (openapi-fetch)
               ▼
@@ -17,7 +27,11 @@ client ──▶ /api/v1 ──▶ backend (one Go binary, :3000)
 [%- end %]
 ```
 
-[% if .Frontend -%]
+[% if .Monorepo -%]
+- **One contract.** `api/openapi.yaml` describes every endpoint. The backend's
+  server interface and the apps' client are generated from it, and CI fails when
+  either is stale.
+[%- else if .Frontend -%]
 - **One contract.** `api/openapi.yaml` describes every endpoint. The backend's
   server interface and the frontend's client are generated from it, and CI
   fails when either is stale.
@@ -25,7 +39,19 @@ client ──▶ /api/v1 ──▶ backend (one Go binary, :3000)
 - **One contract.** `api/openapi.yaml` describes every endpoint. The backend's
   server interface is generated from it, and CI fails when it is stale.
 [%- end %] See [ADR 0001](decisions/0001-contract-first.md).
-[% if .Frontend -%]
+[% if .Monorepo -%]
+- **One repository.** The apps share a theme (`packages/ui`) and an API client
+  (`packages/api-client`). See [ADR 0002](decisions/0002-repository-layout.md).
+- **One backend.** The apps hold no business code or data of their own.
+[%- if .Next %] A
+  Next.js server renders pages with what it loads from the Go API, and forwards
+  the browser's `/api` calls there. There are no Server Actions.
+[%- end %]
+[%- if .Vite %] A Vite
+  app builds to static files that call the Go API; in development its server
+  forwards `/api` to the backend.
+[%- end %]
+[% else if .Frontend -%]
 [% if .Next -%]
 - **One backend.** The Next.js server renders pages, and holds no business
   code or data of its own: pages load what they need from the Go API, and the
@@ -60,7 +86,28 @@ Each module keeps its migrations in its own folder
 (`internal/modules/<name>/migrations/`), so the rule "a module owns its
 tables" is visible in the file tree.
 
-[% if .Frontend -%]
+[% if .Monorepo -%]
+## App folders
+
+Every app in `apps/` has these.
+
+| Folder | Role |
+|---|---|
+| `src/app/` | pages and routes, which compose the features[% if .Vite %]; in a Vite app, `src/app/router.tsx` is the route table (TanStack Router, code-based)[% end %] |
+| `src/features/<name>/` | one feature: `api/` (one file per call, with its hook and input schema) and `components/` |
+| `src/lib/` | the app's shared code: its API client and its query client |
+[%- if .Next %]
+| `src/config/` | in a Next.js app, the environment, checked when the app starts |
+[%- end %]
+| `src/testing/` | test helpers, and the stand-in that answers API calls in tests |
+
+## Packages
+
+| Package | Role |
+|---|---|
+| `packages/api-client` | the client every app calls the API with, and the types generated from the contract (`src/schema.gen.ts`, never edited) |
+| `packages/ui` | the theme every app uses (`src/theme.css`)[% if .Dashboard %], and the dashboards' shadcn/ui components (`src/components/`)[% end %] |
+[% else if .Frontend -%]
 ## Frontend folders
 
 | Folder | Role |
@@ -69,6 +116,9 @@ tables" is visible in the file tree.
 | `src/app/` | pages and routes, which compose the features[% if .Vite %]; `src/app/router.tsx` is the route table (TanStack Router, code-based)[% end %] |
 | `src/features/<name>/` | one feature: `api/` (one file per call, with its hook and input schema) and `components/` |
 | `src/lib/` | shared code: the one API client, its error helper, and the query client |
+[%- if .Dashboard %]
+| `src/components/ui/` | the shadcn/ui components the screens are built from |
+[%- end %]
 [%- if .Next %]
 | `src/config/` | the environment, checked when the app starts |
 [%- end %]

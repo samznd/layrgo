@@ -1,6 +1,9 @@
 # AGENTS.md
 
-[% if .Frontend -%]
+[% if .Monorepo -%]
+**[% .Name %]** is a full-stack project: a Go API (`backend/`) and [% len .Apps %] React +
+TypeScript apps (`apps/`), joined by an OpenAPI contract (`api/openapi.yaml`).
+[%- else if .Frontend -%]
 **[% .Name %]** is a full-stack app: a Go API (`backend/`) and a React +
 TypeScript client (`frontend/`), joined by an OpenAPI contract
 (`api/openapi.yaml`).
@@ -65,20 +68,58 @@ Whenever you talk to them, follow
 [%- end %]
 [%- end %]
 
+[% if .Monorepo -%]
+## Apps
+
+| App | Kind | Made with | With `make dev` |
+|---|---|---|---|
+[%- range .Apps %]
+| `apps/[% .Name %]` | [% if .Dashboard %]dashboard[% else %]website[% end %] | [% if .Next %]Next.js[% else %]React + Vite[% end %], [% if .Dashboard %]shadcn/ui[% else %]Tailwind CSS[% end %] | http://localhost:[% .Port %] |
+[%- end %]
+
+Where a change goes:
+
+- One app's pages and features: that app, in `apps/<name>/src/`. Code that only
+  one app uses stays there. An app never imports another app.
+- Colours, corners and type, for every app: `packages/ui/src/theme.css`.
+[%- if .Dashboard %]
+- A shadcn/ui component, for the dashboards: `packages/ui/src/components/`.
+  Websites use Tailwind CSS alone.
+[%- end %]
+- The API: `api/openapi.yaml`, then `make generate`, which writes
+  `packages/api-client/src/schema.gen.ts`.
+
+[% end -%]
 ## Stack
 
 - Backend: Go, [% .FrameworkName %], [% .DatabaseName %] through `database/sql`; a modular
   monolith on `:3000`, API under `/api/v1`
+[%- if .Monorepo %]
+- Apps: React, TypeScript, TanStack Query, React Hook Form + Zod, Tailwind; each
+  dev server forwards `/api` to the backend
 [%- if .Vite %]
+- React + Vite apps: TanStack Router
+[%- end %]
+[%- if .Next %]
+- Next.js apps: App Router, Server Components. Read the docs that ship with
+  Next.js, in the app's `node_modules/next/dist/docs/`, before writing Next.js
+  code
+[%- end %]
+- Workspace: pnpm links the apps and packages, and Nx runs their type checks,
+  tests and builds. Versions are in `pnpm-workspace.yaml`, under `catalog`
+[%- else if .Vite %]
 - Frontend: React, Vite, TypeScript, TanStack Router and Query, React Hook
   Form + Zod, Tailwind; dev server on `:5173`, which forwards `/api` to the
   backend
-[%- end %]
-[%- if .Next %]
+[%- else if .Next %]
 - Frontend: Next.js (App Router, Server Components), TypeScript, TanStack
   Query, React Hook Form + Zod, Tailwind; dev server on `:3001`, which forwards
   `/api` to the backend. Read the docs that ship with Next.js, in
   `frontend/node_modules/next/dist/docs/`, before writing Next.js code
+[%- end %]
+[%- if and .Dashboard (not .Monorepo) %]
+- The frontend is a dashboard: build its screens from the shadcn/ui components in
+  `frontend/src/components/ui/`
 [%- end %]
 - Contract: `api/openapi.yaml`; the server interface[% if .Frontend %] and the client are[% else %] is[% end %]
   generated from it
@@ -86,11 +127,11 @@ Whenever you talk to them, follow
 ## Commands
 
 ```bash
-make install           # [% if .Frontend %]frontend packages and [% end %]Go modules
+make install           # [% if .Monorepo %]the apps' packages and [% else if .Frontend %]frontend packages and [% end %]Go modules
 [%- if ne .Database "sqlite" %]
 make db                # start the database (docker compose)
 [%- end %]
-make dev               # backend :3000[% if .Frontend %] + frontend :[% .FrontendPort %][% end %]
+make dev               # backend :3000[% if .Monorepo %] + every app[% else if .Frontend %] + frontend :[% .FrontendPort %][% end %]
 make generate          # after changing api/openapi.yaml
 make lint && make test # must pass before a change is done
 make check             # everything CI runs[% if .Frontend %], including e2e[% end %]
@@ -101,7 +142,7 @@ make check             # everything CI runs[% if .Frontend %], including e2e[% e
 
 1. **Contract first.** Change `api/openapi.yaml`, run `make generate`, then
    write the code. Never edit generated code by hand
-   (`backend/internal/api/api.gen.go`[% if .Frontend %], `frontend/src/api/schema.gen.ts`[% end %]);
+   (`backend/internal/api/api.gen.go`[% if .Monorepo %], `packages/api-client/src/schema.gen.ts`[% else if .Frontend %], `frontend/src/api/schema.gen.ts`[% end %]);
    `make check-generated` fails when it is stale.
 2. Every endpoint states its auth requirement in the contract's `security`
    (`[]` for anonymous).
@@ -113,7 +154,14 @@ make check             # everything CI runs[% if .Frontend %], including e2e[% e
    text is logged, never sent.
 5. Every behaviour change has tests: the service with a fake repository, and
    the HTTP flow in `internal/app` when an endpoint changes.
-[%- if .SharedFolder %]
+[%- if .Monorepo %]
+6. An app's code is organised by feature in `apps/<name>/src/features/<name>/`,
+   and `apps/<name>/src/app/` composes the features into pages. A feature never
+   imports another feature, an app never imports another app, and a package never
+   imports an app. Components never call `fetch`: server calls go through the
+   app's client in `@/lib/api-client`, wrapped in TanStack Query hooks. ESLint
+   enforces these.
+[%- else if .SharedFolder %]
 6. Frontend code is organised by feature in `frontend/src/features/<name>/`.
    Components never call `fetch`; server calls go through the generated client
    in `@/shared/api`, wrapped in TanStack Query hooks.
@@ -127,7 +175,11 @@ make check             # everything CI runs[% if .Frontend %], including e2e[% e
 [% if .Frontend %]7[% else %]6[% end %]. Don't add or upgrade a dependency unless the task needs it. Versions
    are pinned exactly.
 
-[% if .Frontend -%]
+[% if .Monorepo -%]
+`backend/internal/modules/notes` is the sample module, and
+`apps/<name>/src/features/notes` its page in each app. Copy their shape for new
+work.
+[%- else if .Frontend -%]
 `backend/internal/modules/notes` is the sample module, and
 `frontend/src/features/notes` its page. Copy their shape for new work.
 [%- else -%]
