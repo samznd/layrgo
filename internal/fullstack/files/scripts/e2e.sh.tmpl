@@ -39,9 +39,11 @@ PORT=3000 .e2e/server >.e2e/backend.log 2>&1 &
 [%- end %]
 pids+=($!)
 [%- if .Monorepo %]
+[%- if .Next %]
+pnpm exec nx run-many -t build --projects=[% .NextProjects %]
+[%- end %]
 [%- range .Apps %]
 [%- if .Next %]
-(cd apps/[% .Name %] && pnpm run --silent build)
 (cd apps/[% .Name %] && exec pnpm exec next start --port [% .Port %]) >.e2e/app-[% .Name %].log 2>&1 &
 [%- else %]
 (cd apps/[% .Name %] && exec pnpm exec vite --port [% .Port %] --strictPort) >.e2e/app-[% .Name %].log 2>&1 &

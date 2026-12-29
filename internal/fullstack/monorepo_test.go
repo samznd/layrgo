@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"path"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -193,9 +194,9 @@ func TestMonorepoPackagesMatchOneApp(t *testing.T) {
 			}
 			delete(versions, name)
 		}
-		// The packages are linted as Vite apps are, so a project with only
-		// Next.js apps has these too.
-		for _, name := range []string{"@eslint/js", "eslint-plugin-react-hooks", "eslint-plugin-react-refresh", "globals", "typescript-eslint"} {
+		// Only a monorepo has Nx. The packages are linted as Vite apps are, so
+		// a project with only Next.js apps has the others too.
+		for _, name := range []string{"nx", "@eslint/js", "eslint-plugin-react-hooks", "eslint-plugin-react-refresh", "globals", "typescript-eslint"} {
 			delete(versions, name)
 		}
 		if len(versions) > 0 {
@@ -243,6 +244,52 @@ func TestTrimLockfile(t *testing.T) {
 	} {
 		if _, err := trimLockfile(src, map[string]importer{"packages/api-client": imp}); err == nil || !strings.Contains(err.Error(), name) {
 			t.Errorf("err = %v, want %q", err, name)
+		}
+	}
+}
+
+// Nx caches the output each kind of app has, asks nothing and reports nothing.
+func TestMonorepoNx(t *testing.T) {
+	for _, tc := range []struct {
+		apps    []project.App
+		outputs []string
+		env     bool
+		builds  string
+	}{
+		{[]project.App{website("web", FrontendNext), dashboard("admin", FrontendVite)}, []string{"{projectRoot}/dist", "{projectRoot}/.next", "!{projectRoot}/.next/cache"}, true, "--projects=@repo/web\n"},
+		{[]project.App{website("web", FrontendNext), website("blog", FrontendNext)}, []string{"{projectRoot}/.next", "!{projectRoot}/.next/cache"}, true, "--projects=@repo/web,@repo/blog\n"},
+		{[]project.App{website("web", FrontendVite), website("blog", FrontendVite)}, []string{"{projectRoot}/dist"}, false, ""},
+	} {
+		files := monorepoFiles(t, tc.apps...)
+		var nx struct {
+			Analytics           *bool
+			NeverConnectToCloud bool
+			TargetDefaults      map[string]struct {
+				Cache   bool
+				Inputs  []any
+				Outputs []string
+			}
+		}
+		if err := json.Unmarshal([]byte(files["nx.json"]), &nx); err != nil {
+			t.Fatalf("%v\n%s", err, files["nx.json"])
+		}
+		if nx.Analytics == nil || *nx.Analytics || !nx.NeverConnectToCloud {
+			t.Errorf("Nx reports usage or connects to its cloud:\n%s", files["nx.json"])
+		}
+		build := nx.TargetDefaults["build"]
+		if !slices.Equal(build.Outputs, tc.outputs) {
+			t.Errorf("%v: outputs %q, want %q", tc.apps, build.Outputs, tc.outputs)
+		}
+		if got := strings.Contains(files["nx.json"], "BACKEND_URL"); got != tc.env {
+			t.Errorf("%v: BACKEND_URL is an input: %t, want %t", tc.apps, got, tc.env)
+		}
+		for _, rel := range []string{"Makefile", "scripts/e2e.sh"} {
+			if tc.builds == "" && strings.Contains(files[rel], "-t build") || !strings.Contains(files[rel], tc.builds) {
+				t.Errorf("%v: %s doesn't build %q:\n%s", tc.apps, rel, tc.builds, files[rel])
+			}
+		}
+		if _, ok := nx.TargetDefaults["lint"]; ok || !strings.Contains(files["package.json"], `"lint": "eslint . `) {
+			t.Error("ESLint has to run from the root: in an app's folder it misses imports from other apps")
 		}
 	}
 }

@@ -168,7 +168,6 @@ Left out so that this milestone stays small. Each would be its own decision.
 | Several backend services, with an executable each under `cmd/` | A real project that has to deploy parts of its backend on their own. Modules already keep their boundaries, so nothing here gets in the way |
 | `configs/` and `deployments/` | More than one file to put in them |
 | `packages/config` | Settings that root files can't share |
-| Turborepo | `make check` in a monorepo getting slow enough that skipping unchanged apps matters |
 | A monorepo for one app | People asking for it |
 | Moving an existing project to the monorepo | Projects made by Layrgo that gain a second app |
 | Storybook | A design system too big to see in the apps |
@@ -187,6 +186,9 @@ and website apps. The recommended answer was chosen for each of these:
    runs every time. (b) Turborepo on top, which skips what hasn't changed: one
    more tool and settings file. **Recommended: (a)**; with two apps there's
    little to skip, and Turborepo can be added later without moving files.
+   **Changed on 2026-12-30:** the maintainer chose Nx. It runs and caches the
+   type checks, tests and builds, on top of the pnpm workspace, which still
+   installs and links the packages (`specs/features/048-m7-nx`).
 2. **A project whose only app is a dashboard.** (a) It gets shadcn/ui too, in
    `frontend/src/components/ui`, with today's layout and no workspace. (b)
    shadcn/ui only in the monorepo; one app always uses Tailwind CSS alone.

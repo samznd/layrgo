@@ -3,9 +3,9 @@
 # them pinned exactly, with their lockfiles: the websites (files/frontend-vite
 # and files/frontend-next), the dashboards (files/dashboard-vite and
 # files/dashboard-next), and the monorepo (files/monorepo/root), whose catalog
-# gets the same versions. It prints what changed, as Markdown, for a pull
-# request. It doesn't test anything: run the full-stack integration test
-# afterwards (the frontend-updates workflow does).
+# gets the same versions, and the latest Nx. It prints what changed, as
+# Markdown, for a pull request. It doesn't test anything: run the full-stack
+# integration test afterwards (the frontend-updates workflow does).
 #
 # Usage: scripts/update-frontend.sh > summary.md
 set -euo pipefail
@@ -83,13 +83,20 @@ for frontend in frontend-vite frontend-next dashboard-vite dashboard-next; do
   fi
 done
 
-# The monorepo: the versions above, in its catalog, and a lockfile made for
-# every kind of app.
+# The monorepo: the versions above and the latest Nx, which only it has, in its
+# catalog, and a lockfile made for every kind of app.
 root="internal/fullstack/files/monorepo/root"
+nx_before=$(sed -n 's/^  nx: \([0-9].*\)$/\1/p' "$root/pnpm-workspace.yaml.tmpl")
+nx=$(cd "$work" && pnpm view nx version)
+if ! [[ "$nx" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "no exact version for nx: $nx" >&2
+  exit 1
+fi
+if [ "$nx" != "$nx_before" ]; then echo "| monorepo | \`nx\` | $nx_before | $nx |"; fi
 node -e '
   const fs = require("fs");
-  const [workspace, ...packages] = process.argv.slice(1);
-  const versions = {};
+  const [workspace, nx, ...packages] = process.argv.slice(1);
+  const versions = { nx };
   for (const file of packages) {
     const pkg = JSON.parse(fs.readFileSync(file, "utf8"));
     Object.assign(versions, pkg.dependencies, pkg.devDependencies);
@@ -102,7 +109,7 @@ node -e '
     return line.slice(0, line.lastIndexOf(": ") + 2) + versions[name];
   });
   fs.writeFileSync(workspace, before + "\ncatalog:\n" + catalog.join("\n") + rest.slice(end));
-' "$root/pnpm-workspace.yaml.tmpl" "$work"/*/package.json
+' "$root/pnpm-workspace.yaml.tmpl" "$nx" "$work"/*/package.json
 
 mkdir "$work/monorepo"
 go run ./internal/fullstack/lockworkspace "$work/monorepo"
@@ -116,5 +123,5 @@ cp "$root/pnpm-lock.yaml.tmpl" "$work/monorepo/pnpm-lock.yaml"
 )
 if ! cmp -s "$root/pnpm-lock.yaml.tmpl" "$work/monorepo/pnpm-lock.yaml"; then
   cp "$work/monorepo/pnpm-lock.yaml" "$root/pnpm-lock.yaml.tmpl"
-  echo "| monorepo | (its catalog and lockfile) | | the same versions |"
+  echo "| monorepo | (its catalog and lockfile) | | the versions above |"
 fi

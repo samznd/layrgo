@@ -1,0 +1,123 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 048-m7-nx
+revision: 9
+depth: standard
+status: completed
+risks: [dependency]
+units:
+  - id: U1
+    title: Nx in the monorepo's templates
+    status: completed
+    depends_on: []
+    criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-7]
+    checks: [fmt, test, vet]
+    definition: 0d4b711169f3b6ecae1355b6355b07312b7f2548e6989207e3aa8ef7e2d34093
+  - id: U2
+    title: Weekly updates
+    status: completed
+    depends_on: [U1]
+    criteria: [AC-6]
+    checks: [fmt, test, vet]
+    definition: ac6a92365203b67593d320aa95fae52e79a89841622d4480017a72fad4712420
+approvals:
+  - gate: plan
+    decision: approved
+    by: samzd
+    at: 2026-12-29T21:03:44Z
+    risks: [dependency]
+    spec_hash: d8cf3a447adc4e4706fad20b8746bbe3f697466be138fde3a711cd91e77ca54c
+    plan_hash: ec9ecd0fec57e444ad24c0c8557ee29c9ab10de2fb511014c5aa5866c2439a97
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 07a69299bc4564112a5fa9796d760dac158f791c
+    clean: true
+    spec_hash: d8cf3a447adc4e4706fad20b8746bbe3f697466be138fde3a711cd91e77ca54c
+    at: 2026-12-29T21:13:11Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 07a69299bc4564112a5fa9796d760dac158f791c
+    clean: true
+    spec_hash: d8cf3a447adc4e4706fad20b8746bbe3f697466be138fde3a711cd91e77ca54c
+    at: 2026-12-29T21:13:25Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 07a69299bc4564112a5fa9796d760dac158f791c
+    clean: true
+    spec_hash: d8cf3a447adc4e4706fad20b8746bbe3f697466be138fde3a711cd91e77ca54c
+    at: 2026-12-29T21:13:25Z
+  - unit: U2
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 7e8d86f07335e781b4f4089e3750eb620bd6e8a6
+    clean: true
+    spec_hash: d8cf3a447adc4e4706fad20b8746bbe3f697466be138fde3a711cd91e77ca54c
+    at: 2026-12-29T21:18:09Z
+  - unit: U2
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 7e8d86f07335e781b4f4089e3750eb620bd6e8a6
+    clean: true
+    spec_hash: d8cf3a447adc4e4706fad20b8746bbe3f697466be138fde3a711cd91e77ca54c
+    at: 2026-12-29T21:18:22Z
+  - unit: U2
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 7e8d86f07335e781b4f4089e3750eb620bd6e8a6
+    clean: true
+    spec_hash: d8cf3a447adc4e4706fad20b8746bbe3f697466be138fde3a711cd91e77ca54c
+    at: 2026-12-29T21:18:23Z
+history:
+  - at: 2026-12-29T21:01:43Z
+    by: samzd
+    to: draft
+    reason: created
+  - at: 2026-12-29T21:03:44Z
+    by: samzd
+    from: draft
+    to: ready
+    reason: plan approved
+  - at: 2026-12-29T21:13:10Z
+    by: samzd
+    unit: U1
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-29T21:13:10Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-29T21:13:25Z
+    by: samzd
+    unit: U1
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-29T21:18:09Z
+    by: samzd
+    unit: U2
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-29T21:18:23Z
+    by: samzd
+    unit: U2
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-29T21:18:23Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed

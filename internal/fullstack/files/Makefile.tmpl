@@ -85,11 +85,7 @@ test:
 # The production build is where Next.js checks its own rules, such as data
 # that isn't cached loading inside <Suspense>.
 [%- if .Monorepo %]
-[%- range .Apps %]
-[%- if .Next %]
-	cd apps/[% .Name %] && pnpm run --silent build
-[%- end %]
-[%- end %]
+	pnpm exec nx run-many -t build --projects=[% .NextProjects %]
 [%- else %]
 	cd frontend && pnpm run --silent build
 [%- end %]

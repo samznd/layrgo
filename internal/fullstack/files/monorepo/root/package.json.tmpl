@@ -11,8 +11,8 @@
     "generate": "pnpm --filter @repo/api-client run generate",
     "lint": "eslint . && prettier --check apps packages \"*.{js,json}\"",
     "format": "prettier --write apps packages \"*.{js,json}\"",
-    "typecheck": "pnpm -r run typecheck",
-    "test": "pnpm -r run test"
+    "typecheck": "nx run-many -t typecheck",
+    "test": "nx run-many -t test"
   },
   "devDependencies": {
     "@eslint/js": "catalog:",
@@ -27,6 +27,7 @@
     "eslint-plugin-react-hooks": "catalog:",
     "eslint-plugin-react-refresh": "catalog:",
     "globals": "catalog:",
+    "nx": "catalog:",
     "prettier": "catalog:",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:"

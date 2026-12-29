@@ -148,6 +148,7 @@ type data struct {
 	UI            string    // where shadcn/ui's components are imported from
 	Monorepo      bool      // several apps, in a workspace; the fields above are then true when any app is
 	Apps          []appData // the apps of a monorepo
+	NextProjects  string    // the Next.js apps of a monorepo, as Nx's --projects takes them
 	AppName       string    // the app a file is for, in a monorepo
 	SharedFolder  bool      // the frontend has the layout of v2.2.1 and earlier
 	SDD           bool
