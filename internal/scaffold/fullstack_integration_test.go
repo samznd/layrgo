@@ -1,6 +1,7 @@
 package scaffold_test
 
 import (
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -319,16 +320,32 @@ func checkNxCache(t *testing.T, root string, apps []project.App) {
 	t.Helper()
 	const api, ui = "@repo/api-client", "@repo/ui"
 	first, second := "@repo/"+apps[0].Name, "@repo/"+apps[1].Name
-	// ran returns the tasks that weren't in the cache.
+	// ran returns the tasks that weren't in the cache. It reads the record Nx
+	// keeps of its last run, as what Nx prints depends on where it runs.
 	ran := func(targets ...string) []string {
 		t.Helper()
-		cmd := append([]string{"pnpm", "exec", "nx", "run-many", "--output-style=static", "-t"}, targets...)
-		out := run(t, root, cmd...)
+		run(t, root, append([]string{"pnpm", "exec", "nx", "run-many", "-t"}, targets...)...)
+		b, err := os.ReadFile(filepath.Join(os.Getenv("NX_CACHE_DIRECTORY"), "run.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var last struct {
+			Tasks []struct{ TaskID, CacheStatus string }
+		}
+		if err := json.Unmarshal(b, &last); err != nil {
+			t.Fatal(err)
+		}
+		if len(last.Tasks) == 0 {
+			t.Fatalf("Nx's record of its run has no tasks:\n%s", b)
+		}
 		var tasks []string
-		for _, line := range strings.Split(out, "\n") {
-			name, ok := strings.CutPrefix(strings.TrimSpace(line), "> nx run ")
-			if ok && !strings.Contains(name, "[") {
-				tasks = append(tasks, strings.Fields(name)[0])
+		for _, task := range last.Tasks {
+			switch task.CacheStatus {
+			case "cache-miss":
+				tasks = append(tasks, task.TaskID)
+			case "local-cache-hit", "local-cache-kept-existing":
+			default:
+				t.Fatalf("Nx's record has cache status %q for %q", task.CacheStatus, task.TaskID)
 			}
 		}
 		return tasks
