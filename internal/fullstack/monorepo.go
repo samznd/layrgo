@@ -30,11 +30,16 @@ const monorepoUI = "@repo/ui/components"
 func (o Options) renderMonorepo(r *renderer, d data) error {
 	apps := appsWithPorts(o.Apps)
 	d.Monorepo, d.Frontend, d.UI, d.Apps = true, true, monorepoUI, apps
+	var next []string
 	for _, a := range o.Apps {
+		if a.Framework == FrontendNext {
+			next = append(next, "@repo/"+a.Name)
+		}
 		d.Vite = d.Vite || a.Framework == FrontendVite
 		d.Next = d.Next || a.Framework == FrontendNext
 		d.Dashboard = d.Dashboard || a.Kind == project.KindDashboard
 	}
+	d.NextProjects = strings.Join(next, ",")
 	if err := r.walk(d, monorepoRoot(d.Dashboard)); err != nil {
 		return err
 	}
