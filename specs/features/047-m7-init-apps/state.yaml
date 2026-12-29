@@ -1,14 +1,14 @@
 # Written by layrgo. Change it with "layrgo spec" commands, not by hand.
 version: 1
 id: 047-m7-init-apps
-revision: 2
+revision: 5
 depth: standard
-status: ready
+status: active
 risks: []
 units:
   - id: U1
     title: The apps from flags, and what's recorded
-    status: pending
+    status: completed
     depends_on: []
     criteria: [AC-1, AC-2, AC-4, AC-5, AC-6]
     checks: [fmt, test, vet]
@@ -35,7 +35,31 @@ approvals:
     risks: []
     spec_hash: 564da2f1c37fb844daa80183b46b438dbd20bf4b8864da586b360167fee64005
     plan_hash: e74cb67ce239e7070e106f9f58fa7a927a59a8021a368290a0b7a26e6cb5e9be
-evidence: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: d238aa7a90156f8433e93c33e6dd69c2d160fb46
+    clean: true
+    spec_hash: 564da2f1c37fb844daa80183b46b438dbd20bf4b8864da586b360167fee64005
+    at: 2026-12-29T21:23:02Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: d238aa7a90156f8433e93c33e6dd69c2d160fb46
+    clean: true
+    spec_hash: 564da2f1c37fb844daa80183b46b438dbd20bf4b8864da586b360167fee64005
+    at: 2026-12-29T21:23:14Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: d238aa7a90156f8433e93c33e6dd69c2d160fb46
+    clean: true
+    spec_hash: 564da2f1c37fb844daa80183b46b438dbd20bf4b8864da586b360167fee64005
+    at: 2026-12-29T21:23:15Z
 history:
   - at: 2026-12-29T20:54:10Z
     by: samzd
@@ -46,3 +70,20 @@ history:
     from: draft
     to: ready
     reason: plan approved
+  - at: 2026-12-29T21:23:01Z
+    by: samzd
+    unit: U1
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-29T21:23:01Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-29T21:23:15Z
+    by: samzd
+    unit: U1
+    from: active
+    to: completed
+    reason: every check passed
