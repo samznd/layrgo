@@ -9,7 +9,7 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   server: {
-    port: 5173,
+    port: [% .FrontendPort %],
     // The Go backend serves the API; the dev server forwards /api to it.
     proxy: { "/api": "http://localhost:3000" },
   },

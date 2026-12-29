@@ -35,12 +35,12 @@ jobs:
 [%- if .Frontend %]
       - uses: pnpm/action-setup@v6
         with:
-          package_json_file: frontend/package.json
+          package_json_file: [% if not .Monorepo %]frontend/[% end %]package.json
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: frontend/pnpm-lock.yaml
+          cache-dependency-path: [% if not .Monorepo %]frontend/[% end %]pnpm-lock.yaml
 [%- end %]
       - run: make install
       - run: make check-generated

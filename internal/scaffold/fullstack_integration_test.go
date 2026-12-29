@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samznd/layrgo/v2/internal/project"
 	"github.com/samznd/layrgo/v2/internal/scaffold"
 )
 
@@ -179,4 +180,126 @@ func TestFullStackIntegration_Frontend(t *testing.T) {
 			run(t, root, "make", "check")
 		})
 	}
+}
+
+// Two monorepos, which between them have every kind of app with every
+// framework: each passes its own checks, Cypress included, has the lockfile
+// pnpm would write, and has lint rules that keep its apps apart.
+func TestFullStackIntegration_Monorepo(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping integration test in short mode")
+	}
+	if os.Getenv("LAYRGO_IT_FRONTEND") != "1" {
+		if _, err := exec.LookPath("pnpm"); err != nil {
+			t.Skip("pnpm not found; set LAYRGO_IT_FRONTEND=1 to require it")
+		}
+	}
+	for name, apps := range map[string][]project.App{
+		"next website, vite dashboard": {
+			{Name: "web", Kind: project.KindWebsite, Framework: "nextjs"},
+			{Name: "admin", Kind: project.KindDashboard, Framework: "vite"},
+		},
+		"vite website, next dashboard": {
+			{Name: "site", Kind: project.KindWebsite, Framework: "vite"},
+			{Name: "back-office", Kind: project.KindDashboard, Framework: "nextjs"},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			root := scaffoldConfigIT(t, scaffold.Config{Database: "sqlite", Apps: apps})
+			run(t, root, "make", "check")
+
+			lockfile := filepath.Join(root, "pnpm-lock.yaml")
+			before, err := os.ReadFile(lockfile)
+			if err != nil {
+				t.Fatal(err)
+			}
+			run(t, root, "pnpm", "install", "--lockfile-only", "--no-frozen-lockfile")
+			after, err := os.ReadFile(lockfile)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(before) != string(after) {
+				t.Error("pnpm install changes the lockfile the project was made with")
+			}
+
+			website, dashboard := apps[0].Name, apps[1].Name
+			lib := func(app string) string { return "apps/" + app + "/src/lib/broken.ts" }
+			for _, broken := range []struct{ rule, file, code string }{
+				{"an app imports another", lib(website), `export { api } from "../../../` + dashboard + `/src/lib/api-client";`},
+				{"an app imports another", lib(dashboard), `export { api } from "../../../` + website + `/src/lib/api-client";`},
+				{"a package imports an app", "packages/api-client/src/broken.ts", `export { api } from "../../../apps/` + website + `/src/lib/api-client";`},
+				{"shared code imports a feature", lib(website), `export { NotesList } from "@/features/notes/components/notes-list";`},
+				{"shared code imports a feature", lib(dashboard), `export { NotesList } from "@/features/notes/components/notes-list";`},
+			} {
+				file := filepath.Join(root, filepath.FromSlash(broken.file))
+				if err := os.WriteFile(file, []byte(broken.code+"\n"), 0o644); err != nil {
+					t.Fatal(err)
+				}
+				out, err := tryRun(root, "pnpm", "exec", "eslint", broken.file)
+				if err == nil || !strings.Contains(out, "boundaries/dependencies") {
+					t.Errorf("%s (%s): lint allows it: %v\n%s", broken.rule, broken.file, err, out)
+				}
+				if err := os.Remove(file); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			// A colour in the theme reaches every app's build, and only the
+			// dashboard's has shadcn/ui's components.
+			theme := filepath.Join(root, "packages", "ui", "src", "theme.css")
+			css, err := os.ReadFile(theme)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(theme, append(css, "\n:root {\n  --primary: #12ab56;\n}\n"...), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			run(t, root, "pnpm", "-r", "run", "build")
+			for _, app := range apps {
+				built := filepath.Join(root, "apps", app.Name, "dist")
+				if app.Framework == "nextjs" {
+					built = filepath.Join(root, "apps", app.Name, ".next", "static")
+				}
+				if !builtFilesContain(t, built, "#12ab56") {
+					t.Errorf("%s doesn't have the theme's new colour", app.Name)
+				}
+				if got, want := builtFilesContain(t, built, "data-slot"), app.Kind == project.KindDashboard; got != want {
+					t.Errorf("%s has shadcn/ui components: %t, want %t", app.Name, got, want)
+				}
+			}
+
+			// A contract change that the apps' code doesn't match.
+			contract := filepath.Join(root, "packages", "api-client", "src", "schema.gen.ts")
+			types, err := os.ReadFile(contract)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(contract, []byte(strings.ReplaceAll(string(types), "createdAt:", "madeAt:")), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			for _, app := range apps {
+				if out, err := tryRun(root, "pnpm", "--filter", "@repo/"+app.Name, "run", "typecheck"); err == nil {
+					t.Errorf("%s still type checks after a contract change:\n%s", app.Name, out)
+				}
+			}
+		})
+	}
+}
+
+func builtFilesContain(t *testing.T, dir, text string) bool {
+	t.Helper()
+	found, files := false, 0
+	err := filepath.WalkDir(dir, func(p string, e os.DirEntry, err error) error {
+		if err != nil || e.IsDir() {
+			return err
+		}
+		files++
+		b, err := os.ReadFile(p)
+		found = found || strings.Contains(string(b), text)
+		return err
+	})
+	if err != nil || files == 0 {
+		t.Fatalf("no build in %s: %v", dir, err)
+	}
+	return found
 }

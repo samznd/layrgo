@@ -1,6 +1,10 @@
+[% if .Monorepo -%]
+/* The look every app shares: colours, corners and type, as a Tailwind CSS theme. */
+[%- else -%]
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./shadcn.css";
+[%- end %]
 
 @custom-variant dark (&:is(.dark *));
 

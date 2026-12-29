@@ -4,11 +4,11 @@
 [%- if ne .Database "sqlite" %]
 #   make db               start the development and test databases (docker compose)
 [%- end %]
-#   make dev              backend on :3000[% if .Frontend %] and frontend on :[% .FrontendPort %], together[% end %]
+#   make dev              backend on :3000[% if .Monorepo %][% range .Apps %], [% .Name %] on :[% .Port %][% end %], together[% else if .Frontend %] and frontend on :[% .FrontendPort %], together[% end %]
 #   make generate         regenerate code from api/openapi.yaml
 #   make check-generated  fail if generated code is stale (CI runs this)
 #   make lint             formatting, vet[% if .Frontend %], ESLint, Prettier, type check[% end %]
-#   make test             backend tests (with -race)[% if .Vite %] and frontend unit tests[% end %][% if .Next %], frontend unit tests and its production build[% end %]
+#   make test             backend tests (with -race)[% if .Next %], frontend unit tests and [% if .Monorepo %]Next.js production builds[% else %]its production build[% end %][% else if .Frontend %] and frontend unit tests[% end %]
 [%- if ne .Database "sqlite" %]
 #   make test-db          make test, including the tests that need a database
 [%- end %]
@@ -19,14 +19,16 @@
 
 .PHONY: install dev generate check-generated lint test check[% if ne .Database "sqlite" %] db test-db[% end %][% if .Frontend %] e2e[% end %]
 
-GENERATED := backend/internal/api/api.gen.go[% if .Frontend %] frontend/src/api/schema.gen.ts[% end %]
+GENERATED := backend/internal/api/api.gen.go[% if .Monorepo %] packages/api-client/src/schema.gen.ts[% else if .Frontend %] frontend/src/api/schema.gen.ts[% end %]
 [%- if eq .Database "postgres" %]
 TEST_DATABASE_URL_LOCAL := postgres://app:app@localhost:5433/app_test?sslmode=disable
 [%- end %]
 
 install:
 	cd backend && go mod download
-[%- if .Frontend %]
+[%- if .Monorepo %]
+	pnpm install --frozen-lockfile
+[%- else if .Frontend %]
 	cd frontend && pnpm install --frozen-lockfile
 [%- end %]
 [%- if ne .Database "sqlite" %]
@@ -40,7 +42,9 @@ dev:
 
 generate:
 	cd backend && go generate ./internal/api/
-[%- if .Frontend %]
+[%- if .Monorepo %]
+	pnpm run --silent generate
+[%- else if .Frontend %]
 	cd frontend && pnpm run --silent generate
 [%- end %]
 
@@ -60,7 +64,9 @@ check-generated:
 lint:
 	@out=$$(cd backend && gofmt -l .); if [ -n "$$out" ]; then echo "gofmt needed:"; echo "$$out"; exit 1; fi
 	cd backend && go vet ./...
-[%- if .Frontend %]
+[%- if .Monorepo %]
+	pnpm run --silent lint && pnpm run --silent typecheck
+[%- else if .Frontend %]
 	cd frontend && pnpm run --silent lint && pnpm run --silent typecheck
 [%- end %]
 
@@ -70,14 +76,23 @@ test:
 [%- else %]
 	cd backend && go test -race -p 1 ./...
 [%- end %]
-[%- if .Vite %]
+[%- if .Monorepo %]
+	pnpm run --silent test
+[%- else if .Frontend %]
 	cd frontend && pnpm run --silent test
 [%- end %]
 [%- if .Next %]
-	cd frontend && pnpm run --silent test
 # The production build is where Next.js checks its own rules, such as data
 # that isn't cached loading inside <Suspense>.
+[%- if .Monorepo %]
+[%- range .Apps %]
+[%- if .Next %]
+	cd apps/[% .Name %] && pnpm run --silent build
+[%- end %]
+[%- end %]
+[%- else %]
 	cd frontend && pnpm run --silent build
+[%- end %]
 [%- end %]
 [%- if ne .Database "sqlite" %]
 

@@ -35,7 +35,7 @@ export function NoteForm() {
           className="mt-1 w-full rounded border px-2 py-1"
           aria-invalid={errors.title ? true : undefined}
         />
-        {errors.title && <p className="text-sm text-red-600">{errors.title.message}</p>}
+        {errors.title && <p className="text-sm [% if .Monorepo %]text-destructive[% else %]text-red-600[% end %]">{errors.title.message}</p>}
       </div>
       <div>
         <label htmlFor="body" className="block text-sm font-medium">
@@ -46,17 +46,17 @@ export function NoteForm() {
           {...register("body")}
           className="mt-1 w-full rounded border px-2 py-1"
         />
-        {errors.body && <p className="text-sm text-red-600">{errors.body.message}</p>}
+        {errors.body && <p className="text-sm [% if .Monorepo %]text-destructive[% else %]text-red-600[% end %]">{errors.body.message}</p>}
       </div>
       {createNote.error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm [% if .Monorepo %]text-destructive[% else %]text-red-600[% end %]">
           {createNote.error.message}
         </p>
       )}
       <button
         type="submit"
         disabled={createNote.isPending}
-        className="rounded bg-slate-900 px-3 py-1 text-white disabled:opacity-50"
+        className="rounded [% if .Monorepo %]bg-primary[% else %]bg-slate-900[% end %] px-3 py-1 [% if .Monorepo %]text-primary-foreground[% else %]text-white[% end %] disabled:opacity-50"
       >
         Add note
       </button>
