@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 049-nx-test-on-github
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: The monorepo test works on GitHub Actions
+    status: completed
+    depends_on: []
+    criteria: [AC-1]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 5e25cc5606fcd756f31f8830c48059acd1787344
+    clean: true
+    spec_hash: a953a5b05977fd926dbb0da641e9ca6e8988f5c2ab54556c74bde9d95ccc81c7
+    at: 2026-12-29T21:45:04Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 5e25cc5606fcd756f31f8830c48059acd1787344
+    clean: true
+    spec_hash: a953a5b05977fd926dbb0da641e9ca6e8988f5c2ab54556c74bde9d95ccc81c7
+    at: 2026-12-29T21:45:16Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 5e25cc5606fcd756f31f8830c48059acd1787344
+    clean: true
+    spec_hash: a953a5b05977fd926dbb0da641e9ca6e8988f5c2ab54556c74bde9d95ccc81c7
+    at: 2026-12-29T21:45:17Z
+history:
+  - at: 2026-12-29T21:45:03Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-29T21:45:03Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-29T21:45:17Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed
