@@ -167,7 +167,7 @@ handler, service, repository and migrations. The project's own CI fails when:
 
 ## Installation
 
-**Requirements:** Go 1.23+. The frontend needs Node 22 and pnpm 8.
+**Requirements:** Go 1.23+. The frontend needs Node 22 and pnpm 12.
 
 ```bash
 go install github.com/samznd/layrgo/v2/cmd/layrgo@latest
@@ -294,7 +294,7 @@ scripts/sdd-eval/selftest.sh                           # every scenario still pr
 scripts/sdd-eval/prepare.sh cursor min-01-small-fix ~/sdd-runs/cursor/min-01/1
 ```
 
-The docs site lives in `website/` (VitePress, pnpm):
+The docs site lives in `website/` (VitePress, pnpm 12):
 
 ```bash
 cd website && pnpm install

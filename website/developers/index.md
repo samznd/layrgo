@@ -10,7 +10,8 @@ start with [How it works](../guide/how-it-works).
   committed code.
 - For the generated app: PostgreSQL running somewhere (or Docker, for
   `make db`). SQLite needs nothing extra.
-- With the frontend: Node 22 and pnpm 8. Every project uses `make`.
+- With the frontend: Node 22 and [pnpm 12](https://pnpm.io/installation).
+  Every project uses `make`.
 
 An AI coding assistant is optional: you and an assistant use the same commands.
 [Build a feature by hand](./build-a-feature) shows the whole workflow without

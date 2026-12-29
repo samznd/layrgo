@@ -93,6 +93,10 @@ pnpm build            # production build
 pnpm e2e              # Cypress; needs the stack running; prefer `make e2e`
 ```
 
+pnpm 12 is pinned in `package.json`. If a new package needs its install script,
+`pnpm install` fails and names it: ask the person before adding it to
+`allowBuilds` in `pnpm-workspace.yaml`.
+
 At the root: `make generate`, `make check-generated`, `make lint`, `make test`,
 `make e2e` (starts a throwaway backend and the frontend, runs Cypress).
 

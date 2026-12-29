@@ -32,8 +32,8 @@ work. The first asks whether your app has screens: the suggested answer,
 **Next.js** instead when people should find your pages through a search
 engine: its pages are built on a server, so they arrive ready to read. Either
 one needs [Node.js](https://nodejs.org) and
-[pnpm](https://pnpm.io/installation) installed; Layrgo tells you if they're
-missing. Two other questions affect what this guide describes:
+[pnpm](https://pnpm.io/installation) 12 installed; Layrgo tells you if pnpm is
+missing or too old. Two other questions affect what this guide describes:
 
 - **Set up spec-driven development?** Answer Yes. This is what makes the agent
   stop and ask, and it's already the default.

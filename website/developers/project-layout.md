@@ -60,8 +60,10 @@ port 3001.
 
 Both frontends use React 19, TypeScript, TanStack Query, React Hook Form with
 Zod, Tailwind CSS 4, Vitest with Testing Library and MSW, and Cypress, on
-their latest versions, pinned, with a committed `pnpm-lock.yaml`. They share
-one structure: `src/app/` composes the features in `src/features/`, which use
+their latest versions, pinned, with a committed `pnpm-lock.yaml`. pnpm itself is
+pinned in `package.json`, and CI uses that version. A package may run an
+install script only if `pnpm-workspace.yaml` allows it; Cypress is the only one
+that does. Both frontends share one structure: `src/app/` composes the features in `src/features/`, which use
 shared code in `src/lib/` and `src/testing/`. ESLint enforces it: a feature
 never imports another feature or `app/`, names are kebab-case, and every API
 call goes through the generated client. They differ in how pages work:
