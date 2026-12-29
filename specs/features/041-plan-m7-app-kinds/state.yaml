@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 041-plan-m7-app-kinds
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: 'M7 plan: styling by kind of app'
+    status: completed
+    depends_on: []
+    criteria: [AC-1, AC-2, AC-3]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 67fd32a218426a22f7c3c560679cd60c97e24886
+    clean: true
+    spec_hash: e1b662bb1d7fde1a1aa19f7d125bec1c8c47de3a740ee63001174663af7e8393
+    at: 2026-12-29T18:52:07Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 67fd32a218426a22f7c3c560679cd60c97e24886
+    clean: true
+    spec_hash: e1b662bb1d7fde1a1aa19f7d125bec1c8c47de3a740ee63001174663af7e8393
+    at: 2026-12-29T18:52:08Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 67fd32a218426a22f7c3c560679cd60c97e24886
+    clean: true
+    spec_hash: e1b662bb1d7fde1a1aa19f7d125bec1c8c47de3a740ee63001174663af7e8393
+    at: 2026-12-29T18:52:09Z
+history:
+  - at: 2026-12-29T18:52:06Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-29T18:52:06Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-29T18:52:09Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed
