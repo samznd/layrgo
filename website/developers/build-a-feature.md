@@ -14,6 +14,10 @@ git init && layrgo spec hook && git add -A && git commit -m "Project made by lay
 git checkout -b archive-notes
 ```
 
+In [a project with several apps](./project-layout#with-several-apps), the
+backend's part is the same. Where this page says `frontend/`, use the app you're
+changing, such as `apps/web/`.
+
 For a fix or a one-step change you don't need a plan: commit it and run
 `layrgo done`, as in [Small changes](./small-changes).
 

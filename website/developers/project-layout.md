@@ -2,8 +2,9 @@
 
 `layrgo init` makes one kind of project: an OpenAPI contract, a Go backend
 split into business modules (a modular monolith) on `net/http` and
-`database/sql`, and, with `--frontend vite` or `--frontend nextjs`, a React
-frontend built from the same contract.
+`database/sql`, and the React apps you ask for, built from the same contract.
+One app is in `frontend/`; two or more make
+[a monorepo](#with-several-apps).
 
 ```bash
 layrgo init shop --database postgres --frontend vite
@@ -29,7 +30,7 @@ shop/
 │       ├── modules/notes/         the sample module: contract/, handler, service, repository, migrations/
 │       ├── platform/              config, db (migrations, SQL helpers), dbtest, httpx (errors, auth hook)
 │       └── archtest/              fails on cross-module imports, foreign table names and a broken layout
-├── frontend/                      full stack only
+├── frontend/                      with one app
 │   ├── src/api/schema.gen.ts      GENERATED types for the client
 │   ├── src/app/                   pages and routes; composes the features
 │   ├── src/features/notes/        the sample feature: api/ (one file per call) and components/
@@ -51,12 +52,56 @@ shop/
 └── .github/copilot-instructions.md   Copilot's file point to it
 ```
 
+A dashboard also has `src/components/ui/`, with the shadcn/ui components its
+screens are built from, and `components.json`, which shadcn's command reads.
+
+### With several apps
+
+::: info This needs the next release
+So do dashboards, and [`--app`](./cli/init#apps).
+:::
+
+`layrgo init shop --database sqlite --app web=website --app admin=dashboard`
+has the same `api/`, `backend/` and files around them, and these in place of
+`frontend/`:
+
+```text
+shop/
+├── apps/
+│   ├── web/                       a website: src/ and cypress/, as in frontend/ above
+│   └── admin/                     a dashboard
+├── packages/
+│   ├── api-client/                the one API client, and src/schema.gen.ts, GENERATED
+│   └── ui/
+│       ├── src/theme.css          colours, corners and type, for every app
+│       └── src/components/        the dashboards' shadcn/ui components
+├── package.json                   the commands for all of them
+├── pnpm-workspace.yaml            the workspace, and one version of each package
+├── nx.json                        how Nx runs and caches the type checks, tests and builds
+├── eslint.config.js               the rules for every app and package
+└── tsconfig.base.json             the TypeScript settings they extend
+```
+
+| To change | Go to |
+|---|---|
+| One app's pages and features | `apps/<name>/src/` |
+| Colours, corners and type, everywhere | `packages/ui/src/theme.css` |
+| A dashboard component | `packages/ui/src/components/` |
+| The API | `api/openapi.yaml`, then `make generate` |
+
+An app never imports another app, and a package never imports an app; ESLint
+fails otherwise. The project's `AGENTS.md` lists its apps, with the address of
+each.
+
+### The checks and the apps
+
 The checks in `layrgo.yaml` are `make check-generated`, `make lint` and
 `make test`. Edit the list to change what proves a change works.
 
 The backend serves the API under `/api/v1` on port 3000. In development the
 frontend's dev server forwards `/api` to it: Vite on port 5173, or Next.js on
-port 3001.
+port 3001. With several apps, a second one on the same framework gets the next
+port.
 
 Both frontends use React 19, TypeScript, TanStack Query, React Hook Form with
 Zod, Tailwind CSS 4, Vitest with Testing Library and MSW, and Cypress, on
@@ -80,9 +125,9 @@ Run everything from the project root.
 
 | Target | What it does |
 |---|---|
-| `make install` | Go modules, and frontend packages with `pnpm install --frozen-lockfile` |
+| `make install` | Go modules, and the apps' packages with `pnpm install --frozen-lockfile` |
 | `make db` | Starts the development and test databases with `docker compose` (PostgreSQL) |
-| `make dev` | The backend and the frontend dev server together; Ctrl-C stops both |
+| `make dev` | The backend and each app's dev server together; Ctrl-C stops both |
 | `make generate` | Regenerates the Go server and the TypeScript types from `api/openapi.yaml` |
 | `make check-generated` | Regenerates, and fails if that changed anything |
 | `make lint` | gofmt and `go vet`; ESLint, Prettier and the type check for the frontend |

@@ -152,9 +152,9 @@ go install github.com/samznd/layrgo/cmd/layrgo@v1.9.0
 shop/
 ├── api/openapi.yaml          the contract: change it first, then `make generate`
 ├── backend/                  Go module: cmd/server, internal/{api,app,modules,platform,archtest}
-├── frontend/                 with --frontend vite or nextjs: React, TypeScript, TanStack Query, RHF + Zod, Tailwind;
+├── frontend/                 with one app: React, TypeScript, TanStack Query, RHF + Zod, Tailwind (shadcn/ui in a dashboard);
 │                             TanStack Router with Vite, Server Components with Next.js; feature folders that ESLint enforces
-│                             (with two or more --app: apps/, packages/ui and packages/api-client instead)
+├── apps/, packages/          with several, instead of frontend/: each app, their theme and components, and one API client
 ├── Makefile                  install, db, dev, generate, check-generated, lint, test, test-db, e2e, check
 ├── docker-compose.yml        PostgreSQL, and a throwaway one for tests
 ├── .github/                  workflows: ci.yml (check-generated, lint, test) and layrgo.yml (spec check);
@@ -176,7 +176,7 @@ handler, service, repository and migrations. The project's own CI fails when:
   (`internal/archtest`);
 - an endpoint doesn't declare `security` in the contract;
 - a component calls `fetch` instead of the generated client, or a feature
-  imports another feature (ESLint).
+  imports another feature, or an app another app (ESLint).
 
 ## Installation
 
