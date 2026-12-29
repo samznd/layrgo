@@ -28,7 +28,7 @@ shop/
 │       ├── app/                   app.go composes the modules; router.go mounts them on net/http
 │       ├── modules/notes/         the sample module: contract/, handler, service, repository, migrations/
 │       ├── platform/              config, db (migrations, SQL helpers), dbtest, httpx (errors, auth hook)
-│       └── archtest/              fails on cross-module imports and foreign table names
+│       └── archtest/              fails on cross-module imports, foreign table names and a broken layout
 ├── frontend/                      full stack only
 │   ├── src/api/schema.gen.ts      GENERATED types for the client
 │   ├── src/app/                   pages and routes; composes the features
@@ -135,6 +135,11 @@ same one.
 
 Modules talk to each other only through their `contract` package, and never
 query another module's tables. `internal/archtest` fails the build otherwise.
+
+The backend follows the
+[Standard Go Project Layout](https://github.com/golang-standards/project-layout),
+and the same test keeps it that way: it fails on a `pkg/` or `src/` folder in
+`backend/`, and on an executable outside `cmd/`.
 
 ## Without the workflow
 

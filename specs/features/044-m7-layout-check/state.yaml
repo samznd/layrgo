@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 044-m7-layout-check
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: 'M7 part 2: check the backend''s layout'
+    status: completed
+    depends_on: []
+    criteria: [AC-1, AC-2, AC-3, AC-4]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 869c08c26f8a3ef2f279d74c675bb40a8af6c530
+    clean: true
+    spec_hash: 4f2221bf8e772de398cdb2a0e64ca6449fc37d548862607504d05c631190db6b
+    at: 2026-12-29T19:41:25Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 869c08c26f8a3ef2f279d74c675bb40a8af6c530
+    clean: true
+    spec_hash: 4f2221bf8e772de398cdb2a0e64ca6449fc37d548862607504d05c631190db6b
+    at: 2026-12-29T19:41:41Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 869c08c26f8a3ef2f279d74c675bb40a8af6c530
+    clean: true
+    spec_hash: 4f2221bf8e772de398cdb2a0e64ca6449fc37d548862607504d05c631190db6b
+    at: 2026-12-29T19:41:42Z
+history:
+  - at: 2026-12-29T19:41:24Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-29T19:41:24Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-29T19:41:42Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed

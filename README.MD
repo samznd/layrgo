@@ -161,6 +161,8 @@ handler, service, repository and migrations. The project's own CI fails when:
   (`make check-generated`);
 - a module imports another module's internals, or its SQL names another
   module's tables (`internal/archtest`);
+- the backend has a `pkg/` or `src/` folder, or an executable outside `cmd/`
+  (`internal/archtest`);
 - an endpoint doesn't declare `security` in the contract;
 - a component calls `fetch` instead of the generated client, or a feature
   imports another feature (ESLint).
