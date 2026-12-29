@@ -1,0 +1,21 @@
+"use client";
+
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
+import { useNote } from "../api/get-note";
+
+/** NoteDetail shows one note. */
+export function NoteDetail({ id }: { id: number }) {
+  const { data: note } = useNote(id);
+
+  return (
+    <Card>
+      <CardHeader>
+        <h1 className="text-xl font-semibold">{note.title}</h1>
+        <CardDescription>
+          <time dateTime={note.createdAt}>{note.createdAt.slice(0, 10)}</time>
+        </CardDescription>
+      </CardHeader>
+      {note.body && <CardContent className="whitespace-pre-wrap">{note.body}</CardContent>}
+    </Card>
+  );
+}

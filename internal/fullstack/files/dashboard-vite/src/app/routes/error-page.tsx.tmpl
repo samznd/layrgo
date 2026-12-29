@@ -1,0 +1,17 @@
+import { useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+
+/** The page shown when a page fails to load, such as when the API is down. */
+export function ErrorPage({ error }: ErrorComponentProps) {
+  const router = useRouter();
+
+  return (
+    <>
+      <h1 className="text-2xl font-semibold">Something went wrong</h1>
+      <p role="alert">{error instanceof Error ? error.message : "Something went wrong"}</p>
+      <Button variant="outline" onClick={() => void router.invalidate()}>
+        Try again
+      </Button>
+    </>
+  );
+}

@@ -118,6 +118,13 @@ export default defineConfig([
       "no-restricted-imports": "off",
     },
   },
+[%- if .Dashboard %]
+  {
+    // shadcn/ui's components export their variants next to the component.
+    files: ["src/components/ui/**"],
+    rules: { "react-refresh/only-export-components": "off" },
+  },
+[%- end %]
   {
     files: ["cypress/**/*.ts", "cypress.config.ts"],
     languageOptions: { globals: { ...globals.node } },

@@ -16,6 +16,7 @@ func fullStackOptions(cfg Config) fullstack.Options {
 		Framework: Framework,
 		Database:  strings.ToLower(cfg.Database),
 		Frontend:  fullstack.FrontendOf(strings.ToLower(cfg.Frontend)),
+		Dashboard: cfg.Dashboard,
 		SDD:       cfg.SDD != nil,
 		Guided:    cfg.SDD != nil && strings.ToLower(cfg.SDD.Mode) == "guided",
 		Tracked:   cfg.SDD != nil,

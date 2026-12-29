@@ -46,13 +46,14 @@ func tryRun(dir string, args ...string) (string, error) {
 
 func scaffoldIT(t *testing.T, db, frontend string) string {
 	t.Helper()
-	cfg := scaffold.Config{
-		ProjectName: "shop",
-		ProjectPath: filepath.Join(t.TempDir(), "shop"),
-		Database:    db,
-		Frontend:    frontend,
-		SDD:         &scaffold.SDD{Mode: "standard", Agents: allAgents},
-	}
+	return scaffoldConfigIT(t, scaffold.Config{Database: db, Frontend: frontend})
+}
+
+func scaffoldConfigIT(t *testing.T, cfg scaffold.Config) string {
+	t.Helper()
+	cfg.ProjectName = "shop"
+	cfg.ProjectPath = filepath.Join(t.TempDir(), "shop")
+	cfg.SDD = &scaffold.SDD{Mode: "standard", Agents: allAgents}
 	if err := scaffold.Scaffold(cfg); err != nil {
 		t.Fatalf("Scaffold: %v", err)
 	}
@@ -169,6 +170,12 @@ func TestFullStackIntegration_Frontend(t *testing.T) {
 	for _, frontend := range []string{"vite", "nextjs"} {
 		t.Run(frontend, func(t *testing.T) {
 			root := scaffoldIT(t, "sqlite", frontend)
+			run(t, root, "make", "check")
+		})
+	}
+	for _, frontend := range []string{"vite"} {
+		t.Run(frontend+" dashboard", func(t *testing.T) {
+			root := scaffoldConfigIT(t, scaffold.Config{Database: "sqlite", Frontend: frontend, Dashboard: true})
 			run(t, root, "make", "check")
 		})
 	}

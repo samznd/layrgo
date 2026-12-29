@@ -1,0 +1,32 @@
+import { Suspense } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { NoteForm } from "@/features/notes/components/note-form";
+import { NotesList } from "@/features/notes/components/notes-list";
+
+export function NotesRoute() {
+  return (
+    <>
+      <h1 className="text-2xl font-semibold">Notes</h1>
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <Card className="lg:order-last">
+          <CardHeader>
+            <CardTitle>New note</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <NoteForm />
+          </CardContent>
+        </Card>
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>All notes</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Suspense fallback={<p>Loading…</p>}>
+              <NotesList />
+            </Suspense>
+          </CardContent>
+        </Card>
+      </div>
+    </>
+  );
+}

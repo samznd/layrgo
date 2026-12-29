@@ -4,3 +4,8 @@ pnpm-lock.yaml
 src/api/schema.gen.ts
 cypress/screenshots
 cypress/videos
+[%- if .Dashboard %]
+# Kept as shadcn/ui writes them, so its tool can tell which ones you changed.
+src/components/ui/
+src/app/shadcn.css
+[%- end %]
