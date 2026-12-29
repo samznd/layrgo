@@ -1,8 +1,8 @@
 # Plan: AI-DLC, Milestone 7 (a suggested layout for one app or several)
 
-Status: **draft, waiting for the maintainer's approval** · Builds on M6, which
-is done · Trimmed 2026-12-29: what a small project doesn't need moved to
-[Later](#later-when-someone-needs-it)
+Status: **authorized 2026-12-29**, for this milestone only, with the
+recommended answer to each decision · Builds on M6, which is done · What a
+small project doesn't need is under [Later](#later-when-someone-needs-it)
 
 ## Why
 
@@ -176,12 +176,11 @@ Left out so that this milestone stays small. Each would be its own decision.
 Also not planned: separate repositories per app or service, publishing the
 design system to npm, and mobile apps.
 
-## Decided
+## Decisions
 
-- **Styling follows the kind of app** (2026-12-29): shadcn/ui for dashboards
-  and admin panels, Tailwind CSS alone for landing pages and website apps.
-
-## Decisions to make
+The maintainer decided on 2026-12-29 that styling follows the kind of app:
+shadcn/ui for dashboards and admin panels, Tailwind CSS alone for landing pages
+and website apps. The recommended answer was chosen for each of these:
 
 1. **Running tasks across the apps.** (a) pnpm workspaces alone: `pnpm -r`
    runs each script in every app and package. No extra tool, and every check
