@@ -1,9 +1,9 @@
 # Written by layrgo. Change it with "layrgo spec" commands, not by hand.
 version: 1
 id: 050-guided-wizard
-revision: 5
+revision: 9
 depth: standard
-status: active
+status: completed
 risks: []
 units:
   - id: U1
@@ -15,7 +15,7 @@ units:
     definition: 66f2c887f8ec3c13f69285e390041645afc6bb409ea6a7fa37e6e6f3469599c9
   - id: U2
     title: The docs
-    status: pending
+    status: completed
     depends_on: [U1]
     criteria: [AC-6]
     checks: [fmt, test, vet]
@@ -53,6 +53,30 @@ evidence:
     clean: true
     spec_hash: 8271787f5bfe80e020db77acfe76a691cd9c4d0a855595e53eeb1ea4ba88bdc2
     at: 2026-12-29T22:08:07Z
+  - unit: U2
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 67a3dce23f8e5bb0e177717afbafd8275cffcb53
+    clean: true
+    spec_hash: 8271787f5bfe80e020db77acfe76a691cd9c4d0a855595e53eeb1ea4ba88bdc2
+    at: 2026-12-29T22:08:08Z
+  - unit: U2
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 67a3dce23f8e5bb0e177717afbafd8275cffcb53
+    clean: true
+    spec_hash: 8271787f5bfe80e020db77acfe76a691cd9c4d0a855595e53eeb1ea4ba88bdc2
+    at: 2026-12-29T22:08:10Z
+  - unit: U2
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 67a3dce23f8e5bb0e177717afbafd8275cffcb53
+    clean: true
+    spec_hash: 8271787f5bfe80e020db77acfe76a691cd9c4d0a855595e53eeb1ea4ba88bdc2
+    at: 2026-12-29T22:08:10Z
 history:
   - at: 2026-12-29T22:03:56Z
     by: samzd
@@ -77,6 +101,23 @@ history:
   - at: 2026-12-29T22:08:07Z
     by: samzd
     unit: U1
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-29T22:08:08Z
+    by: samzd
+    unit: U2
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-29T22:08:10Z
+    by: samzd
+    unit: U2
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-29T22:08:11Z
+    by: samzd
     from: active
     to: completed
     reason: every check passed
