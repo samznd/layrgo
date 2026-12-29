@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Moves the packages of both frontend templates (files/frontend-vite and
-# files/frontend-next) to their latest versions, keeping them pinned exactly,
-# with their lockfiles. It prints what changed, as Markdown, for a pull
+# Moves the packages of the frontend templates to their latest versions, keeping
+# them pinned exactly, with their lockfiles: the websites (files/frontend-vite
+# and files/frontend-next) and the dashboards (files/dashboard-vite and
+# files/dashboard-next). It prints what changed, as Markdown, for a pull
 # request. It doesn't test anything: run the full-stack integration test
 # afterwards (the frontend-updates workflow does).
 #
@@ -28,12 +29,13 @@ trap 'rm -rf "$work"' EXIT
 
 echo "| Frontend | Package | From | To |"
 echo "|---|---|---|---|"
-for frontend in vite next; do
-  dir="internal/fullstack/files/frontend-$frontend"
+for frontend in frontend-vite frontend-next dashboard-vite dashboard-next; do
+  dir="internal/fullstack/files/$frontend"
   mkdir -p "$work/$frontend"
   sed 's/\[% \.Name %\]/layrgo-update/' "$dir/package.json.tmpl" >"$work/$frontend/package.json"
   cp "$dir/pnpm-lock.yaml.tmpl" "$work/$frontend/pnpm-lock.yaml"
-  cp "$dir/pnpm-workspace.yaml.tmpl" "$work/$frontend/pnpm-workspace.yaml"
+  # A dashboard uses its website's pnpm settings.
+  cp "internal/fullstack/files/frontend-${frontend#*-}/pnpm-workspace.yaml.tmpl" "$work/$frontend/pnpm-workspace.yaml"
   cp "$work/$frontend/package.json" "$work/$frontend/before.json"
   cp "$work/$frontend/pnpm-lock.yaml" "$work/$frontend/before.yaml"
 
