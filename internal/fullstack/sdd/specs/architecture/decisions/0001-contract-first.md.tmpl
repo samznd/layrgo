@@ -19,7 +19,8 @@ and the contract is derived from it.
 `api/openapi.yaml` is written and approved first (at the plan gate of each
 feature), and code is generated from it with `make generate`:
 
-- backend: oapi-codegen, strict server, [% .FrameworkName %] (`backend/internal/api/`)[% if .Frontend %];
+- backend: oapi-codegen, strict server, [% .FrameworkName %] (`backend/internal/api/`)[% if .Monorepo %];
+- the apps: openapi-typescript types + openapi-fetch client (`packages/api-client/`)[% else if .Frontend %];
 - frontend: openapi-typescript types + openapi-fetch client (`frontend/src/api/`)[% end %].
 
 Generated files are committed, start with a "generated, do not edit" header,

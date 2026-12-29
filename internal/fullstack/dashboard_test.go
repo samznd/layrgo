@@ -27,6 +27,7 @@ func dashboardFiles(t *testing.T, frontend string) map[string]string {
 func TestDashboardFiles(t *testing.T) {
 	changed := map[string][]string{
 		FrontendVite: {
+			"AGENTS.md",
 			"frontend/.prettierignore",
 			"frontend/eslint.config.js",
 			"frontend/package.json",
@@ -42,6 +43,7 @@ func TestDashboardFiles(t *testing.T) {
 			"frontend/src/features/notes/components/notes-list.tsx",
 		},
 		FrontendNext: {
+			"AGENTS.md",
 			"frontend/.prettierignore",
 			"frontend/package.json",
 			"frontend/pnpm-lock.yaml",

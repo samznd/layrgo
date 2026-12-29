@@ -19,6 +19,11 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
   importing each other. Nx runs the type checks, tests and builds on top of a
   pnpm workspace, and skips what a change doesn't touch. With the workflow, a
   decision record says why the project has this layout.
+- **Agents know which app a change belongs in.** `AGENTS.md` lists the project's
+  apps, with their kind, framework and address, and says where each change goes.
+  The constitution and the architecture overview describe the same folders. The
+  `layrgo-frontend` skill covers one app or several, and building a dashboard
+  from shadcn/ui components.
 - **`layrgo.yaml` says which apps a project has**: `kind: dashboard` under
   `frontend`, or a list under `apps` with `version: 2`, which needs this
   release or later.

@@ -9,6 +9,10 @@ The core rules:
   `make generate`; never edit generated files (`*.gen.go`[% if .Frontend %], `*.gen.ts`[% end %]).
 - Business code lives in modules, `backend/internal/modules/<name>/`, which
   talk only through their `contract` package.
+[%- if .Monorepo %]
+- The apps are in `apps/`, and what they share is in `packages/`. AGENTS.md says
+  where each change goes. An app never imports another app.
+[%- end %]
 [%- if .Frontend %]
 - Frontend components never call `fetch`; they use the generated client in
   `[% if .SharedFolder %]@/shared/api[% else %]@/lib/api-client[% end %]` through TanStack Query hooks.

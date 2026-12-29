@@ -30,7 +30,8 @@ not the check.
 4. **Contract first.** `api/openapi.yaml` is changed and approved (with the
    plan) before the code that implements it.
 5. **Generated code is never edited by hand**:
-   `backend/internal/api/api.gen.go`[% if .Frontend %] and `frontend/src/api/schema.gen.ts`[% end %].
+   `backend/internal/api/api.gen.go`[% if .Monorepo %] and
+   `packages/api-client/src/schema.gen.ts`[% else if .Frontend %] and `frontend/src/api/schema.gen.ts`[% end %].
    Change the contract and run `make generate`. *Checked:* `make check-generated`.
 6. **Every endpoint states its auth requirement** in the contract's `security`
    (`[]` for anonymous), and the feature's spec says who may use it.
@@ -57,11 +58,29 @@ not the check.
 [% if .Frontend -%]
 ## Frontend
 
+[% if .Monorepo -%]
+15. Each app is in `apps/<name>/`, and what the apps share is in `packages/`.
+    **An app never imports another app, and a package never imports an app.** In
+    an app, code is organised by feature, in `src/features/<name>/`, and
+    `src/app/` composes the features into pages. Code flows one way: shared code
+    (such as `src/lib/`), then features, then pages. **A feature never imports
+    another feature.** Names are kebab-case, and no `index.ts` only re-exports.
+    *Checked:* ESLint (`boundaries`, `check-file`).
+[%- if .Dashboard %]
+    Dashboards are built from the shadcn/ui components in
+    `packages/ui/src/components/`; websites use Tailwind CSS alone.
+[%- end %]
+[%- else -%]
 15. Code is organised by feature, in `frontend/src/features/<name>/`, and
     `frontend/src/app/` composes the features into pages. Code flows one way:
     shared code (such as `frontend/src/lib/`), then features, then pages. **A
     feature never imports another feature.** Names are kebab-case, and no
     `index.ts` only re-exports. *Checked:* ESLint (`boundaries`, `check-file`).
+[%- if .Dashboard %]
+    Screens are built from the shadcn/ui components in
+    `frontend/src/components/ui/`.
+[%- end %]
+[%- end %]
 16. **Components never call `fetch` directly.** All server calls go through
     the generated client in `@/lib/api-client`, with one file per call, holding
     its TanStack Query hook, in the feature's `api/` folder. *Checked:* ESLint
