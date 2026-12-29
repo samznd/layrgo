@@ -1,0 +1,9 @@
+# Cypress downloads its app in an install script. pnpm runs no other package's
+# install script unless it's listed here.
+allowBuilds:
+  cypress: true
+
+# TanStack Router comes with skills for coding agents. This project has its own.
+permissions:
+  "@tanstack/react-router":
+    skills: false
