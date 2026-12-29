@@ -1,0 +1,55 @@
+# Written by layrgo. Change it with "layrgo spec" commands, not by hand.
+version: 1
+id: 052-release-v2-4-0
+revision: 4
+depth: minimal
+status: completed
+risks: []
+units:
+  - id: U1
+    title: Release v2.4.0
+    status: completed
+    depends_on: []
+    criteria: [AC-1, AC-2]
+    checks: [fmt, test, vet]
+approvals: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 05a4a6d6f058660c866db66d6e8ef3c085c14031
+    clean: true
+    spec_hash: 11a6a4fd3aab616f1067caf80ea9d91ce1618d1d7879dcedbe295727e4f727ef
+    at: 2026-12-29T22:35:04Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 05a4a6d6f058660c866db66d6e8ef3c085c14031
+    clean: true
+    spec_hash: 11a6a4fd3aab616f1067caf80ea9d91ce1618d1d7879dcedbe295727e4f727ef
+    at: 2026-12-29T22:35:52Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 05a4a6d6f058660c866db66d6e8ef3c085c14031
+    clean: true
+    spec_hash: 11a6a4fd3aab616f1067caf80ea9d91ce1618d1d7879dcedbe295727e4f727ef
+    at: 2026-12-29T22:35:52Z
+history:
+  - at: 2026-12-29T22:35:04Z
+    by: samzd
+    to: ready
+    reason: created
+  - at: 2026-12-29T22:35:04Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-29T22:35:53Z
+    by: samzd
+    from: active
+    to: completed
+    reason: every check passed
