@@ -1,14 +1,14 @@
 # Written by layrgo. Change it with "layrgo spec" commands, not by hand.
 version: 1
 id: 043-m7-pnpm-12
-revision: 2
+revision: 5
 depth: standard
-status: ready
+status: active
 risks: [dependency]
 units:
   - id: U1
     title: pnpm 12 in the templates
-    status: pending
+    status: completed
     depends_on: []
     criteria: [AC-1, AC-2, AC-3, AC-5]
     checks: [fmt, test, vet]
@@ -42,7 +42,31 @@ approvals:
     risks: [dependency]
     spec_hash: a5d2d6d4d13a0c04fd23eeca701c6659457a87d3d28ce86f9f5014bf1d491de3
     plan_hash: 1eb5d4d6721b59c36f3b3a89ea68cd742884223c9064ee3df5cea8f7ec5a4e91
-evidence: []
+evidence:
+  - unit: U1
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 777621a57a6470fa469f7abf599c4ef46233e696
+    clean: true
+    spec_hash: a5d2d6d4d13a0c04fd23eeca701c6659457a87d3d28ce86f9f5014bf1d491de3
+    at: 2026-12-29T19:21:18Z
+  - unit: U1
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 777621a57a6470fa469f7abf599c4ef46233e696
+    clean: true
+    spec_hash: a5d2d6d4d13a0c04fd23eeca701c6659457a87d3d28ce86f9f5014bf1d491de3
+    at: 2026-12-29T19:21:32Z
+  - unit: U1
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 777621a57a6470fa469f7abf599c4ef46233e696
+    clean: true
+    spec_hash: a5d2d6d4d13a0c04fd23eeca701c6659457a87d3d28ce86f9f5014bf1d491de3
+    at: 2026-12-29T19:21:32Z
 history:
   - at: 2026-12-29T19:15:30Z
     by: samzd
@@ -53,3 +77,20 @@ history:
     from: draft
     to: ready
     reason: plan approved
+  - at: 2026-12-29T19:21:18Z
+    by: samzd
+    unit: U1
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-29T19:21:18Z
+    by: samzd
+    from: ready
+    to: active
+    reason: work started
+  - at: 2026-12-29T19:21:32Z
+    by: samzd
+    unit: U1
+    from: active
+    to: completed
+    reason: every check passed
