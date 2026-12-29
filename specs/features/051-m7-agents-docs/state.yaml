@@ -1,7 +1,7 @@
 # Written by layrgo. Change it with "layrgo spec" commands, not by hand.
 version: 1
 id: 051-m7-agents-docs
-revision: 5
+revision: 8
 depth: standard
 status: active
 risks: []
@@ -15,7 +15,7 @@ units:
     definition: 04753340c54de545efa8837926f666b5e14d129fb4bd25eaee136b5cdeb89693
   - id: U2
     title: The skill
-    status: pending
+    status: completed
     depends_on: [U1]
     criteria: [AC-3]
     checks: [fmt, test, vet]
@@ -60,6 +60,30 @@ evidence:
     clean: true
     spec_hash: bdaf027a2883f92f5e9218bcb801a944d9bd9b81c02c197ceeb75ad049c1bf35
     at: 2026-12-29T22:11:19Z
+  - unit: U2
+    check: fmt
+    command: test -z "$(gofmt -l .)"
+    result: passed
+    commit: 200cd7bcefb48ca294b73435d4c0c6696a899833
+    clean: true
+    spec_hash: bdaf027a2883f92f5e9218bcb801a944d9bd9b81c02c197ceeb75ad049c1bf35
+    at: 2026-12-29T22:12:25Z
+  - unit: U2
+    check: test
+    command: go test -short ./...
+    result: passed
+    commit: 200cd7bcefb48ca294b73435d4c0c6696a899833
+    clean: true
+    spec_hash: bdaf027a2883f92f5e9218bcb801a944d9bd9b81c02c197ceeb75ad049c1bf35
+    at: 2026-12-29T22:12:39Z
+  - unit: U2
+    check: vet
+    command: go vet ./...
+    result: passed
+    commit: 200cd7bcefb48ca294b73435d4c0c6696a899833
+    clean: true
+    spec_hash: bdaf027a2883f92f5e9218bcb801a944d9bd9b81c02c197ceeb75ad049c1bf35
+    at: 2026-12-29T22:12:39Z
 history:
   - at: 2026-12-29T22:03:56Z
     by: samzd
@@ -84,6 +108,18 @@ history:
   - at: 2026-12-29T22:11:19Z
     by: samzd
     unit: U1
+    from: active
+    to: completed
+    reason: every check passed
+  - at: 2026-12-29T22:12:24Z
+    by: samzd
+    unit: U2
+    from: pending
+    to: active
+    reason: work started
+  - at: 2026-12-29T22:12:40Z
+    by: samzd
+    unit: U2
     from: active
     to: completed
     reason: every check passed
