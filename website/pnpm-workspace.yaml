@@ -1,0 +1,4 @@
+# esbuild, which VitePress uses, sets itself up in an install script. pnpm runs
+# no other package's install script unless it's listed here.
+allowBuilds:
+  esbuild: true
