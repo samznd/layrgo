@@ -107,6 +107,7 @@ func resetInitFlags() {
 	flagSDDMode = "standard"
 	flagAgents = []string{"codex", "claude", "cursor"}
 	flagFrontend = "none"
+	flagApps = nil
 	flagRepo = ""
 	flagArchitecture = ""
 	flagChanged = func(string) bool { return false }

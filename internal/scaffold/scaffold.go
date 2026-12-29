@@ -53,10 +53,14 @@ func projectConfig(cfg Config) project.Config {
 	if len(cfg.Apps) > 0 {
 		version = project.AppsVersion
 	}
+	kind := ""
+	if cfg.Dashboard {
+		kind = project.KindDashboard
+	}
 	return project.Config{
 		Version:    version,
 		Name:       cfg.ProjectName,
-		Frontend:   project.Frontend{Framework: strings.ToLower(cfg.Frontend)},
+		Frontend:   project.Frontend{Framework: strings.ToLower(cfg.Frontend), Kind: kind},
 		Apps:       cfg.Apps,
 		Repository: "monorepo",
 		Backend: project.Backend{

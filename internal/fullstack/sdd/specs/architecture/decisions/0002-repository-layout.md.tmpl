@@ -1,0 +1,48 @@
+[%- if .Monorepo -%]
+# 0002. One repository for the backend and every app
+
+Status: accepted · chosen when the project was made
+
+## Context
+
+Besides the API, this project has [% len .Apps %] apps:
+[% range .Apps %]
+- `apps/[% .Name %]`: a [% if .Dashboard %]dashboard[% else %]website[% end %], with [% if .Next %]Next.js[% else %]React + Vite[% end %] and [% if .Dashboard %]shadcn/ui[% else %]Tailwind CSS[% end %].
+[%- end %]
+
+They call the same API and should look like one product. The code they share
+needs one home, or each app ends up with its own copy.
+
+## Decision
+
+Everything is in this repository. pnpm links the apps and packages and installs
+one version of each dependency. Nx runs their type checks, tests and builds, and
+skips what hasn't changed.
+
+- `packages/api-client` is the client generated from `api/openapi.yaml`.
+- `packages/ui` has the theme: colours, corners and type.[% if .Dashboard %] It also has the
+  dashboards' shadcn/ui components.[% end %]
+- An app never imports another app, and a package never imports an app. ESLint
+  enforces both.
+- `backend/` is one Go module, outside the pnpm workspace.
+
+Ruled out:
+
+- **A copy of the shared code in each app.** The copies would drift apart, and
+  every fix would be made more than once.
+- **A repository for each app.** A change to the API would need a pull request
+  in each one, merged in the right order, and the shared packages would have to
+  be published.
+
+## Consequences
+
+- One pull request can change the contract, the backend and every app that uses
+  it. `make check` fails if an app no longer matches the contract.
+- A change to `packages/ui` reaches every app, so check them all.
+- The apps move to a new version of a package together.
+- A new app is a folder in `apps/`, listed in `eslint.config.js`, the Makefile
+  and the scripts.
+
+Look at this again if an app gets its own team and release schedule, or needs to
+be kept from people who can see the rest.
+[%- end %]

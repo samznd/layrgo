@@ -104,6 +104,16 @@ make check   # what CI runs: generated code, lint, tests, Cypress
 Then make a change yourself, or ask your coding agent for one. Run
 `layrgo init` with no flags for a wizard.
 
+For a project with several apps, name each one and what kind it is (this needs
+the next release):
+
+```bash
+layrgo init shop --database sqlite --app web=website --app admin=dashboard
+```
+
+That makes a monorepo: each app in `apps/`, a theme and an API client they share
+in `packages/`, and Nx to run their checks and skip what a change doesn't touch.
+
 ### A repository you already have
 
 ```bash
@@ -127,7 +137,7 @@ until the checks pass on committed code. The choice of framework made little
 difference, and every extra stack was one more place to keep that workflow
 working. Layrgo now makes one kind of project: a Go modular monolith on
 `net/http` and `database/sql`, with PostgreSQL or SQLite, and React + Vite or
-Next.js if you want a frontend.
+Next.js for each app you want in front of it.
 
 v1.9.0 still has the earlier options (the layered layout, Gin, Echo, Chi,
 Iris, Fiber, MySQL, GORM, XORM, Ent and `layrgo add feature`):
@@ -144,6 +154,7 @@ shop/
 ├── backend/                  Go module: cmd/server, internal/{api,app,modules,platform,archtest}
 ├── frontend/                 with --frontend vite or nextjs: React, TypeScript, TanStack Query, RHF + Zod, Tailwind;
 │                             TanStack Router with Vite, Server Components with Next.js; feature folders that ESLint enforces
+│                             (with two or more --app: apps/, packages/ui and packages/api-client instead)
 ├── Makefile                  install, db, dev, generate, check-generated, lint, test, test-db, e2e, check
 ├── docker-compose.yml        PostgreSQL, and a throwaway one for tests
 ├── .github/                  workflows: ci.yml (check-generated, lint, test) and layrgo.yml (spec check);
@@ -198,7 +209,8 @@ layrgo version
 | Flag          | Description                    |
 | ------------- | ------------------------------ |
 | `--database`  | `postgres` or `sqlite`         |
-| `--frontend`  | `none` (default, API only), `vite` (React + Vite) or `nextjs` (Next.js, pages rendered on a server) |
+| `--app`       | An app, as `name=website` or `name=dashboard`, once for each. Add `:nextjs` or `:vite` to pick the framework. In the next release |
+| `--frontend`  | One website: `none` (default, API only), `vite` (React + Vite) or `nextjs` (Next.js, pages rendered on a server) |
 | `--sdd`       | Set up the workflow (default `true`); `--sdd=false` leaves it out |
 | `--sdd-mode`  | `standard` (default) or `guided`, for people who aren't software developers |
 | `--agents`    | Coding agents to set up for: any of `codex`, `claude`, `cursor` (default all three) |
