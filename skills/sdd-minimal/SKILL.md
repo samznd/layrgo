@@ -127,7 +127,9 @@ layrgo done --new fix-note-order \
 
 If a check fails, it says which; nothing is completed. Fix the cause, commit,
 and run `layrgo done <id>` again. Checks passing isn't the whole answer: make
-sure a test really covers each acceptance criterion.
+sure a test really covers each acceptance criterion. If the project has tests
+that `layrgo.yaml` doesn't run, such as end-to-end tests, and the change affects
+what they cover, run them first, and say in your report that you did.
 
 ## 6. Report
 

@@ -3,9 +3,9 @@
 Walkthrough for a new module `orders`, in the shape of `internal/modules/notes`.
 Do these in task order; the project builds after each step.
 
-## 1. Contract (approved with the plan)
+## 1. Contract
 
-Add the paths and schemas to `api/openapi.yaml`. Every operation gets an
+Add the paths and schemas to `api/openapi.yaml`, as the approved plan has them. Every operation gets an
 `operationId`, a `tags: [orders]`, and `security` (`[]` for anonymous). Then:
 
 ```bash
@@ -121,3 +121,21 @@ type server struct {
 
 Then `make lint && make test`. `internal/archtest` fails if the module imports
 another module's non-contract package or names its tables.
+
+## Changing a module that exists
+
+The same order, with these differences:
+
+- **A new field:** add it to the schema, then a migration that adds the column
+  with a default, so the rows already there get a value
+  (`ALTER TABLE orders ADD COLUMN urgent INTEGER NOT NULL DEFAULT 0;`). Add it to
+  every `SELECT` and the scan in `repository.go`, and to `toAPI` in
+  `handler.go`. Test a row written before the migration.
+- **A new required field in a response** breaks the frontends' type checks until
+  their test stand-ins (`src/testing/mocks/handlers.ts`) have it, so change them
+  in the same unit.
+- **A required boolean in a request body:** the generated Go struct reads a
+  missing one as `false`. For a switch, two operations without a body (`PUT` and
+  `DELETE` on `/orders/{id}/urgent`) avoid that.
+- **A changed order, default or meaning** is a breaking change, even when no
+  field changes: list it in the plan.

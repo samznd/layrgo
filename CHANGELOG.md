@@ -5,6 +5,20 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+### Changed
+- **The agent skills cover changing something that exists.** The backend skill
+  says how to add a field to a module, with its migration, and the frontend
+  skill how to add a button that acts on one row. An agent's
+  [trial in a two-app project](docs/sdd/m7-results.md) showed what was missing.
+- **The skills and the constitution agree on the API contract.** The plan has the
+  exact change, and `api/openapi.yaml` changes once the plan is approved. The
+  plan template has a "Breaking changes" section.
+- **Agents run the tests `layrgo done` doesn't**, such as Cypress, when a change
+  affects what they cover, and say so in their report.
+- `layrgo update agents` brings the workflow skills' changes to projects that
+  exist. The backend and frontend skills and the constitution change in new
+  projects only.
+
 ## v2.4.0 — 2026-12-30
 
 ### Added

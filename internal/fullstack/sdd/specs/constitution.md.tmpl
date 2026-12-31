@@ -27,8 +27,9 @@ not the check.
 
 ## The contract
 
-4. **Contract first.** `api/openapi.yaml` is changed and approved (with the
-   plan) before the code that implements it.
+4. **Contract first.** A change to `api/openapi.yaml` is written out in the plan
+   and approved with it. The file is then changed before the code that
+   implements it.
 5. **Generated code is never edited by hand**:
    `backend/internal/api/api.gen.go`[% if .Monorepo %] and
    `packages/api-client/src/schema.gen.ts`[% else if .Frontend %] and `frontend/src/api/schema.gen.ts`[% end %].
