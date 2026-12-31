@@ -5,6 +5,8 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+## v2.4.1 — 2026-12-31
+
 ### Changed
 - **The agent skills cover changing something that exists.** The backend skill
   says how to add a field to a module, with its migration, and the frontend
