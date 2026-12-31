@@ -16,8 +16,9 @@ and the contract is derived from it.
 
 ## Decision
 
-`api/openapi.yaml` is written and approved first (at the plan gate of each
-feature), and code is generated from it with `make generate`:
+The contract comes first. A feature's plan has the exact change to
+`api/openapi.yaml` and is approved with it; then the file is changed, and code
+is generated from it with `make generate`:
 
 - backend: oapi-codegen, strict server, [% .FrameworkName %] (`backend/internal/api/`)[% if .Monorepo %];
 - the apps: openapi-typescript types + openapi-fetch client (`packages/api-client/`)[% else if .Frontend %];
@@ -29,7 +30,7 @@ they don't match the contract, and the backend's spec test fails when the
 contract is invalid or an operation doesn't state its auth requirement.
 
 Generating the contract from Go code is ruled out: the code would become the
-contract, and reviewing the contract at the plan gate would lose its meaning.
+contract, and approving the contract with the plan would lose its meaning.
 
 ## Consequences
 

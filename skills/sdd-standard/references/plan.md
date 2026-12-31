@@ -8,7 +8,14 @@ Copy the part inside the block, and replace the example.
 ## Design
 
 How it fits the code that's there: what changes, what's new, and why this way.
-Include changes to data and to anything others rely on.
+Include changes to data. Write out the exact change to an API contract or a file
+format: approving the plan approves it.
+
+## Breaking changes
+
+What stops working, or works differently, for someone who relies on it today: a
+removed or renamed field, a new required input, a changed order or meaning.
+"None" if there are none.
 
 ## Units
 

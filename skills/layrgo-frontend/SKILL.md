@@ -175,7 +175,8 @@ pnpm 12 is pinned in `package.json`. If a new package needs its install script,
 `allowBuilds` in `pnpm-workspace.yaml`.
 
 A frontend change is done when `make lint` and `make test` pass; when it
-changes a user flow that crosses the API, `make e2e` too.
+changes a user flow that crosses the API, `make e2e` too. `layrgo done` runs only
+the checks in `layrgo.yaml`, which don't include `make e2e`, so run it yourself.
 
 ## Testing patterns
 
@@ -192,3 +193,6 @@ changes a user flow that crosses the API, `make e2e` too.
 - Query by role and label (`getByRole("button", { name: "Add note" })`,
   `getByLabelText("Title")`), not by class or test id. Cypress tests may use
   `data-testid` for lists.
+- Every Cypress test in a `make e2e` run uses the same database, one app after
+  another. Give each test's data its own names, and undo anything that changes
+  what other tests see, such as the order of a list.

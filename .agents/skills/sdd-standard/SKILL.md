@@ -48,6 +48,10 @@ layrgo spec new note-tags --depth standard \
 
 Each `--ac` is something a person or a test can check from outside.
 
+The command writes `spec.md`. Before asking for approval, add to it by hand what
+the flags don't cover: what's left out on purpose, and anything the constitution
+wants in a spec, such as who may use a new endpoint.
+
 Add `--risk` for each of these the work touches. When in doubt, add it:
 
 | Risk | The change touches |
@@ -62,7 +66,8 @@ Add `--risk` for each of these the work touches. When in doubt, add it:
 ## 3. Write the plan
 
 Write `specs/features/<id>/plan.md` from [plan.md](references/plan.md). `layrgo`
-reads its **Units** section, so keep that format.
+reads its **Units** section, so keep that format. A change to an API contract goes
+in the plan too; leave the contract file alone until the plan is approved.
 
 A good unit:
 
@@ -96,7 +101,8 @@ they are. With `approval: review` in `layrgo.yaml`, that's the only way.
 ## 5. Do one unit at a time
 
 Completing a unit needs its checks to have passed on **committed** code. If the
-person hasn't already said you may commit, ask once before the first unit.
+person hasn't already said you may commit, ask once before the first unit. If the
+approved spec and plan aren't committed yet, commit them first.
 
 For each unit that `status` gives as the next step: change the code, with
 tests that fail without it, commit, then:
@@ -113,8 +119,12 @@ line naming the work it's part of, `Layrgo-Work: <id>`. With only one, the Git
 hook adds it.
 
 Keep to the unit: no work from later units, no unrelated clean-up. If a check
-fails, fix the cause, commit, and run it again. Checks passing isn't the whole answer:
-make sure a test really covers the unit's part of each criterion.
+fails, fix the cause, commit, and run it again.
+
+Checks passing isn't the whole answer. Make sure a test really covers the unit's
+part of each criterion. If the project has tests that `layrgo.yaml` doesn't run,
+such as end-to-end tests, and the unit changes what they cover, run them before
+`layrgo done`, and say in your report that you did.
 
 ## 6. When something changes
 

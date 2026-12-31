@@ -1,7 +1,7 @@
 # Adding a frontend feature
 
 Walkthrough for an `orders` feature, in the shape of `src/features/notes`.
-Assumes the contract already has the endpoints (approved with the plan) and
+Assumes the contract already has the endpoints from the approved plan, and
 `make generate` has run, so `paths["/orders"]` exists in `schema.gen.ts`.
 
 Paths start at the app's folder: `frontend/` in a project with one app, or
@@ -81,6 +81,9 @@ Paths, parameters and bodies are type-checked against the contract: a typo in
 `"/orders"` or a missing required field is a compile error. Match the
 contract's limits (`minimum`, `maxLength`, `required`) in the Zod schema.
 
+A mutation without a form, such as a button on each row, has no input schema: the
+fetcher takes the id, and the rest is the same.
+
 ## 3. Components, in `features/orders/components/`
 
 Write `orders-list.tsx` and `order-form.tsx` like the notes ones: read data
@@ -91,6 +94,11 @@ Next.js, start each with `"use client"`.
 In a dashboard, build them from the shadcn/ui components, as its notes ones are:
 a `Table` for the list, and `Field`, `Input` and `Button` for the form. In a
 website, use Tailwind CSS alone.
+
+A button that acts on one row is a component of its own, so each row has its own
+mutation. Disable it while `isPending`, show `error.message` next to it, and put
+the row's name in its `aria-label` ("Cancel order 12"), so a screen reader can
+tell the buttons apart.
 
 ## 4. The page, in `app/`
 

@@ -31,7 +31,8 @@ backend/
 ```
 
 The module `internal/modules/notes` is the reference. Copy its shape; the
-walkthrough is in [module.md](references/module.md).
+walkthrough is in [module.md](references/module.md), which also covers changing
+a module that exists.
 
 The layout follows the
 [Standard Go Project Layout](https://github.com/golang-standards/project-layout),
@@ -60,7 +61,8 @@ name or a broken layout rule. Don't weaken the test to make a change pass; fix t
 
 ## Contract first
 
-1. Change `api/openapi.yaml` (during planning, approved with the plan).
+1. Write the exact change to `api/openapi.yaml` in the plan. Once the plan is
+   approved, change the file, in the first unit that needs it.
 2. Run `make generate` at the repository root. It regenerates
    `backend/internal/api/api.gen.go` (a strict `net/http` server) and, in a full-stack project, the frontend client.
 3. Implement the new methods of `api.StrictServerInterface` in the module's

@@ -320,11 +320,14 @@ func checkNxCache(t *testing.T, root string, apps []project.App) {
 	t.Helper()
 	const api, ui = "@repo/api-client", "@repo/ui"
 	first, second := "@repo/"+apps[0].Name, "@repo/"+apps[1].Name
+	// One task at a time, as the Makefile runs them: "next build" rewrites
+	// .next/types, which a type check running beside it would read half-written.
+	runMany := []string{"pnpm", "exec", "nx", "run-many", "--parallel=1", "-t"}
 	// ran returns the tasks that weren't in the cache. It reads the record Nx
 	// keeps of its last run, as what Nx prints depends on where it runs.
 	ran := func(targets ...string) []string {
 		t.Helper()
-		run(t, root, append([]string{"pnpm", "exec", "nx", "run-many", "-t"}, targets...)...)
+		run(t, root, append(slices.Clone(runMany), targets...)...)
 		b, err := os.ReadFile(filepath.Join(os.Getenv("NX_CACHE_DIRECTORY"), "run.json"))
 		if err != nil {
 			t.Fatal(err)
@@ -351,7 +354,7 @@ func checkNxCache(t *testing.T, root string, apps []project.App) {
 		return tasks
 	}
 	all := []string{"typecheck", "test", "build"}
-	run(t, root, append([]string{"pnpm", "exec", "nx", "run-many", "-t"}, all...)...)
+	run(t, root, append(slices.Clone(runMany), all...)...)
 	if got := ran(all...); len(got) > 0 {
 		t.Errorf("nothing changed, and Nx ran %q", got)
 	}

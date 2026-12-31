@@ -1,8 +1,9 @@
 # Plan: AI-DLC, Milestone 7 (a suggested layout for one app or several)
 
-Status: **authorized 2026-12-29**, for this milestone only, with the
-recommended answer to each decision · Builds on M6, which is done · What a
-small project doesn't need is under [Later](#later-when-someone-needs-it)
+Status: **done 2026-12-31**, released in v2.4.0; the evidence is in
+[m7-results.md](../sdd/m7-results.md) · Authorized 2026-12-29, for this
+milestone only, with the recommended answer to each decision · What a small
+project doesn't need is under [Later](#later-when-someone-needs-it)
 
 ## Why
 
