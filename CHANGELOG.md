@@ -5,6 +5,8 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 
 ## Unreleased
 
+## v2.4.0 — 2026-12-30
+
 ### Added
 - **Websites and dashboards.** `layrgo init` asks which apps a project has. A
   website is styled with Tailwind CSS, and a dashboard with shadcn/ui
@@ -36,10 +38,9 @@ This project follows [Semantic Versioning](https://semver.org/) (`vMAJOR.MINOR.P
 ### Changed
 - **The wizard starts on a website with Next.js**, where it used to start on
   React + Vite.
-- **New projects use pnpm 12.** The version is pinned in
-  `frontend/package.json`, and CI installs that one. A package can run an
-  install script only if `frontend/pnpm-workspace.yaml` allows it; Cypress is
-  the only one that does. `layrgo init` needs pnpm 11 or later to install the
+- **New projects use pnpm 12.** The version is pinned in `package.json`, and CI
+  installs that one. A package can run an install script only if
+  `pnpm-workspace.yaml` allows it; Cypress is the only one that does. `layrgo init` needs pnpm 11 or later to install the
   frontend. With an older one it still makes the project, and says to install
   pnpm 12 and run `make install`. Existing projects keep the pnpm they have.
 - **New projects check their backend's layout.** The backend follows the

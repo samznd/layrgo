@@ -47,7 +47,7 @@ that Layrgo no longer makes, and points to v1.9.0 for them.
 
 ```text
 $ layrgo version
-layrgo v2.3.2
+layrgo v2.4.0
 ```
 
 Builds from source without a release tag show `dev` with the commit and build
